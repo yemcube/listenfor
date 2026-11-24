@@ -201,7 +201,7 @@ def attack_ebr(x, background, expected):
     return (round(float(10 * np.log10(ratio)), 2) if ratio > 0 else None), marks
 
 
-def analyse(b, out, room_state=None, dev_calibrate=False):
+def analyse(b, out, room_state=None, dev_calibrate=False, room_id=None):
     manifest = b.json("manifest.json")
     if manifest["format_version"] != 1:
         raise ValueError("Unsupported Room check format")
@@ -292,6 +292,19 @@ def analyse(b, out, room_state=None, dev_calibrate=False):
 
     calibration, calibrated, room_info, prior_alerts = {}, {}, {}, {}
     stored = json.loads(room_state.read_text(encoding="utf8")) if room_state else {}
+    device = b.json("device.json") if "device.json" in b.files else {}
+    capture_route = {
+        key: device.get(key)
+        for key in (
+            "manufacturer",
+            "model",
+            "audio_source",
+            "routed_input",
+            "sample_rate_hz",
+            "channels",
+        )
+    }
+    room_label = room_id if room_id is not None else manifest.get("spot")
     session = hashlib.sha256(b.read("audio_16k.wav")).hexdigest()
     from reference.v5.calibration import replay_alarms
 
@@ -302,7 +315,7 @@ def analyse(b, out, room_state=None, dev_calibrate=False):
         default = profile["threshold"] if profile else policy()["generic"]["cut"]
         calibration[k], calibrated[k] = calibrate_stream(clock, scores51[k], pos, neg, default)
         identity = hashlib.sha256(
-            json.dumps([policy(), k, profile], sort_keys=True).encode()
+            json.dumps([room_label, capture_route, policy(), k, profile], sort_keys=True).encode()
         ).hexdigest()
         saved = stored.get(identity, {})
         duplicate = session in saved.get("sessions", [])
@@ -490,6 +503,7 @@ def main():
     ap.add_argument(
         "--room-state", type=Path, help="Previous score-only history for the same room and route"
     )
+    ap.add_argument("--room-id", help="Stable room identifier when the bundle spot label is shared")
     ap.add_argument(
         "--dev-calibrate",
         action="store_true",
@@ -498,7 +512,7 @@ def main():
     args = ap.parse_args()
     bundle = Bundle(args.bundle)
     try:
-        analyse(bundle, args.out, args.room_state, args.dev_calibrate)
+        analyse(bundle, args.out, args.room_state, args.dev_calibrate, args.room_id)
     finally:
         if bundle.zip:
             bundle.zip.close()

@@ -1,0 +1,32 @@
+<!doctype html><meta charset=utf-8><title>Room check</title><style>body{font:16px system-ui;max-width:900px;margin:2em auto}img{max-width:49%}pre{white-space:pre-wrap}</style>
+<h1>Room check</h1><p>Times use the detector audio clock. EBR estimates compare the strongest 60 ms in each response with median 20 ms quiet-window power, after subtracting the estimated background. A dash means the estimate is unavailable. Calibration replay uses the same labelled session.</p>
+<h2>V5.1 profile calibration</h2><pre>{
+  &quot;knock&quot;: {
+    &quot;threshold&quot;: 0.9974476099014282,
+    &quot;status&quot;: &quot;insufficient&quot;,
+    &quot;replay_conflicts&quot;: [
+      &quot;p4&quot;
+    ]
+  }
+}</pre>
+<h2>Room background</h2><pre>{
+  &quot;knock&quot;: {
+    &quot;prior_cut&quot;: 0.9974476099014282,
+    &quot;prior_status&quot;: &quot;warmup&quot;,
+    &quot;prior_blocks&quot;: 0,
+    &quot;duplicate&quot;: false,
+    &quot;next_cut&quot;: 0.9974476099014282,
+    &quot;next_status&quot;: &quot;warmup&quot;,
+    &quot;blocks&quot;: 0,
+    &quot;partial_background_s&quot;: 0.0,
+    &quot;global_cut&quot;: 0.9974476099014282
+  }
+}</pre>
+
+<h2>p4 · knock</h2><p>Knock two times.</p>
+<p>1.00–4.00 s · estimated EBR 57.69 dB · v4 missed · v5 missed · v5.1 missed · v5.1 calibration replay missed · prior-room replay missed · app heard True</p>
+<p>EBR reference · within-window 20th percentile (quiet reference unavailable), one-LSB power bound</p>
+<p>Estimated 50 ms attack-mask EBR · 58.42 dB</p>
+<p>Alert identities (v4 / v5 / v5.1) [] / [] / []</p>
+<img alt="wave" src="prompt-000-wave.png">
+<img alt="spectrum" src="prompt-000-spectrum.png">

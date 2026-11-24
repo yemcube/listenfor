@@ -43,6 +43,8 @@ Below 120 complete blocks use the global cut. Otherwise sort the N maxima, take 
 
 ### Conformance
 
+The Room check analyzer keys score-only state by the bundle spot label, device and input-route metadata, policy and exact profile. Supply `--room-id` when different rooms share a spot label. Passing the same recording again leaves eligible background exposure unchanged.
+
 The synthetic fixture includes PCM, teaching examples, motion, trained templates, both clocks, full per-hop outputs and exact alert ends. Exercise default, stationary and warmed adaptive replay with irregular push sizes. Compare templates to 1e−7 absolute, final scores to 1e−7 and alert sample ends exactly. In the default-motion fixture the taught burst alerts end at 46,592 and 173,792. Disabling motion admits the handled-phone burst at 114,752. [Fixture](fixtures/v5_1/) · [Python verifier](reference/v5_1/conformance.py) · [JVM command](reference/v5_1/check-kotlin.ps1)
 
 # V5 experimental detector and on-device trainer

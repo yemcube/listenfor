@@ -1,0 +1,56 @@
+{
+  "detector_version": "5.1",
+  "calibration": {
+    "knock": {
+      "threshold": 0.9974476099014282,
+      "status": "insufficient",
+      "replay_conflicts": [
+        "p4"
+      ]
+    }
+  },
+  "room": {
+    "knock": {
+      "prior_cut": 0.9974476099014282,
+      "prior_status": "warmup",
+      "prior_blocks": 0,
+      "duplicate": false,
+      "next_cut": 0.9974476099014282,
+      "next_status": "warmup",
+      "blocks": 0,
+      "partial_background_s": 0.0,
+      "global_cut": 0.9974476099014282
+    }
+  },
+  "notes": [],
+  "prompts": [
+    {
+      "id": "p4",
+      "text": "Knock two times.",
+      "kind": "knock",
+      "flag": null,
+      "start_s": 1.0,
+      "end_s": 4.0,
+      "ebr_est_db": 57.69,
+      "ebr_reference": "within-window 20th percentile (quiet reference unavailable), one-LSB power bound",
+      "knock_50ms_ebr_est_db": 58.42,
+      "estimated_attack_samples": [
+        22403,
+        28483
+      ],
+      "app": true,
+      "v4": "missed",
+      "v5": "missed",
+      "v5_1": "missed",
+      "calibrated_replay": "missed",
+      "cfar_prior_replay": "missed",
+      "v4_alerts": [],
+      "v5_alerts": [],
+      "v5_1_alerts": [],
+      "peaks": {
+        "knock": 0.8270604610443115
+      },
+      "image": "prompt-000"
+    }
+  ]
+}

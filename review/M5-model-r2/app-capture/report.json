@@ -1,0 +1,461 @@
+{
+  "detector_version": "5.1",
+  "calibration": {
+    "knock": {
+      "threshold": 0.9974476099014282,
+      "status": "overlap",
+      "replay_conflicts": [
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7",
+        "p8"
+      ]
+    }
+  },
+  "room": {
+    "knock": {
+      "prior_cut": 0.9974476099014282,
+      "prior_status": "warmup",
+      "prior_blocks": 0,
+      "duplicate": false,
+      "next_cut": 0.9974476099014282,
+      "next_status": "warmup",
+      "blocks": 1,
+      "partial_background_s": 13.0,
+      "global_cut": 0.9974476099014282
+    }
+  },
+  "notes": [
+    "bell: Teach requires three or more takes and a known kind",
+    "v5.1 bell: Three or more enrollment recordings of one kind required"
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "text": "Leave the phone here. Walk to the front door now.",
+      "kind": "walk",
+      "flag": null,
+      "start_s": 3.9500625,
+      "end_s": 32.9500625,
+      "ebr_est_db": null,
+      "ebr_reference": "labelled silence, one-LSB power bound",
+      "knock_50ms_ebr_est_db": null,
+      "estimated_attack_samples": [],
+      "app": false,
+      "v4": "transition",
+      "v5": "transition",
+      "v5_1": "transition",
+      "calibrated_replay": "transition",
+      "cfar_prior_replay": "transition",
+      "v4_alerts": [],
+      "v5_alerts": [],
+      "v5_1_alerts": [],
+      "peaks": {
+        "knock": 0.08687838912010193
+      },
+      "image": "prompt-000"
+    },
+    {
+      "id": "p2",
+      "text": "Stand still and stay quiet.",
+      "kind": "silence",
+      "flag": null,
+      "start_s": 35.36225,
+      "end_s": 54.36225,
+      "ebr_est_db": null,
+      "ebr_reference": "labelled silence, one-LSB power bound",
+      "knock_50ms_ebr_est_db": null,
+      "estimated_attack_samples": [],
+      "app": false,
+      "v4": "quiet",
+      "v5": "quiet",
+      "v5_1": "quiet",
+      "calibrated_replay": "quiet",
+      "cfar_prior_replay": "quiet",
+      "v4_alerts": [],
+      "v5_alerts": [],
+      "v5_1_alerts": [],
+      "peaks": {
+        "knock": 0.3951440751552582
+      },
+      "image": "prompt-001"
+    },
+    {
+      "id": "p3",
+      "text": "Knock like a visitor would.",
+      "kind": "knock",
+      "flag": null,
+      "start_s": 56.3291875,
+      "end_s": 70.3291875,
+      "ebr_est_db": 58.92,
+      "ebr_reference": "labelled silence, one-LSB power bound",
+      "knock_50ms_ebr_est_db": 59.16,
+      "estimated_attack_samples": [
+        1017798,
+        1022822,
+        1028102,
+        1033638
+      ],
+      "app": false,
+      "v4": "missed",
+      "v5": "missed",
+      "v5_1": "missed",
+      "calibrated_replay": "missed",
+      "cfar_prior_replay": "missed",
+      "v4_alerts": [],
+      "v5_alerts": [],
+      "v5_1_alerts": [],
+      "peaks": {
+        "knock": 0.5892857909202576
+      },
+      "image": "prompt-002"
+    },
+    {
+      "id": "p4",
+      "text": "Knock two times.",
+      "kind": "knock",
+      "flag": null,
+      "start_s": 71.878875,
+      "end_s": 83.878875,
+      "ebr_est_db": 58.87,
+      "ebr_reference": "labelled silence, one-LSB power bound",
+      "knock_50ms_ebr_est_db": 59.38,
+      "estimated_attack_samples": [
+        1255004,
+        1260796
+      ],
+      "app": false,
+      "v4": "missed",
+      "v5": "missed",
+      "v5_1": "missed",
+      "calibrated_replay": "missed",
+      "cfar_prior_replay": "missed",
+      "v4_alerts": [],
+      "v5_alerts": [],
+      "v5_1_alerts": [],
+      "peaks": {
+        "knock": 0.7757896184921265
+      },
+      "image": "prompt-003"
+    },
+    {
+      "id": "p5",
+      "text": "Knock five times, quickly.",
+      "kind": "knock",
+      "flag": null,
+      "start_s": 86.30775,
+      "end_s": 98.30775,
+      "ebr_est_db": 58.8,
+      "ebr_reference": "labelled silence, one-LSB power bound",
+      "knock_50ms_ebr_est_db": 59.42,
+      "estimated_attack_samples": [
+        1487502,
+        1490345,
+        1492649,
+        1495465,
+        1498025
+      ],
+      "app": false,
+      "v4": "missed",
+      "v5": "missed",
+      "v5_1": "missed",
+      "calibrated_replay": "missed",
+      "cfar_prior_replay": "missed",
+      "v4_alerts": [],
+      "v5_alerts": [],
+      "v5_1_alerts": [],
+      "peaks": {
+        "knock": 0.6705519556999207
+      },
+      "image": "prompt-004"
+    },
+    {
+      "id": "p6",
+      "text": "Knock softly, three times.",
+      "kind": "knock",
+      "flag": null,
+      "start_s": 100.94875,
+      "end_s": 112.94875,
+      "ebr_est_db": 50.34,
+      "ebr_reference": "labelled silence, one-LSB power bound",
+      "knock_50ms_ebr_est_db": 50.0,
+      "estimated_attack_samples": [
+        1719858,
+        1725394,
+        1730418
+      ],
+      "app": false,
+      "v4": "missed",
+      "v5": "missed",
+      "v5_1": "missed",
+      "calibrated_replay": "missed",
+      "cfar_prior_replay": "missed",
+      "v4_alerts": [],
+      "v5_alerts": [],
+      "v5_1_alerts": [],
+      "peaks": {
+        "knock": 0.7190055251121521
+      },
+      "image": "prompt-005"
+    },
+    {
+      "id": "p7",
+      "text": "Knock three times, slowly, about one second apart.",
+      "kind": "knock",
+      "flag": null,
+      "start_s": 117.166125,
+      "end_s": 131.166125,
+      "ebr_est_db": 58.93,
+      "ebr_reference": "labelled silence, one-LSB power bound",
+      "knock_50ms_ebr_est_db": 59.57,
+      "estimated_attack_samples": [
+        1988322,
+        2004322,
+        2020388
+      ],
+      "app": false,
+      "v4": "missed",
+      "v5": "missed",
+      "v5_1": "missed",
+      "calibrated_replay": "missed",
+      "cfar_prior_replay": "missed",
+      "v4_alerts": [],
+      "v5_alerts": [],
+      "v5_1_alerts": [],
+      "peaks": {
+        "knock": 0.8770817518234253
+      },
+      "image": "prompt-006"
+    },
+    {
+      "id": "p8",
+      "text": "Knock with your fist or palm, any way you like.",
+      "kind": "knock",
+      "flag": null,
+      "start_s": 134.4665,
+      "end_s": 146.4665,
+      "ebr_est_db": 58.87,
+      "ebr_reference": "labelled silence, one-LSB power bound",
+      "knock_50ms_ebr_est_db": 59.47,
+      "estimated_attack_samples": [
+        2256441,
+        2261721
+      ],
+      "app": false,
+      "v4": "missed",
+      "v5": "missed",
+      "v5_1": "missed",
+      "calibrated_replay": "missed",
+      "cfar_prior_replay": "missed",
+      "v4_alerts": [],
+      "v5_alerts": [],
+      "v5_1_alerts": [],
+      "peaks": {
+        "knock": 0.6213457584381104
+      },
+      "image": "prompt-007"
+    },
+    {
+      "id": "p9",
+      "text": "Ring the doorbell once.",
+      "kind": "bell",
+      "flag": null,
+      "start_s": 148.374375,
+      "end_s": 164.374375,
+      "ebr_est_db": 66.77,
+      "ebr_reference": "labelled silence, one-LSB power bound",
+      "knock_50ms_ebr_est_db": null,
+      "estimated_attack_samples": [],
+      "app": false,
+      "v4": "enrollment",
+      "v5": "enrollment",
+      "v5_1": "enrollment",
+      "calibrated_replay": "enrollment",
+      "cfar_prior_replay": "enrollment",
+      "v4_alerts": [],
+      "v5_alerts": [],
+      "v5_1_alerts": [],
+      "peaks": {
+        "knock": 0.6035557389259338
+      },
+      "image": "prompt-008"
+    },
+    {
+      "id": "p10",
+      "text": "Ring the doorbell twice.",
+      "kind": "bell",
+      "flag": null,
+      "start_s": 166.3131875,
+      "end_s": 184.3131875,
+      "ebr_est_db": 67.0,
+      "ebr_reference": "labelled silence, one-LSB power bound",
+      "knock_50ms_ebr_est_db": null,
+      "estimated_attack_samples": [],
+      "app": false,
+      "v4": "enrollment",
+      "v5": "enrollment",
+      "v5_1": "enrollment",
+      "calibrated_replay": "enrollment",
+      "cfar_prior_replay": "enrollment",
+      "v4_alerts": [],
+      "v5_alerts": [],
+      "v5_1_alerts": [],
+      "peaks": {
+        "knock": 0.6086180210113525
+      },
+      "image": "prompt-009"
+    },
+    {
+      "id": "p11",
+      "text": "Walk around near the door for a few seconds.",
+      "kind": "confuser_far",
+      "flag": null,
+      "start_s": 187.3381875,
+      "end_s": 201.3381875,
+      "ebr_est_db": 63.45,
+      "ebr_reference": "labelled silence, one-LSB power bound",
+      "knock_50ms_ebr_est_db": null,
+      "estimated_attack_samples": [],
+      "app": false,
+      "v4": "quiet",
+      "v5": "quiet",
+      "v5_1": "quiet",
+      "calibrated_replay": "quiet",
+      "cfar_prior_replay": "quiet",
+      "v4_alerts": [],
+      "v5_alerts": [],
+      "v5_1_alerts": [],
+      "peaks": {
+        "knock": 0.8134658336639404
+      },
+      "image": "prompt-010"
+    },
+    {
+      "id": "p12",
+      "text": "Open and close the door gently.",
+      "kind": "confuser_far",
+      "flag": null,
+      "start_s": 203.6221875,
+      "end_s": 217.6221875,
+      "ebr_est_db": 63.59,
+      "ebr_reference": "labelled silence, one-LSB power bound",
+      "knock_50ms_ebr_est_db": null,
+      "estimated_attack_samples": [],
+      "app": false,
+      "v4": "quiet",
+      "v5": "quiet",
+      "v5_1": "quiet",
+      "calibrated_replay": "quiet",
+      "cfar_prior_replay": "quiet",
+      "v4_alerts": [],
+      "v5_alerts": [],
+      "v5_1_alerts": [],
+      "peaks": {
+        "knock": 0.597231924533844
+      },
+      "image": "prompt-011"
+    },
+    {
+      "id": "p13",
+      "text": "Walk back to the phone now.",
+      "kind": "return",
+      "flag": null,
+      "start_s": 219.761,
+      "end_s": 279.761,
+      "ebr_est_db": null,
+      "ebr_reference": "labelled silence, one-LSB power bound",
+      "knock_50ms_ebr_est_db": null,
+      "estimated_attack_samples": [],
+      "app": false,
+      "v4": "transition",
+      "v5": "transition",
+      "v5_1": "transition",
+      "calibrated_replay": "transition",
+      "cfar_prior_replay": "transition",
+      "v4_alerts": [],
+      "v5_alerts": [],
+      "v5_1_alerts": [],
+      "peaks": {
+        "knock": 0.5068359971046448
+      },
+      "image": "prompt-012"
+    },
+    {
+      "id": "p14",
+      "text": "Tap the table next to the phone twice.",
+      "kind": "confuser_near",
+      "flag": null,
+      "start_s": 282.4744375,
+      "end_s": 294.4744375,
+      "ebr_est_db": 63.35,
+      "ebr_reference": "labelled silence, one-LSB power bound",
+      "knock_50ms_ebr_est_db": null,
+      "estimated_attack_samples": [],
+      "app": false,
+      "v4": "quiet",
+      "v5": "quiet",
+      "v5_1": "quiet",
+      "calibrated_replay": "quiet",
+      "cfar_prior_replay": "quiet",
+      "v4_alerts": [],
+      "v5_alerts": [],
+      "v5_1_alerts": [],
+      "peaks": {
+        "knock": 0.7055068016052246
+      },
+      "image": "prompt-013"
+    },
+    {
+      "id": "p15",
+      "text": "Put something down on the table, like a cup.",
+      "kind": "confuser_near",
+      "flag": null,
+      "start_s": 297.6923125,
+      "end_s": 309.6923125,
+      "ebr_est_db": 60.88,
+      "ebr_reference": "labelled silence, one-LSB power bound",
+      "knock_50ms_ebr_est_db": null,
+      "estimated_attack_samples": [],
+      "app": false,
+      "v4": "quiet",
+      "v5": "quiet",
+      "v5_1": "quiet",
+      "calibrated_replay": "quiet",
+      "cfar_prior_replay": "quiet",
+      "v4_alerts": [],
+      "v5_alerts": [],
+      "v5_1_alerts": [],
+      "peaks": {
+        "knock": 0.5134263038635254
+      },
+      "image": "prompt-014"
+    },
+    {
+      "id": "p16",
+      "text": "Sit still for 20 seconds.",
+      "kind": "silence",
+      "flag": null,
+      "start_s": 312.0640625,
+      "end_s": 336.0640625,
+      "ebr_est_db": null,
+      "ebr_reference": "labelled silence, one-LSB power bound",
+      "knock_50ms_ebr_est_db": null,
+      "estimated_attack_samples": [],
+      "app": false,
+      "v4": "quiet",
+      "v5": "quiet",
+      "v5_1": "quiet",
+      "calibrated_replay": "quiet",
+      "cfar_prior_replay": "quiet",
+      "v4_alerts": [],
+      "v5_alerts": [],
+      "v5_1_alerts": [],
+      "peaks": {
+        "knock": 0.41321858763694763
+      },
+      "image": "prompt-015"
+    }
+  ]
+}

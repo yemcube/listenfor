@@ -1,0 +1,132 @@
+<!doctype html><meta charset=utf-8><title>Room check</title><style>body{font:16px system-ui;max-width:900px;margin:2em auto}img{max-width:49%}pre{white-space:pre-wrap}</style>
+<h1>Room check</h1><p>Times use the detector audio clock. EBR estimates compare the strongest 60 ms in each response with median 20 ms quiet-window power, after subtracting the estimated background. A dash means the estimate is unavailable. Calibration replay uses the same labelled session.</p>
+<h2>V5.1 profile calibration</h2><pre>{
+  &quot;knock&quot;: {
+    &quot;threshold&quot;: 0.9974476099014282,
+    &quot;status&quot;: &quot;overlap&quot;,
+    &quot;replay_conflicts&quot;: [
+      &quot;p3&quot;,
+      &quot;p4&quot;,
+      &quot;p5&quot;,
+      &quot;p6&quot;,
+      &quot;p7&quot;,
+      &quot;p8&quot;
+    ]
+  }
+}</pre>
+<h2>Room background</h2><pre>{
+  &quot;knock&quot;: {
+    &quot;prior_cut&quot;: 0.9974476099014282,
+    &quot;prior_status&quot;: &quot;warmup&quot;,
+    &quot;prior_blocks&quot;: 0,
+    &quot;duplicate&quot;: false,
+    &quot;next_cut&quot;: 0.9974476099014282,
+    &quot;next_status&quot;: &quot;warmup&quot;,
+    &quot;blocks&quot;: 1,
+    &quot;partial_background_s&quot;: 13.0,
+    &quot;global_cut&quot;: 0.9974476099014282
+  }
+}</pre>
+bell: Teach requires three or more takes and a known kind v5.1 bell: Three or more enrollment recordings of one kind required
+<h2>p1 · walk</h2><p>Leave the phone here. Walk to the front door now.</p>
+<p>3.95–32.95 s · estimated EBR — dB · v4 transition · v5 transition · v5.1 transition · v5.1 calibration replay transition · prior-room replay transition · app heard False</p>
+<p>EBR reference · labelled silence, one-LSB power bound</p>
+<p>Alert identities (v4 / v5 / v5.1) [] / [] / []</p>
+<img alt="wave" src="prompt-000-wave.png">
+<img alt="spectrum" src="prompt-000-spectrum.png">
+<h2>p2 · silence</h2><p>Stand still and stay quiet.</p>
+<p>35.36–54.36 s · estimated EBR — dB · v4 quiet · v5 quiet · v5.1 quiet · v5.1 calibration replay quiet · prior-room replay quiet · app heard False</p>
+<p>EBR reference · labelled silence, one-LSB power bound</p>
+<p>Alert identities (v4 / v5 / v5.1) [] / [] / []</p>
+<img alt="wave" src="prompt-001-wave.png">
+<img alt="spectrum" src="prompt-001-spectrum.png">
+<h2>p3 · knock</h2><p>Knock like a visitor would.</p>
+<p>56.33–70.33 s · estimated EBR 58.92 dB · v4 missed · v5 missed · v5.1 missed · v5.1 calibration replay missed · prior-room replay missed · app heard False</p>
+<p>EBR reference · labelled silence, one-LSB power bound</p>
+<p>Estimated 50 ms attack-mask EBR · 59.16 dB</p>
+<p>Alert identities (v4 / v5 / v5.1) [] / [] / []</p>
+<img alt="wave" src="prompt-002-wave.png">
+<img alt="spectrum" src="prompt-002-spectrum.png">
+<h2>p4 · knock</h2><p>Knock two times.</p>
+<p>71.88–83.88 s · estimated EBR 58.87 dB · v4 missed · v5 missed · v5.1 missed · v5.1 calibration replay missed · prior-room replay missed · app heard False</p>
+<p>EBR reference · labelled silence, one-LSB power bound</p>
+<p>Estimated 50 ms attack-mask EBR · 59.38 dB</p>
+<p>Alert identities (v4 / v5 / v5.1) [] / [] / []</p>
+<img alt="wave" src="prompt-003-wave.png">
+<img alt="spectrum" src="prompt-003-spectrum.png">
+<h2>p5 · knock</h2><p>Knock five times, quickly.</p>
+<p>86.31–98.31 s · estimated EBR 58.8 dB · v4 missed · v5 missed · v5.1 missed · v5.1 calibration replay missed · prior-room replay missed · app heard False</p>
+<p>EBR reference · labelled silence, one-LSB power bound</p>
+<p>Estimated 50 ms attack-mask EBR · 59.42 dB</p>
+<p>Alert identities (v4 / v5 / v5.1) [] / [] / []</p>
+<img alt="wave" src="prompt-004-wave.png">
+<img alt="spectrum" src="prompt-004-spectrum.png">
+<h2>p6 · knock</h2><p>Knock softly, three times.</p>
+<p>100.95–112.95 s · estimated EBR 50.34 dB · v4 missed · v5 missed · v5.1 missed · v5.1 calibration replay missed · prior-room replay missed · app heard False</p>
+<p>EBR reference · labelled silence, one-LSB power bound</p>
+<p>Estimated 50 ms attack-mask EBR · 50.0 dB</p>
+<p>Alert identities (v4 / v5 / v5.1) [] / [] / []</p>
+<img alt="wave" src="prompt-005-wave.png">
+<img alt="spectrum" src="prompt-005-spectrum.png">
+<h2>p7 · knock</h2><p>Knock three times, slowly, about one second apart.</p>
+<p>117.17–131.17 s · estimated EBR 58.93 dB · v4 missed · v5 missed · v5.1 missed · v5.1 calibration replay missed · prior-room replay missed · app heard False</p>
+<p>EBR reference · labelled silence, one-LSB power bound</p>
+<p>Estimated 50 ms attack-mask EBR · 59.57 dB</p>
+<p>Alert identities (v4 / v5 / v5.1) [] / [] / []</p>
+<img alt="wave" src="prompt-006-wave.png">
+<img alt="spectrum" src="prompt-006-spectrum.png">
+<h2>p8 · knock</h2><p>Knock with your fist or palm, any way you like.</p>
+<p>134.47–146.47 s · estimated EBR 58.87 dB · v4 missed · v5 missed · v5.1 missed · v5.1 calibration replay missed · prior-room replay missed · app heard False</p>
+<p>EBR reference · labelled silence, one-LSB power bound</p>
+<p>Estimated 50 ms attack-mask EBR · 59.47 dB</p>
+<p>Alert identities (v4 / v5 / v5.1) [] / [] / []</p>
+<img alt="wave" src="prompt-007-wave.png">
+<img alt="spectrum" src="prompt-007-spectrum.png">
+<h2>p9 · bell</h2><p>Ring the doorbell once.</p>
+<p>148.37–164.37 s · estimated EBR 66.77 dB · v4 enrollment · v5 enrollment · v5.1 enrollment · v5.1 calibration replay enrollment · prior-room replay enrollment · app heard False</p>
+<p>EBR reference · labelled silence, one-LSB power bound</p>
+<p>Alert identities (v4 / v5 / v5.1) [] / [] / []</p>
+<img alt="wave" src="prompt-008-wave.png">
+<img alt="spectrum" src="prompt-008-spectrum.png">
+<h2>p10 · bell</h2><p>Ring the doorbell twice.</p>
+<p>166.31–184.31 s · estimated EBR 67.0 dB · v4 enrollment · v5 enrollment · v5.1 enrollment · v5.1 calibration replay enrollment · prior-room replay enrollment · app heard False</p>
+<p>EBR reference · labelled silence, one-LSB power bound</p>
+<p>Alert identities (v4 / v5 / v5.1) [] / [] / []</p>
+<img alt="wave" src="prompt-009-wave.png">
+<img alt="spectrum" src="prompt-009-spectrum.png">
+<h2>p11 · confuser_far</h2><p>Walk around near the door for a few seconds.</p>
+<p>187.34–201.34 s · estimated EBR 63.45 dB · v4 quiet · v5 quiet · v5.1 quiet · v5.1 calibration replay quiet · prior-room replay quiet · app heard False</p>
+<p>EBR reference · labelled silence, one-LSB power bound</p>
+<p>Alert identities (v4 / v5 / v5.1) [] / [] / []</p>
+<img alt="wave" src="prompt-010-wave.png">
+<img alt="spectrum" src="prompt-010-spectrum.png">
+<h2>p12 · confuser_far</h2><p>Open and close the door gently.</p>
+<p>203.62–217.62 s · estimated EBR 63.59 dB · v4 quiet · v5 quiet · v5.1 quiet · v5.1 calibration replay quiet · prior-room replay quiet · app heard False</p>
+<p>EBR reference · labelled silence, one-LSB power bound</p>
+<p>Alert identities (v4 / v5 / v5.1) [] / [] / []</p>
+<img alt="wave" src="prompt-011-wave.png">
+<img alt="spectrum" src="prompt-011-spectrum.png">
+<h2>p13 · return</h2><p>Walk back to the phone now.</p>
+<p>219.76–279.76 s · estimated EBR — dB · v4 transition · v5 transition · v5.1 transition · v5.1 calibration replay transition · prior-room replay transition · app heard False</p>
+<p>EBR reference · labelled silence, one-LSB power bound</p>
+<p>Alert identities (v4 / v5 / v5.1) [] / [] / []</p>
+<img alt="wave" src="prompt-012-wave.png">
+<img alt="spectrum" src="prompt-012-spectrum.png">
+<h2>p14 · confuser_near</h2><p>Tap the table next to the phone twice.</p>
+<p>282.47–294.47 s · estimated EBR 63.35 dB · v4 quiet · v5 quiet · v5.1 quiet · v5.1 calibration replay quiet · prior-room replay quiet · app heard False</p>
+<p>EBR reference · labelled silence, one-LSB power bound</p>
+<p>Alert identities (v4 / v5 / v5.1) [] / [] / []</p>
+<img alt="wave" src="prompt-013-wave.png">
+<img alt="spectrum" src="prompt-013-spectrum.png">
+<h2>p15 · confuser_near</h2><p>Put something down on the table, like a cup.</p>
+<p>297.69–309.69 s · estimated EBR 60.88 dB · v4 quiet · v5 quiet · v5.1 quiet · v5.1 calibration replay quiet · prior-room replay quiet · app heard False</p>
+<p>EBR reference · labelled silence, one-LSB power bound</p>
+<p>Alert identities (v4 / v5 / v5.1) [] / [] / []</p>
+<img alt="wave" src="prompt-014-wave.png">
+<img alt="spectrum" src="prompt-014-spectrum.png">
+<h2>p16 · silence</h2><p>Sit still for 20 seconds.</p>
+<p>312.06–336.06 s · estimated EBR — dB · v4 quiet · v5 quiet · v5.1 quiet · v5.1 calibration replay quiet · prior-room replay quiet · app heard False</p>
+<p>EBR reference · labelled silence, one-LSB power bound</p>
+<p>Alert identities (v4 / v5 / v5.1) [] / [] / []</p>
+<img alt="wave" src="prompt-015-wave.png">
+<img alt="spectrum" src="prompt-015-spectrum.png">
