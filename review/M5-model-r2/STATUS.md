@@ -31,4 +31,3 @@ The analyzer also completed the full 3.126 h development calibration on the synt
 ### What remains unverified
 
 The model was tested on held-out source takes and 3.810 h of negative audio. The three door series, shared simulated paths, synthetic partial presses and repeated renditions limit generalization. Desktop timings establish reference parity and cost. Physical handset power and owner-room sensitivity remain open. The owner bundle directory was empty at handoff. On the M5a emulator capture, v5.1 missed the six knock prompts and lacked enough bell examples to train. The synthetic fixture heard both taught knocks and one of two tones. [Emulator replay](app-capture/index.html) · [Synthetic replay](synthetic/index.html) · [One-prompt app fixture](app-sample/index.html)
-

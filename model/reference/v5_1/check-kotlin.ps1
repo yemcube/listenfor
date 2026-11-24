@@ -32,4 +32,3 @@ $compilerPath=($compiler,$stdlib,$runtime,$annotation,$coroutine) -join ';'
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & java "-Djava.io.tmpdir=$work" -cp "$jar;$stdlib" listenfor.v51.ParityKt $fixturePath
 exit $LASTEXITCODE
-

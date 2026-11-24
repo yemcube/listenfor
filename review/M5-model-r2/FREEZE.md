@@ -11,4 +11,3 @@ The product comparison averages recall equally across eligible profile, enrollme
 | Generic knock | Supervised transient classifier on the short spectral signature | 23.7% | 23.7% |
 
 These three routes won under both cut policies. Single mode uses waveform and spectral matching on one impact. Keep room-tail adaptation opt-in. On the development suffixes it produced up to 1.60 alerts/h for a taught knock and 4.80/h for a tone. The frozen numerical cuts and all alternative development cuts are versioned with this record. Test results will use the frozen policies. [Route cuts](../../model/artifacts/v5_1-policy.json) · [Selection ledger](../../model/metrics/m51-selection.csv)
-
