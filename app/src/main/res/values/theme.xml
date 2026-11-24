@@ -1,0 +1,9 @@
+<resources>
+    <color name="cobalt">#204BEB</color>
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/cobalt</item>
+        <item name="android:windowBackground">#F9FAFF</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
