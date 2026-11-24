@@ -1,0 +1,109 @@
+source,style,count,loss,ebr,hit,delay_s,peak
+82421,fist and palm; strike labels unavailable,2,0,0,0,,0.799131
+82421,fist and palm; strike labels unavailable,2,0,3,0,,0.798
+82421,fist and palm; strike labels unavailable,2,0,6,0,,0.836122
+82421,fist and palm; strike labels unavailable,2,0,12,0,,0.816154
+82421,fist and palm; strike labels unavailable,2,18,0,0,,0.625624
+82421,fist and palm; strike labels unavailable,2,18,3,0,,0.609972
+82421,fist and palm; strike labels unavailable,2,18,6,0,,0.595937
+82421,fist and palm; strike labels unavailable,2,18,12,0,,0.567371
+82421,fist and palm; strike labels unavailable,2,35,0,0,,0.618659
+82421,fist and palm; strike labels unavailable,2,35,3,0,,0.677579
+82421,fist and palm; strike labels unavailable,2,35,6,0,,0.50064
+82421,fist and palm; strike labels unavailable,2,35,12,0,,0.860981
+82421,fist and palm; strike labels unavailable,3,0,0,0,,0.739048
+82421,fist and palm; strike labels unavailable,3,0,3,0,,0.785262
+82421,fist and palm; strike labels unavailable,3,0,6,0,,0.816057
+82421,fist and palm; strike labels unavailable,3,0,12,0,,0.679824
+82421,fist and palm; strike labels unavailable,3,18,0,0,,0.573892
+82421,fist and palm; strike labels unavailable,3,18,3,0,,0.624023
+82421,fist and palm; strike labels unavailable,3,18,6,0,,0.68733
+82421,fist and palm; strike labels unavailable,3,18,12,0,,0.81052
+82421,fist and palm; strike labels unavailable,3,35,0,0,,0.259205
+82421,fist and palm; strike labels unavailable,3,35,3,0,,0.302299
+82421,fist and palm; strike labels unavailable,3,35,6,0,,0.332523
+82421,fist and palm; strike labels unavailable,3,35,12,0,,0.576475
+82421,fist and palm; strike labels unavailable,5,0,0,0,,0.383618
+82421,fist and palm; strike labels unavailable,5,0,3,0,,0.448759
+82421,fist and palm; strike labels unavailable,5,0,6,0,,0.509619
+82421,fist and palm; strike labels unavailable,5,0,12,0,,0.450719
+82421,fist and palm; strike labels unavailable,5,18,0,0,,0.707404
+82421,fist and palm; strike labels unavailable,5,18,3,0,,0.458352
+82421,fist and palm; strike labels unavailable,5,18,6,0,,0.543714
+82421,fist and palm; strike labels unavailable,5,18,12,0,,0.716096
+82421,fist and palm; strike labels unavailable,5,35,0,0,,0.795158
+82421,fist and palm; strike labels unavailable,5,35,3,0,,0.827731
+82421,fist and palm; strike labels unavailable,5,35,6,0,,0.839886
+82421,fist and palm; strike labels unavailable,5,35,12,0,,0.763835
+336486,palm on open door,2,0,0,0,,0.675404
+336486,palm on open door,2,0,3,0,,0.61224
+336486,palm on open door,2,0,6,0,,0.568248
+336486,palm on open door,2,0,12,0,,0.568809
+336486,palm on open door,2,18,0,0,,0.367045
+336486,palm on open door,2,18,3,0,,0.404542
+336486,palm on open door,2,18,6,0,,0.482892
+336486,palm on open door,2,18,12,0,,0.517123
+336486,palm on open door,2,35,0,0,,0.29797
+336486,palm on open door,2,35,3,0,,0.257166
+336486,palm on open door,2,35,6,0,,0.260671
+336486,palm on open door,2,35,12,0,,0.0
+336486,palm on open door,3,0,0,0,,0.77559
+336486,palm on open door,3,0,3,0,,0.637535
+336486,palm on open door,3,0,6,0,,0.617283
+336486,palm on open door,3,0,12,0,,0.500094
+336486,palm on open door,3,18,0,0,,0.377506
+336486,palm on open door,3,18,3,0,,0.344558
+336486,palm on open door,3,18,6,0,,0.324013
+336486,palm on open door,3,18,12,0,,0.289855
+336486,palm on open door,3,35,0,0,,0.439976
+336486,palm on open door,3,35,3,0,,0.433122
+336486,palm on open door,3,35,6,0,,0.483981
+336486,palm on open door,3,35,12,0,,0.781975
+336486,palm on open door,5,0,0,0,,0.453364
+336486,palm on open door,5,0,3,0,,0.615173
+336486,palm on open door,5,0,6,0,,0.762398
+336486,palm on open door,5,0,12,0,,0.926927
+336486,palm on open door,5,18,0,0,,0.738973
+336486,palm on open door,5,18,3,0,,0.67326
+336486,palm on open door,5,18,6,0,,0.775336
+336486,palm on open door,5,18,12,0,,0.810564
+336486,palm on open door,5,35,0,0,,0.566778
+336486,palm on open door,5,35,3,0,,0.568045
+336486,palm on open door,5,35,6,0,,0.565582
+336486,palm on open door,5,35,12,0,,0.594479
+414942,knuckles on hard wood,2,0,0,0,,0.869457
+414942,knuckles on hard wood,2,0,3,0,,0.839726
+414942,knuckles on hard wood,2,0,6,0,,0.782853
+414942,knuckles on hard wood,2,0,12,0,,0.610456
+414942,knuckles on hard wood,2,18,0,0,,0.204043
+414942,knuckles on hard wood,2,18,3,0,,0.189512
+414942,knuckles on hard wood,2,18,6,0,,0.0
+414942,knuckles on hard wood,2,18,12,0,,0.0
+414942,knuckles on hard wood,2,35,0,0,,0.243861
+414942,knuckles on hard wood,2,35,3,0,,0.087122
+414942,knuckles on hard wood,2,35,6,0,,0.300902
+414942,knuckles on hard wood,2,35,12,0,,0.0
+414942,knuckles on hard wood,3,0,0,0,,0.708028
+414942,knuckles on hard wood,3,0,3,0,,0.794656
+414942,knuckles on hard wood,3,0,6,0,,0.857597
+414942,knuckles on hard wood,3,0,12,0,,0.915568
+414942,knuckles on hard wood,3,18,0,0,,0.33634
+414942,knuckles on hard wood,3,18,3,0,,0.316241
+414942,knuckles on hard wood,3,18,6,0,,0.758826
+414942,knuckles on hard wood,3,18,12,0,,0.889065
+414942,knuckles on hard wood,3,35,0,0,,0.825754
+414942,knuckles on hard wood,3,35,3,0,,0.814999
+414942,knuckles on hard wood,3,35,6,0,,0.809362
+414942,knuckles on hard wood,3,35,12,0,,0.850983
+414942,knuckles on hard wood,5,0,0,0,,0.789357
+414942,knuckles on hard wood,5,0,3,0,,0.760691
+414942,knuckles on hard wood,5,0,6,0,,0.749555
+414942,knuckles on hard wood,5,0,12,0,,0.760207
+414942,knuckles on hard wood,5,18,0,0,,0.6245
+414942,knuckles on hard wood,5,18,3,0,,0.599513
+414942,knuckles on hard wood,5,18,6,0,,0.64838
+414942,knuckles on hard wood,5,18,12,0,,0.64065
+414942,knuckles on hard wood,5,35,0,0,,0.591999
+414942,knuckles on hard wood,5,35,3,0,,0.682244
+414942,knuckles on hard wood,5,35,6,0,,0.798611
+414942,knuckles on hard wood,5,35,12,0,,0.890035
