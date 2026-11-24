@@ -249,7 +249,10 @@ internal fun MissedReview(
         }
     ) {
         Back("Missed a sound", back)
-        Title("Which was it?", "Play a sound, then select it. The clip stays on this phone.")
+        Title(
+            "Which was it?",
+            "Play the sounds. Select any that match. The clips stay on this phone.",
+        )
         if (ranges == null) Label("Finding sounds…")
         else if (ranges!!.isEmpty())
             Label(

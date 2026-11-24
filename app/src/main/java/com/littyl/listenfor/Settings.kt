@@ -31,17 +31,25 @@ internal fun Choice(
             .semantics {
                 if (multiple) toggleableState = ToggleableState(active) else selected = active
             }
-            .touch(Touch.On, if (multiple) Role.Checkbox else Role.RadioButton, choose)
+            .touch(
+                if (multiple && active) Touch.Off else Touch.On,
+                if (multiple) Role.Checkbox else Role.RadioButton,
+                choose,
+            )
             .heightIn(min = if (desc.isEmpty()) 48.dp else 64.dp)
             .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val shape = if (multiple) RoundedCornerShape(4.dp) else CircleShape
         Box(
-            Modifier.size(20.dp).border(1.5.dp, if (active) p.accent else p.line, CircleShape),
+            Modifier.size(20.dp)
+                .background(if (multiple && active) p.accent else Color.Transparent, shape)
+                .border(1.5.dp, if (active) p.accent else p.line, shape),
             contentAlignment = Alignment.Center,
         ) {
-            if (active) Box(Modifier.size(12.dp).background(p.accent, CircleShape))
+            if (active && multiple) Glyph(R.drawable.ic_check, p.ink, 16)
+            else if (active) Box(Modifier.size(12.dp).background(p.accent, CircleShape))
         }
         Column {
             Label(s, bold = true)
