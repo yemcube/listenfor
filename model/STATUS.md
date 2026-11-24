@@ -1,21 +1,19 @@
-﻿# M2 release status
+# M3 release status
 
-**Keep Balanced experimental.** On identical held-out audio, M2 detected more faint knocks and doorbells and reduced false alerts from 36 to 10. It missed all three recall targets and exceeded the false-alert budget. Detector latency met the target on the events it recognized. [Full report and ablations](RESULTS.md)
+**Keep Balanced experimental.** The curated test and same-door trial do not support a default-on release. V3 supplies generic scores, a 128-dimensional embedding, Teach matching and bounded feedback for opt-in field testing.
 
-| Held-out measure | M1 | M2 Balanced | Shipping target |
-|---|---:|---:|---:|
-| Knock recall, +10 dB | 0/32 | 13/32 (40.6%) | ≥90% |
-| Knock recall, +5 dB | 0/32 | 10/32 (31.2%) | ≥70% |
-| Knock recall, 0 dB | 1/32 | 6/32 (18.8%) | Report only |
-| Knock recall, −5 dB | 0/32 | 3/32 (9.4%) | Report only |
-| Doorbell recall, +5 dB | 6/46 | 13/46 (28.3%) | ≥95% |
-| False alerts in 5.33 h | 36 (6.76/h) | 10 (1.88/h) | ≤0.50/h |
-| Longest first-impact-to-alert time among SNR-ladder hits | 1.73 s | 1.32 s | <1.50 s |
+| Balanced operating point | Target | M1 | M2 | M3 |
+|---|---|---|---|---|
+| Knock +10 dB | ≥90% | 0/17 (0.0%) | 8/17 (47.1%) | 8/17 (47.1%) |
+| Knock +5 dB | ≥70% | 0/17 (0.0%) | 5/17 (29.4%) | 5/17 (29.4%) |
+| Doorbell +5 dB | ≥95% | 2/23 (8.7%) | 3/23 (13.0%) | 5/23 (21.7%) |
+| False alerts / hour | ≤0.50 | 6.76 (36/5.33 h) | 1.88 (10/5.33 h) | 0.75 (4/5.33 h) |
+| Latest curated ladder hit | <1.50 s | 1.73 s | 0.99 s | 0.97 s |
 
-All 66 detected knock trials and 76 detected bell trials on the six-level SNR ladder met the latency target. Median latency was 0.77 s for knocks and 0.51 s for bells. Clean bell recall remains a weakness. On unaltered, original-timing recordings, M2 detected 18/46 doorbells compared with M1's 25/46. With +5 dB noise added to those recordings, M2 detected 20/46 compared with M1's 11/46. [Recall curves](plots/m2-curves.png) · [Matched M1 replay](metrics/m2-matched-m1.csv) · [Held-out M2 events](metrics/m2-test.csv)
+Personal doorbell recall with one example at +5 dB was **5/12 (41.7%)** on separate takes of one installed bell. Its profiles averaged 14.09 (3.38–36.41) false alerts/hour (range in parentheses).
 
-All ten false alerts occurred in two hours of stitched household audio. Four knock alerts landed on surface taps, two on footsteps and two on hammering. Music and a ringtone each triggered one bell alert. Three decision windows spanned a source join. The remaining 3.33 hours, including TV and continuous kitchen and living-room recordings, produced zero alerts. [Alert timestamps and source IDs](metrics/m2-test-alerts.csv)
+The audit retained 17 single-source knock schedules and 23 bell schedules from the original 32 and 46. Nine knock and 23 bell sources failed provenance review. Six additional knock schedules borrowed hits from other sources.
 
-The v2 graph occupies 8.80 MiB. Graph inference on one desktop CPU thread took 14.73 ms median and 16.14 ms p95 per 160 ms hop. The graph and reference agreed within 0.00044 across 161 windows. The v2 integration fixture exercises both alerts, and the original v1 model and fixture remain available. [V2 graph](artifacts/listener-v2.tflite) · [V2 contract and settings](CONTRACT.md) · [Reference detector](reference/stream_detect.py) · [V1 contract](CONTRACT-v1.md)
+The hybrid graph occupies 9,376,948 bytes (8.94 MiB). On one i9-12900KS CPU thread, LiteRT took 18.54 ms median and 32.98 ms p95 per 160 ms hop, averaging 17.50 ms of thread CPU. The standalone student with the acoustic heads occupies 745,720 bytes and took 5.79 ms median, 13.51 ms p95. The hybrid matched eager outputs within 0.00078 for scores and 0.00033 for embeddings on 108 windows including silence. No physical mid-range Android handset was available. Sustained handset time, power and capture-to-notification delay remain unmeasured.
 
-**Field evidence is pending.** No owner recordings arrived under `data/real/`. The positive results above use simulated scenes or public recordings. The owner's closed-door recall, mid-range Android runtime, capture-to-notification latency and continuous power use remain unmeasured. The next field test is an independent replay of the owner's timestamped recordings, reported as one home and one phone. [Data and licenses](DATA.md) · [Reproduction](README.md)
+No owner audio was present. [Full results, external tests and ablations](RESULTS.md) · [Data and licenses](DATA.md) · [V3 artifact](artifacts/listener-v3.tflite) · [V3 contract](CONTRACT.md) · [Reference CLI](reference/stream_detect.py)

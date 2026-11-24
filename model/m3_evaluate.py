@@ -6,13 +6,12 @@ import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
-from pathlib import Path
 from threading import local
 
 import numpy as np
 import soundfile as sf
 from threadpoolctl import threadpool_limits
-from m2_evaluate import rows_for, calibrate, evaluate, csvwrite, NEG, DATA, MET
+from m2_evaluate import rows_for, calibrate, evaluate, csvwrite, DATA, MET
 from m2_scenes import sources
 from reference.listener_v3 import Network
 from reference.listener_v2 import WINDOW, HOP, ART
@@ -153,12 +152,12 @@ def ablations():
     validation, test = cached("val"), cached("test")
     ledger = []
     for mode in ("temporal without physical", "temporal without group"):
-        cut = [calibrate(validation,k,mode) for k in range(2)]
-        events,_ = evaluate(test,[mode,mode],cut,mode,{})
+        cut = [calibrate(validation, k, mode) for k in range(2)]
+        events, _ = evaluate(test, [mode, mode], cut, mode, {})
         for r in events:
-            r.update(knock_cut=cut[0],bell_cut=cut[1])
+            r.update(knock_cut=cut[0], bell_cut=cut[1])
         ledger.extend(events)
-    csvwrite(MET/"m3-ablations.csv",ledger)
+    csvwrite(MET / "m3-ablations.csv", ledger)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,113 @@
+model,population,condition,kind,n,hits
+M1,raw,dry,knock,32,0
+M1,raw,dry,doorbell,46,21
+M1,raw,20,knock,32,0
+M1,raw,20,doorbell,46,12
+M1,raw,15,knock,32,0
+M1,raw,15,doorbell,46,11
+M1,raw,10,knock,32,0
+M1,raw,10,doorbell,46,7
+M1,raw,5,knock,32,0
+M1,raw,5,doorbell,46,6
+M1,raw,0,knock,32,1
+M1,raw,0,doorbell,46,4
+M1,raw,-5,knock,32,0
+M1,raw,-5,doorbell,46,3
+M1,curated,dry,knock,17,0
+M1,curated,dry,doorbell,23,6
+M1,curated,20,knock,17,0
+M1,curated,20,doorbell,23,4
+M1,curated,15,knock,17,0
+M1,curated,15,doorbell,23,3
+M1,curated,10,knock,17,0
+M1,curated,10,doorbell,23,2
+M1,curated,5,knock,17,0
+M1,curated,5,doorbell,23,2
+M1,curated,0,knock,17,1
+M1,curated,0,doorbell,23,1
+M1,curated,-5,knock,17,0
+M1,curated,-5,doorbell,23,1
+M2,raw,dry,knock,32,20
+M2,raw,dry,doorbell,46,16
+M2,raw,20,knock,32,18
+M2,raw,20,doorbell,46,19
+M2,raw,15,knock,32,16
+M2,raw,15,doorbell,46,18
+M2,raw,10,knock,32,13
+M2,raw,10,doorbell,46,17
+M2,raw,5,knock,32,10
+M2,raw,5,doorbell,46,13
+M2,raw,0,knock,32,6
+M2,raw,0,doorbell,46,6
+M2,raw,-5,knock,32,3
+M2,raw,-5,doorbell,46,3
+M2,curated,dry,knock,17,12
+M2,curated,dry,doorbell,23,5
+M2,curated,20,knock,17,11
+M2,curated,20,doorbell,23,5
+M2,curated,15,knock,17,10
+M2,curated,15,doorbell,23,5
+M2,curated,10,knock,17,8
+M2,curated,10,doorbell,23,4
+M2,curated,5,knock,17,5
+M2,curated,5,doorbell,23,3
+M2,curated,0,knock,17,2
+M2,curated,0,doorbell,23,1
+M2,curated,-5,knock,17,1
+M2,curated,-5,doorbell,23,0
+Small student,raw,dry,knock,32,14
+Small student,raw,dry,doorbell,46,17
+Small student,raw,20,knock,32,13
+Small student,raw,20,doorbell,46,21
+Small student,raw,15,knock,32,8
+Small student,raw,15,doorbell,46,19
+Small student,raw,10,knock,32,7
+Small student,raw,10,doorbell,46,16
+Small student,raw,5,knock,32,2
+Small student,raw,5,doorbell,46,14
+Small student,raw,0,knock,32,1
+Small student,raw,0,doorbell,46,6
+Small student,raw,-5,knock,32,1
+Small student,raw,-5,doorbell,46,4
+Small student,curated,dry,knock,17,8
+Small student,curated,dry,doorbell,23,5
+Small student,curated,20,knock,17,9
+Small student,curated,20,doorbell,23,5
+Small student,curated,15,knock,17,5
+Small student,curated,15,doorbell,23,5
+Small student,curated,10,knock,17,3
+Small student,curated,10,doorbell,23,4
+Small student,curated,5,knock,17,0
+Small student,curated,5,doorbell,23,3
+Small student,curated,0,knock,17,0
+Small student,curated,0,doorbell,23,0
+Small student,curated,-5,knock,17,0
+Small student,curated,-5,doorbell,23,0
+M3,raw,dry,knock,32,21
+M3,raw,dry,doorbell,46,20
+M3,raw,20,knock,32,24
+M3,raw,20,doorbell,46,26
+M3,raw,15,knock,32,18
+M3,raw,15,doorbell,46,27
+M3,raw,10,knock,32,15
+M3,raw,10,doorbell,46,24
+M3,raw,5,knock,32,10
+M3,raw,5,doorbell,46,19
+M3,raw,0,knock,32,6
+M3,raw,0,doorbell,46,16
+M3,raw,-5,knock,32,4
+M3,raw,-5,doorbell,46,9
+M3,curated,dry,knock,17,13
+M3,curated,dry,doorbell,23,5
+M3,curated,20,knock,17,14
+M3,curated,20,doorbell,23,9
+M3,curated,15,knock,17,11
+M3,curated,15,doorbell,23,9
+M3,curated,10,knock,17,8
+M3,curated,10,doorbell,23,8
+M3,curated,5,knock,17,5
+M3,curated,5,doorbell,23,5
+M3,curated,0,knock,17,2
+M3,curated,0,doorbell,23,4
+M3,curated,-5,knock,17,2
+M3,curated,-5,doorbell,23,2

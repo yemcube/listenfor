@@ -1,13 +1,13 @@
 """Leave-one-take-out profiles, independent feedback exposure and streaming FA counts."""
 
-import csv
 import json
-import sys
+from itertools import combinations
 from pathlib import Path
 import numpy as np
+from scipy.signal import correlate
 from threadpoolctl import threadpool_limits
 from m2_evaluate import event_indices, NEG, csvwrite
-from m2_scenes import sources, read, mixture, RATE, DATA
+from m2_scenes import sources, read, mixture, RATE
 from m3_evaluate import cached, infer
 from reference.listener_v3 import (
     ART,
@@ -70,10 +70,19 @@ def evaluate():
     val, neg = negatives("val", cfg), negatives("test", cfg)
     src = sources()
     byid = {r["id"]: r for r in src}
-    results, exposure = [], []
+    results, exposure, pairs = [], [], []
     for group, (label, ids) in GROUPS.items():
         k = LABELS.index(label)
         anchors = {i: example(net, read(byid[i])) for i in ids}
+        for a, b in combinations(ids, 2):
+            x, y = read(byid[a]), read(byid[b])
+            similarity = float(
+                abs(correlate(x, y, method="fft")).max() / (np.linalg.norm(x) * np.linalg.norm(y))
+            )
+            pairs.append(
+                dict(group=group, first=a, second=b, peak_normalized_correlation=similarity)
+            )
+            assert byid[a]["sha256"] != byid[b]["sha256"] and similarity < 0.98
         for q, id_ in enumerate(ids):
             trials = {}
             for snr in (10, 5, 0):
@@ -145,6 +154,7 @@ def evaluate():
                     )
     csvwrite(ROOT / "metrics/m3-personal-events.csv", results)
     csvwrite(ROOT / "metrics/m3-personal-exposure.csv", exposure)
+    csvwrite(ROOT / "metrics/m3-personal-pairs.csv", pairs)
 
 
 if __name__ == "__main__":

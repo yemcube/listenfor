@@ -1,0 +1,100 @@
+dataset,category,independent,key,seconds,hit,knock,doorbell
+ESC-50,door_wood_knock,1,1-101336-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,0,1-103995-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,0,1-103999-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,0,1-26188-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,0,1-52290-A-30.wav,5.0,0,,
+ESC-50,door_wood_knock,1,1-81001-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,1,1-81001-B-30.wav,5.0,0,,
+ESC-50,door_wood_knock,1,1-82817-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,0,2-114254-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,1,2-118624-A-30.wav,5.0,0,,
+ESC-50,door_wood_knock,1,2-118625-A-30.wav,5.0,0,,
+ESC-50,door_wood_knock,0,2-120218-A-30.wav,5.0,0,,
+ESC-50,door_wood_knock,0,2-120218-B-30.wav,5.0,1,,
+ESC-50,door_wood_knock,0,2-133889-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,1,2-134915-A-30.wav,5.0,0,,
+ESC-50,door_wood_knock,1,2-140841-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,0,3-144510-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,1,3-151089-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,0,3-152594-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,1,3-154378-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,0,3-170574-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,0,3-180147-A-30.wav,5.0,0,,
+ESC-50,door_wood_knock,0,3-182023-A-30.wav,5.0,0,,
+ESC-50,door_wood_knock,0,3-182025-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,0,4-182034-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,0,4-182039-A-30.wav,5.0,0,,
+ESC-50,door_wood_knock,0,4-182041-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,0,4-186518-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,0,4-187284-A-30.wav,5.0,0,,
+ESC-50,door_wood_knock,0,4-188878-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,0,4-211502-A-30.wav,5.0,0,,
+ESC-50,door_wood_knock,1,4-261068-A-30.wav,5.0,0,,
+ESC-50,door_wood_knock,0,5-218980-A-30.wav,5.0,0,,
+ESC-50,door_wood_knock,0,5-218981-A-30.wav,5.0,0,,
+ESC-50,door_wood_knock,1,5-235644-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,1,5-250026-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,1,5-250026-B-30.wav,5.0,1,,
+ESC-50,door_wood_knock,0,5-251426-A-30.wav,5.0,1,,
+ESC-50,door_wood_knock,0,5-251426-B-30.wav,5.0,1,,
+ESC-50,door_wood_knock,0,5-256512-A-30.wav,5.0,0,,
+ESC-50,mouse_click,1,category reel,110.0,,0,0
+ESC-50,footsteps,0,category reel,130.0,,0,0
+ESC-50,clock_tick,0,category reel,75.0,,0,0
+ESC-50,clock_tick,1,category reel,125.0,,0,0
+ESC-50,mouse_click,0,category reel,90.0,,0,0
+ESC-50,footsteps,1,category reel,70.0,,0,0
+Visualfy,car_horn,1,category reel,160.0,,0,0
+Visualfy,clapping,1,category reel,160.0,,0,0
+Visualfy,cough,1,category reel,160.0,,0,0
+Visualfy,door_slam,1,category reel,160.0,,0,0
+Visualfy,engine,1,category reel,160.0,,0,0
+Visualfy,keyboard_tap,1,category reel,160.0,,0,0
+Visualfy,music,1,category reel,160.0,,0,0
+Visualfy,pots_and_pans,1,category reel,160.0,,0,0
+Visualfy,steps,1,category reel,160.0,,0,0
+Visualfy,water,1,category reel,160.0,,0,0
+AID,blender,1,category reel,76.390625,,0,0
+AID,book,1,category reel,36.75,,0,0
+AID,breath,1,category reel,6.0,,0,0
+AID,chest_drum,1,category reel,12.0685,,0,0
+AID,clapping,1,category reel,12.0,,0,0
+AID,cloth,1,category reel,70.5,,0,0
+AID,clucking,1,category reel,6.0,,0,0
+AID,consonant,1,category reel,9.5,,0,0
+AID,cough,1,category reel,4.0,,0,0
+AID,cutlery,1,category reel,56.25,,0,0
+AID,drill,1,category reel,39.1976875,,0,0
+AID,foot_steps,1,category reel,36.0,,0,0
+AID,glass_jar,1,category reel,29.0,,0,0
+AID,hairdryer,1,category reel,110.8125,,0,1
+AID,keys,1,category reel,8.5,,0,0
+AID,lighter,1,category reel,4.75,,0,0
+AID,lip_flabber,1,category reel,6.5,,0,0
+AID,metal_box,1,category reel,35.0,,0,0
+AID,moka_pot,1,category reel,66.546375,,0,0
+AID,music_box,1,category reel,26.0,,0,0
+AID,paper,1,category reel,51.950125,,0,0
+AID,pen_case,1,category reel,17.25,,0,0
+AID,plastic_bag,1,category reel,10.1029375,,0,0
+AID,plastic_bottle,1,category reel,27.7635625,,0,0
+AID,plastic_box,1,category reel,35.5,,0,0
+AID,plastic_bucket,1,category reel,40.0,,0,0
+AID,plastic_case,1,category reel,14.5,,0,0
+AID,plastic_tub,1,category reel,8.375,,0,0
+AID,plastic_tube,1,category reel,5.75,,0,0
+AID,plastic_wrap,1,category reel,35.1875,,0,0
+AID,plates,1,category reel,37.5,,0,0
+AID,roll_stool,1,category reel,31.5,,0,0
+AID,rubber_band,1,category reel,32.75,,0,0
+AID,scissors,1,category reel,29.203875,,0,0
+AID,shoe_squeek,1,category reel,5.75,,0,0
+AID,snapping,1,category reel,7.5,,0,0
+AID,tape_measure,1,category reel,4.75,,0,0
+AID,tin_box,1,category reel,46.875,,0,0
+AID,tool_case,1,category reel,15.5,,0,0
+AID,vacuum,1,category reel,138.3125,,0,0
+AID,whisk,1,category reel,91.0,,0,0
+AID,whistle,1,category reel,18.5,,0,0
+AID,zipper,1,category reel,22.5,,0,0

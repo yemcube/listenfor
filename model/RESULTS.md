@@ -1,152 +1,193 @@
-# M2 held-out evaluation
+# M3 held-out evaluation
 
-Balanced uses the validation-selected temporal path for knocks and temporal for doorbells. Every M2 test decision below came from the exported PCM-input graph with frozen thresholds. M1 was replayed on the identical new waveforms.
+| Balanced operating point | Target | M1 | M2 | M3 |
+|---|---|---|---|---|
+| Knock +10 dB | ≥90% | 0/17 (0.0%) | 8/17 (47.1%) | 8/17 (47.1%) |
+| Knock +5 dB | ≥70% | 0/17 (0.0%) | 5/17 (29.4%) | 5/17 (29.4%) |
+| Doorbell +5 dB | ≥95% | 2/23 (8.7%) | 3/23 (13.0%) | 5/23 (21.7%) |
+| False alerts / hour | ≤0.50 | 6.76 (36/5.33 h) | 1.88 (10/5.33 h) | 0.75 (4/5.33 h) |
+| Latest curated ladder hit | <1.50 s | 1.73 s | 0.99 s | 0.97 s |
 
-| Matched measure | Target | M1 | M2 | M2 result |
-| --- | --- | --- | --- | --- |
-| Knock +10 dB | ≥90% | 0/32 (0.0%) | 13/32 (40.6%) | Missed |
-| Knock +5 dB | ≥70% | 0/32 (0.0%) | 10/32 (31.2%) | Missed |
-| Doorbell +5 dB | ≥95% | 6/46 (13.0%) | 13/46 (28.3%) | Missed |
-| False alerts | ≤0.50/h | 36/5.33 h (6.76/h) | 10/5.33 h (1.88/h) | Missed |
-| Latest detected event, SNR ladder | <1.50 s | 1.73 s | 1.32 s | Met on hits |
+M2 dry knock recall moves from 20/32 (62.5%) on raw positives to 12/17 (70.6%) on curated trials. Its dry bell recall moves from 16/46 (34.8%) to 5/23 (21.7%). Weak labels and duplicate edits distort the former benchmark. Genuine installed bells and verified knocks still produce misses on dry audio.
 
-Latency is elapsed audio from the first scheduled attack or the start of the cropped ring to the exclusive end of the alert window. Misses have no finite alert latency. The handset capture, notification and power paths remain unmeasured.
+## Source audit and matched SNR ladder
 
-## SNR and level sweeps
+The source review rejected 9/32 knock and 23/46 bell recordings. Six more otherwise accepted knock schedules contain a second door. Each strict trial uses one accepted source, one vote per SNR. Twelve of the 23 retained bells are takes of one lever bell. The number of independent installations is smaller than the number of files. [Per-source audit](m3-door-audit.csv) · [Licenses and inclusion criteria](DATA.md)
 
-Each test condition reuses one schedule per recording, including 32 knocks and 46 bells. The receiving signal loses 20 dB before mixing. SNR compares post-filter foreground and background over the same onset samples. Each clip gets one vote. Multiple source recordings can come from the same uploader or door.
+| M2 dry stage | Curated knock | Curated bell | FA/h |
+|---|---|---|---|
+| frame at 0.5 | 12/17 (70.6%) | 10/23 (43.5%) | 562.48 |
+| mobile at 0.5 | 14/17 (82.4%) | 16/23 (69.6%) | 649.19 |
+| Balanced | 12/17 (70.6%) | 5/23 (21.7%) | 1.88 |
 
-| snr (dB) | M1 knock | M2 knock | M1 bell | M2 bell |
-| --- | --- | --- | --- | --- |
-| +20 | 0/32 (0.0%) | 18/32 (56.2%) | 12/46 (26.1%) | 19/46 (41.3%) |
-| +15 | 0/32 (0.0%) | 16/32 (50.0%) | 11/46 (23.9%) | 18/46 (39.1%) |
-| +10 | 0/32 (0.0%) | 13/32 (40.6%) | 7/46 (15.2%) | 17/46 (37.0%) |
-| +5 | 0/32 (0.0%) | 10/32 (31.2%) | 6/46 (13.0%) | 13/46 (28.3%) |
-| +0 | 1/32 (3.1%) | 6/32 (18.8%) | 4/46 (8.7%) | 6/46 (13.0%) |
-| -5 | 0/32 (0.0%) | 3/32 (9.4%) | 3/46 (6.5%) | 3/46 (6.5%) |
+On genuine clean bells the semantic stage sees more rings at 0.5 than Balanced can retain under false-alert control. Curating the labels alone cannot resolve this precision–recall tradeoff.
 
-![Recall by SNR and attenuation](plots/m2-curves.png)
+### Raw positives
 
-The separate loss sweep keeps the filtered room path and background level fixed for each trial. Losses of 0, 10, 20, 28 and 40 dB give receiving SNRs of +30, +20, +10, +2 and −10 dB. The dry +30 dB close control below uses the direct path.
+| Condition (dB) | Event | M1 | M2 | Small student | M3 |
+|---|---|---|---|---|---|
+| dry | knock | 0/32 (0.0%) | 20/32 (62.5%) | 14/32 (43.8%) | 21/32 (65.6%) |
+| dry | doorbell | 21/46 (45.7%) | 16/46 (34.8%) | 17/46 (37.0%) | 20/46 (43.5%) |
+| 20 | knock | 0/32 (0.0%) | 18/32 (56.2%) | 13/32 (40.6%) | 24/32 (75.0%) |
+| 20 | doorbell | 12/46 (26.1%) | 19/46 (41.3%) | 21/46 (45.7%) | 26/46 (56.5%) |
+| 15 | knock | 0/32 (0.0%) | 16/32 (50.0%) | 8/32 (25.0%) | 18/32 (56.2%) |
+| 15 | doorbell | 11/46 (23.9%) | 18/46 (39.1%) | 19/46 (41.3%) | 27/46 (58.7%) |
+| 10 | knock | 0/32 (0.0%) | 13/32 (40.6%) | 7/32 (21.9%) | 15/32 (46.9%) |
+| 10 | doorbell | 7/46 (15.2%) | 17/46 (37.0%) | 16/46 (34.8%) | 24/46 (52.2%) |
+| 5 | knock | 0/32 (0.0%) | 10/32 (31.2%) | 2/32 (6.2%) | 10/32 (31.2%) |
+| 5 | doorbell | 6/46 (13.0%) | 13/46 (28.3%) | 14/46 (30.4%) | 19/46 (41.3%) |
+| 0 | knock | 1/32 (3.1%) | 6/32 (18.8%) | 1/32 (3.1%) | 6/32 (18.8%) |
+| 0 | doorbell | 4/46 (8.7%) | 6/46 (13.0%) | 6/46 (13.0%) | 16/46 (34.8%) |
+| -5 | knock | 0/32 (0.0%) | 3/32 (9.4%) | 1/32 (3.1%) | 4/32 (12.5%) |
+| -5 | doorbell | 3/46 (6.5%) | 3/46 (6.5%) | 4/46 (8.7%) | 9/46 (19.6%) |
 
-| attenuation (dB) | M1 knock | M2 knock | M1 bell | M2 bell |
-| --- | --- | --- | --- | --- |
-| +0 | 1/32 (3.1%) | 17/32 (53.1%) | 17/46 (37.0%) | 19/46 (41.3%) |
-| +10 | 0/32 (0.0%) | 16/32 (50.0%) | 12/46 (26.1%) | 19/46 (41.3%) |
-| +20 | 0/32 (0.0%) | 13/32 (40.6%) | 7/46 (15.2%) | 17/46 (37.0%) |
-| +28 | 0/32 (0.0%) | 6/32 (18.8%) | 4/46 (8.7%) | 8/46 (17.4%) |
-| +40 | 0/32 (0.0%) | 2/32 (6.2%) | 2/46 (4.3%) | 2/46 (4.3%) |
+### Curated positives
 
-| Control | M1 knock | M2 knock | M1 bell | M2 bell |
-| --- | --- | --- | --- | --- |
-| Dry +30 dB | 0/32 (0.0%) | 20/32 (62.5%) | 21/46 (45.7%) | 16/46 (34.8%) |
-| Original timing, unaltered source | 1/32 (3.1%) | 13/32 (40.6%) | 25/46 (54.3%) | 18/46 (39.1%) |
-| Original timing, +5 dB noise | 0/32 (0.0%) | 13/32 (40.6%) | 11/46 (23.9%) | 20/46 (43.5%) |
+| Condition (dB) | Event | M1 | M2 | Small student | M3 |
+|---|---|---|---|---|---|
+| dry | knock | 0/17 (0.0%) | 12/17 (70.6%) | 8/17 (47.1%) | 13/17 (76.5%) |
+| dry | doorbell | 6/23 (26.1%) | 5/23 (21.7%) | 5/23 (21.7%) | 5/23 (21.7%) |
+| 20 | knock | 0/17 (0.0%) | 11/17 (64.7%) | 9/17 (52.9%) | 14/17 (82.4%) |
+| 20 | doorbell | 4/23 (17.4%) | 5/23 (21.7%) | 5/23 (21.7%) | 9/23 (39.1%) |
+| 15 | knock | 0/17 (0.0%) | 10/17 (58.8%) | 5/17 (29.4%) | 11/17 (64.7%) |
+| 15 | doorbell | 3/23 (13.0%) | 5/23 (21.7%) | 5/23 (21.7%) | 9/23 (39.1%) |
+| 10 | knock | 0/17 (0.0%) | 8/17 (47.1%) | 3/17 (17.6%) | 8/17 (47.1%) |
+| 10 | doorbell | 2/23 (8.7%) | 4/23 (17.4%) | 4/23 (17.4%) | 8/23 (34.8%) |
+| 5 | knock | 0/17 (0.0%) | 5/17 (29.4%) | 0/17 (0.0%) | 5/17 (29.4%) |
+| 5 | doorbell | 2/23 (8.7%) | 3/23 (13.0%) | 3/23 (13.0%) | 5/23 (21.7%) |
+| 0 | knock | 1/17 (5.9%) | 2/17 (11.8%) | 0/17 (0.0%) | 2/17 (11.8%) |
+| 0 | doorbell | 1/23 (4.3%) | 1/23 (4.3%) | 0/23 (0.0%) | 4/23 (17.4%) |
+| -5 | knock | 0/17 (0.0%) | 1/17 (5.9%) | 0/17 (0.0%) | 2/17 (11.8%) |
+| -5 | doorbell | 1/23 (4.3%) | 0/23 (0.0%) | 0/23 (0.0%) | 2/23 (8.7%) |
 
-Original-timing clips carry weak recording labels. In the +5 dB intact test the foreground remains continuous, with its active-sample RMS used for SNR. A correct-label alert must land inside the labeled interval or the following 480 ms. Exact first-impact latency is reported only for programmed trials.
+Dry uses the direct path at +30 dB. The six noisy conditions use the same M2 schedule and receiving-path simulation with 20 dB source attenuation. The correct class must alert from the first attack through 480 ms beyond the labeled end. The full streams run causally from startup with cooldown and quiet rearm. [Matched counts](metrics/m3-recall.csv) · [M1 events](metrics/m2-matched-m1.csv) · [M2 events](metrics/m2-test.csv) · [M3 events](metrics/m3-test.csv)
 
-## M1 diagnosis
+### Dependence on one installation
 
-At the deployed M1 cutoff, the frame stage detected 12/24 clean validation knocks. Its rise gate passed all 12 and the pair verifier retained 4. At +10 dB and 20 dB attenuation the counts were 15, 14 and 1. The verifier raises spectral similarity to the 16th power and multiplies by waveform correlation and a background penalty. Modest timbre changes sharply reduce the score. The bell frame stage caught 9/18 clean examples and its gate passed all nine. These controls locate separate recognition and verification losses. Correctly resampled loud audio alone did not restore clean recall.
+| Generic bell +5 dB | M1 | M2 | M3 |
+|---|---|---|---|
+| 1890-house lever bell | 0/12 (0.0%) | 0/12 (0.0%) | 1/12 (8.3%) |
+| Other curated bell recordings | 2/11 (18.2%) | 3/11 (27.3%) | 4/11 (36.4%) |
 
-![M1 frame, gate and verifier recall on validation](plots/m2-m1-diagnosis.png)
+### Original recording timing
 
-Structural transmission matters for an impact on the door itself. Savage and Fothergill measured door slams and an airborne loudspeaker between rooms and attributed 10–20 dB differences to transmission through the structure. Their source was a slam. It supplies evidence for varying the simulated path, while leaving the level of a person's knuckles at the owner's phone unknown. [Impact transmission measurements](https://www.ioa.org.uk/system/files/publications/JE%20SAVAGE%20LC%20FOTHERGILL%20REDUCTION%20OF%20NOISE%20NUISANCE%20FROM%20FOOTSTEPS%20ON%20STAIRS%20AND%20SLAMMED%20DOORS.pdf)
+Each source plays through with its own timing. All 23 accepted knock recordings qualify here, including six whose programmed schedules borrowed hits.
 
-A fixed 0.5 diagnostic cutoff distinguishes the new model's clean signal recognition from the cost of requiring rare false alerts. These diagnostic cutoffs were specified before test.
+| Event | Population | M1 | M2 | Small student | M3 |
+|---|---|---|---|---|---|
+| knock | raw | 1/32 (3.1%) | 13/32 (40.6%) | 10/32 (31.2%) | 15/32 (46.9%) |
+| knock | accepted sources | 1/23 (4.3%) | 12/23 (52.2%) | 10/23 (43.5%) | 13/23 (56.5%) |
+| doorbell | raw | 25/46 (54.3%) | 18/46 (39.1%) | 12/46 (26.1%) | 14/46 (30.4%) |
+| doorbell | accepted sources | 5/23 (21.7%) | 3/23 (13.0%) | 3/23 (13.0%) | 4/23 (17.4%) |
 
-| M2 diagnostic | Dry close knock | Dry close bell | Held-out FA/h |
-| --- | --- | --- | --- |
-| frame at 0.5 | 23/32 (71.9%) | 31/46 (67.4%) | 562.48 |
-| mobile at 0.5 | 24/32 (75.0%) | 35/46 (76.1%) | 649.19 |
-| group at 0.5 | 26/32 (81.2%) | 33/46 (71.7%) | 142.45 |
-| Balanced | 20/32 (62.5%) | 16/46 (34.8%) | 1.88 |
+## Zero-shot teachers
 
-M1 tied level loss, path filtering and a global background RMS to one distance label. Replaying the exact phone filter and nonlinear gain on the two stems showed that its nominal +5 dB knock scenes had receiving onset SNRs of +1.1 / +8.2 / +25.4 dB at the 10th / 50th / 90th percentiles. Bells measured +0.4 / +10.8 / +26.1 dB. Some trials were harsher than specified, while the median was easier. Kim measured about 21 dB across an example closed interior door with a 9.4 mm bottom opening. A knock also excites the panel itself, and rooms, gaps and background change the receiving level. The 20 dB reference is a plausible scenario. No measurement here maps 28 or 40 dB to a number of rooms. [Measured door transmission](https://www.jstage.jst.go.jp/article/jaabe/11/1/11_205/_pdf) · [M1 stem measurements](metrics/m2-m1-receiver.csv) · [Stage diagnosis](metrics/m2-diagnosis.csv)
+| Model / context | Dry knock | Dry bell | +10 knock | +10 bell | +5 knock | +5 bell |
+|---|---|---|---|---|---|---|
+| Cnn14-10s | 11/17 | 14/23 | 2/17 | 6/23 | 2/17 | 4/23 |
+| Cnn14 | 11/17 | 15/23 | 2/17 | 7/23 | 2/17 | 4/23 |
+| dymn10_as-10s | 11/17 | 16/23 | 5/17 | 2/23 | 3/17 | 1/23 |
+| dymn10_as | 1/17 | 4/23 | 0/17 | 0/23 | 0/17 | 0/23 |
+| mn10_as-10s | 11/17 | 11/23 | 4/17 | 2/23 | 4/17 | 1/23 |
+| mn10_as | 0/17 | 0/23 | 0/17 | 1/23 | 0/17 | 1/23 |
+| mn20_as-10s | 12/17 | 11/23 | 4/17 | 4/23 | 3/17 | 1/23 |
+| mn20_as | 13/17 | 7/23 | 9/17 | 0/23 | 6/17 | 0/23 |
+| MobileNetV2-10s | 10/17 | 15/23 | 4/17 | 10/23 | 3/17 | 4/23 |
+| MobileNetV2 | 12/17 | 14/23 | 5/17 | 7/23 | 3/17 | 4/23 |
+| YAMNet | 6/17 | 4/23 | 1/17 | 3/23 | 1/17 | 2/23 |
 
-On the unchanged M1 programmed benchmark, the old model caught 6/64 knocks at +5 dB and 2/64 at −5 dB, with 22/96 and 9/96 bells. The M2 replay on those exact WAVs follows. The original M1 negative reels and DEMAND sessions are broken out below.
+Cells count crops placing Knock, or the better of Doorbell and Ding-dong, in the top five AudioSet classes. Each pretrained tagger receives the same two-second clip beginning 200 ms before the scheduled attack (clamped at file boundaries). Audio is resampled from the 16 kHz benchmark. The 10s control tiles that identical clip five times to match AudioSet training context. MN10 saturates on short inputs. YAMNet uses its native 15,600-sample windows and max-pools four overlapping positions. These are oracle-localized tagging probes. The streaming detector must also localize the event and reject hours of confusers. The per-model ledgers include segment offsets and separate class probabilities for Knock, Doorbell, Ding-dong, Door, Tap, Wood, Chime, Buzzer and Ding. [Raw and curated class ranks, mean probabilities and 0.10 cutoff for every SNR](metrics/m3-zero-shot.csv)
 
-| M1 programmed WAVs | M2 knock | M2 bell |
-| --- | --- | --- |
-| clean | 16/64 (25.0%) | 22/96 (22.9%) |
-| across | 11/64 (17.2%) | 17/96 (17.7%) |
-| far | 10/64 (15.6%) | 18/96 (18.8%) |
-| very_far | 4/64 (6.2%) | 9/96 (9.4%) |
+## Distillation and ablations
 
-## False alerts and latency
+EfficientAT MN20 supplied temperature-2 targets for 1,806 clean training sources. The 64-dimensional student learns the 527-way soft target on matched-source noisy windows alongside a three-class hard-label loss. It receives 9,414 household windows with only the soft loss. Source-level pairing preserves source identity but does not guarantee the exact same attack. Validation compared the student, adapted PANNs MobileNetV1 and a 50/50 probability blend. The blend won for both labels before final graph calibration. The compact-only test was inspected before this second validation comparison, so a fresh external or field holdout matters for shipping. [Validation selection](metrics/m3-validation-fusion.csv) · [Small student test](metrics/m3-compact-test.csv)
 
-| Negative material | Hours | M1 knock / bell | M2 knock / bell | M2 FA/h |
-| --- | --- | --- | --- | --- |
-| M1 stitched household | 2.000 | 4 / 13 | 8 / 2 | 5.00 |
-| DEMAND continuous | 0.167 | 0 / 0 | 0 / 0 | 0.00 |
-| New source clips | 0.580 | 0 / 9 | 0 / 0 | 0.00 |
-| CHiME living room TV / video games | 2.581 | 0 / 10 | 0 / 0 | 0.00 |
+On all 51,620 validation windows, the final graph's three class probabilities exactly matched the arithmetic mean of the two separately exported networks. Its seven acoustic and group outputs exactly matched the corresponding v2 outputs.
 
-The combined M2 rate was 1.88/h. Its descriptive 95% Poisson interval is 0.90–3.45/h. Reused sources in stitched audio and bursts on a single confuser violate independence. 3 alerts had an inference window crossing a source join. The ledger assigns those alerts to the source playing at the decision time.
+Every ablation below receives its own validation threshold with the same false-alert budget. Physical uses impact pairing or tonal support alone. Mobile uses the averaged semantic probabilities. Semantic temporal adds temporal confirmation to that semantic score. Group fuses the impact or tonal evidence, semantic evidence and group verifier. Temporal adds background contrast and confirmation to group.
 
-| End-of-window cause | Hours | Knock FAs | Bell FAs | FA/h within cause |
-| --- | --- | --- | --- | --- |
-| surface_tap | 0.197 | 4 | 0 | 20.31 |
-| footsteps | 0.282 | 2 | 0 | 7.10 |
-| hammer | 0.213 | 2 | 0 | 9.39 |
-| music | 0.132 | 0 | 1 | 7.55 |
-| ringtone | 0.164 | 0 | 1 | 6.10 |
-| DKITCHEN | 0.083 | 0 | 0 | 0.00 |
-| DLIVING | 0.083 | 0 | 0 | 0.00 |
-| clock | 0.095 | 0 | 0 | 0.00 |
-| cupboard | 0.156 | 0 | 0 | 0.00 |
-| cutlery | 0.031 | 0 | 0 | 0.00 |
-| door | 0.190 | 0 | 0 | 0.00 |
-| kitchen | 0.345 | 0 | 0 | 0.00 |
-| other_bell | 0.165 | 0 | 0 | 0.00 |
-| phone_contact | 0.172 | 0 | 0 | 0.00 |
-| speech | 0.138 | 0 | 0 | 0.00 |
-| television | 2.581 | 0 | 0 | 0.00 |
-| typing | 0.301 | 0 | 0 | 0.00 |
+| Path | Knock +10 | Knock +5 | Bell +5 | FA/h |
+|---|---|---|---|---|
+| physical | 2/17 (11.8%) | 0/17 (0.0%) | 0/23 (0.0%) | 1.88 |
+| mobile | 0/17 (0.0%) | 0/17 (0.0%) | 2/23 (8.7%) | 0.19 |
+| semantic temporal | 3/17 (17.6%) | 2/17 (11.8%) | 7/23 (30.4%) | 0.75 |
+| group | 2/17 (11.8%) | 0/17 (0.0%) | 1/23 (4.3%) | 1.13 |
+| temporal without physical | 5/17 (29.4%) | 3/17 (17.6%) | 4/23 (17.4%) | 0.94 |
+| temporal without group | 11/17 (64.7%) | 7/17 (41.2%) | 5/23 (21.7%) | 1.31 |
+| temporal | 8/17 (47.1%) | 5/17 (29.4%) | 5/23 (21.7%) | 0.75 |
+| Balanced | 8/17 (47.1%) | 5/17 (29.4%) | 5/23 (21.7%) | 0.75 |
 
-| M2 latency, six SNR bins | Hits | p50 | p90 | Maximum | Hits under 1.5 s |
-| --- | --- | --- | --- | --- | --- |
-| knock | 66 | 0.77 | 1.14 | 1.32 | 66/66 |
-| doorbell | 76 | 0.51 | 0.81 | 1.14 | 76/76 |
+Removing physical evidence drops the explicit impact pair or tonal-sustain factor while retaining the learned group verifier. Removing the group verifier retains the explicit physical and semantic factors. Both use geometric means and keep the same causal history. [Independent cuts and held-out ablations](metrics/m3-ablations.csv)
 
-## Ablation and model selection
+## Negative exposure and latency
 
-Frame uses the short-impact or tonal classifier alone. Physical adds impact pairing or tonal sustain. Mobile uses fine-tuned PANNs alone. Combined fuses the physical and mobile scores. Group adds the learned rhythm/decay verifier. Temporal adds two-hop confirmation and earlier-background contrast. Each candidate gets its own validation-calibrated thresholds. Eligible event paths were ranked by 35% +10 dB recall, 45% +5 dB recall and 20% original-timing recall per label, subject to the validation false-alert budget. The frame-only row is diagnostic. Balanced permits floor(0.25 × validation hours) false alerts per label, zero in 1.47 hours.
+The final graph produced 4 false alerts in 5.328 hours (0.75/h, descriptive 95% Poisson interval 0.20–1.92/h). Reused snippets and bursts within a home limit the independence assumption. [Alert source and timestamp ledger](metrics/m3-test-alerts.csv)
 
-**Validation**
+| Negative material | Hours | Knock FAs | Bell FAs |
+|---|---|---|---|
+| reel | 2.000 | 2 | 2 |
+| field | 0.167 | 0 | 0 |
+| extra | 0.580 | 0 | 0 |
+| tv | 2.581 | 0 | 0 |
 
-| Deployed-precision path | Knock +10 | Knock +5 | Bell +5 | FA/h |
-| --- | --- | --- | --- | --- |
-| M1 | 0/147 (0.0%) | 0/147 (0.0%) | 2/18 (11.1%) | 10.86 |
-| frame | 3/147 (2.0%) | 2/147 (1.4%) | 0/18 (0.0%) | 0.00 |
-| physical | 9/147 (6.1%) | 6/147 (4.1%) | 0/18 (0.0%) | 0.00 |
-| mobile | 1/147 (0.7%) | 1/147 (0.7%) | 1/18 (5.6%) | 0.00 |
-| combined | 7/147 (4.8%) | 2/147 (1.4%) | 1/18 (5.6%) | 0.00 |
-| group | 16/147 (10.9%) | 10/147 (6.8%) | 3/18 (16.7%) | 0.00 |
-| temporal | 44/147 (29.9%) | 27/147 (18.4%) | 5/18 (27.8%) | 0.00 |
+| Alert class | Source at decision time | Alerts |
+|---|---|---|
+| doorbell | ringtone | 1 |
+| knock | hammer | 1 |
+| doorbell | music | 1 |
+| knock | footsteps | 1 |
 
-**Held-out test**
+| Curated ladder | Hits | Misses | Median | p95 | Max | Hits <1.5 s |
+|---|---|---|---|---|---|---|
+| knock | 42 | 60 | 0.68 s | 0.84 s | 0.97 s | 42 |
+| doorbell | 37 | 101 | 0.56 s | 0.81 s | 0.81 s | 37 |
 
-| Deployed-precision path | Knock +10 | Knock +5 | Bell +5 | FA/h |
-| --- | --- | --- | --- | --- |
-| frame | 2/32 (6.2%) | 2/32 (6.2%) | 0/46 (0.0%) | 0.00 |
-| physical | 7/32 (21.9%) | 4/32 (12.5%) | 0/46 (0.0%) | 1.88 |
-| mobile | 2/32 (6.2%) | 2/32 (6.2%) | 4/46 (8.7%) | 0.56 |
-| combined | 4/32 (12.5%) | 4/32 (12.5%) | 3/46 (6.5%) | 0.94 |
-| group | 4/32 (12.5%) | 1/32 (3.1%) | 9/46 (19.6%) | 1.69 |
-| temporal | 13/32 (40.6%) | 10/32 (31.2%) | 13/46 (28.3%) | 1.88 |
-| Balanced | 13/32 (40.6%) | 10/32 (31.2%) | 13/46 (28.3%) | 1.88 |
-| no rearm | 13/32 (40.6%) | 10/32 (31.2%) | 13/46 (28.3%) | 1.88 |
-| gate bypass | 25/32 (78.1%) | 22/32 (68.8%) | 33/46 (71.7%) | 160.28 |
+Latency begins at the scheduled first impact and ends at the exclusive window end. Missed events have no finite latency. Notification delivery and handset capture add unmeasured time.
 
-No rearm removes the quiet-period requirement while retaining cooldown. Gate bypass uses the semantic backbone score at the chosen numerical cutoff, or the short classifier for a physical-only selection. Similarity scores have different scales, so the independently calibrated mobile and frame rows are the fairer comparison of standalone choices.
+## Same-door enrollment and wrong-alert feedback
 
-## Runtime and field evidence
+| Query | Shots | Profile | +10 dB | +5 dB | 0 dB | Mean FA/h (range) | No updates |
+|---|---|---|---|---|---|---|---|
+| knock | 0 | generic | 3/4 (75.0%) | 2/4 (50.0%) | 2/4 (50.0%) | 0.75 (0.75–0.75) | 0 |
+| knock | 1 | teach | 3/4 (75.0%) | 3/4 (75.0%) | 3/4 (75.0%) | 40.35 (30.03–48.23) | 0 |
+| knock | 3 | teach | 3/4 (75.0%) | 3/4 (75.0%) | 3/4 (75.0%) | 49.08 (47.11–50.86) | 0 |
+| knock | 1 | reviewed | 3/4 (75.0%) | 2/4 (50.0%) | 2/4 (50.0%) | 0.56 (0.56–0.56) | 4 |
+| knock | 3 | reviewed | 3/4 (75.0%) | 2/4 (50.0%) | 2/4 (50.0%) | 0.56 (0.56–0.56) | 4 |
+| doorbell | 0 | generic | 7/12 (58.3%) | 5/12 (41.7%) | 1/12 (8.3%) | 0.75 (0.75–0.75) | 0 |
+| doorbell | 1 | teach | 7/12 (58.3%) | 5/12 (41.7%) | 1/12 (8.3%) | 14.09 (3.38–36.41) | 0 |
+| doorbell | 3 | teach | 7/12 (58.3%) | 5/12 (41.7%) | 1/12 (8.3%) | 21.40 (7.69–37.91) | 0 |
+| doorbell | 1 | reviewed | 7/12 (58.3%) | 4/12 (33.3%) | 1/12 (8.3%) | 0.75 (0.75–0.75) | 12 |
+| doorbell | 3 | reviewed | 7/12 (58.3%) | 4/12 (33.3%) | 1/12 (8.3%) | 0.75 (0.75–0.75) | 12 |
 
-The single PCM-input flatbuffer is 9,224,684 bytes (8.80 MiB). On one i9-12900KS CPU thread, graph inference took 14.73 ms median / 16.14 ms p95 per 160 ms hop. The reference including decisions took 14.99 / 16.44 ms. No physical mid-range Android phone was connected for latency, sustained CPU or power measurements.
+Each query is a different unmodified source take embedded in a receiving-room mixture. The next one or three recordings in cyclic order provide clean enrollment. Queries retain original timing and use no donor hits. The knock series has four takes and the old-house mechanical bell has twelve. Each profile is replayed on the same 5.33 hours of negatives. The table averages the rates across profiles without counting the repeated audio as additional independent hours. Reviewed profiles receive up to five simulated No responses on true false alerts in separate validation streams, at most one per stream, before frozen testing. Generic refers to these same query mixtures. [Per-query hits and latency](metrics/m3-personal-events.csv) · [Per-profile exposure and feedback timing](metrics/m3-personal-exposure.csv)
 
-All ten outputs were finite on 161 reference windows, including digital silence. The largest absolute difference from the independent feature pipeline was 0.00044. Whole-graph fp16 conversion had produced nonfinite values on quiet input. The release stores only large learned kernels in fp16 and keeps spectral analysis in float32.
+All enrollment and query recordings have distinct source hashes. The largest absolute lag-aligned full-waveform correlation between two source takes was 0.601 for the lever bell and 0.286 for the knock series. [Pairwise checks](metrics/m3-personal-pairs.csv)
 
-**Real flat.** No owner-supplied recordings were present at the final field-data check. There is no measured one-home, one-phone knock or bell result. CHiME and DEMAND contribute only negative exposure.
+## External and owner audio
 
-[M1 report](RESULTS-M1.md) · [M1 matched replay](metrics/m2-matched-m1.csv) · [M2 validation](metrics/m2-val.csv) · [M2 test events](metrics/m2-test.csv) · [False-alert timestamps](metrics/m2-test-alerts.csv) · [Runtime and parity](metrics/m2-runtime.json) · [Android contract](CONTRACT.md)
+| Independent external slice | Dry knock | Negative hours | FAs | FA/h |
+|---|---|---|---|---|
+| ESC-50 | 9/14 (64.3%) | 0.085 | 0 | 0.00 |
+| Visualfy | — | 0.444 | 0 | 0.00 |
+| AID | — | 0.383 | 1 | 2.61 |
+
+On the same 14 independent ESC-50 knock clips, M1 detected 2/14 (14.3%) and M2 detected 8/14 (57.1%). [Baseline events](metrics/m3-esc-baselines.csv)
+
+Across all 40 ESC-50 knock clips, including known uploader/source overlap, recall was 25/40 (62.5%). The independent slice above is the appropriate generalization check. Negatives are concatenated in category order and carry cooldown across joins.
+
+Visualfy's anonymous pattern test gives 879/888 (99.0%) with one example and 881/888 (99.2%) with three, using personal matching alone on dry clips. All 24 alarm identities contribute 37 queries. A pattern match cannot establish that the source is a home doorbell. [External stream ledger](metrics/m3-external-events.csv) · [Pattern trials](metrics/m3-visualfy-patterns.csv)
+
+| Shots | Same pattern recall | Wrong pattern alerted | Mean unwanted FA/h per profile |
+|---|---|---|---|
+| 1 | 879/888 (99.0%) | 1562/20424 (7.6%) | 6.09 |
+| 3 | 881/888 (99.2%) | 1663/20424 (8.1%) | 6.66 |
+
+Wrong-pattern trials present the other 23 alarm identities to the enrolled profile. The unwanted rate uses the same 0.444 hours for each profile and the shared alert state machine. [Specificity ledger](metrics/m3-visualfy-specificity.csv)
+
+The final scan found zero files in data/real/. No Real flat recall, false-alert exposure or end-to-end phone latency can be estimated.
+
+## Runtime and release decision
+
+The hybrid graph occupies 9,376,948 bytes (8.94 MiB). On one i9-12900KS CPU thread, LiteRT took 18.54 ms median and 32.98 ms p95 per 160 ms hop, averaging 17.50 ms of thread CPU. The standalone student with the acoustic heads occupies 745,720 bytes and took 5.79 ms median, 13.51 ms p95. The hybrid matched eager outputs within 0.00078 for scores and 0.00033 for embeddings on 108 windows including silence. No physical mid-range Android handset was available. Sustained handset time, power and capture-to-notification delay remain unmeasured.
+
+**Keep v3 in opt-in field testing and retain the current app default.** The hybrid reduced generic false alerts while missing the recall and false-alert targets. On the same twelve bell takes, one Teach example delivered the same +5 dB hit count as the generic detector and raised the false-alert rate. Reviewed profiles traded additional recall for fewer alerts. [V3 contract](CONTRACT.md) · [Runtime and digest](metrics/m3-runtime.json) · [M2 report](RESULTS-M2.md) · [M1 report](RESULTS-M1.md)

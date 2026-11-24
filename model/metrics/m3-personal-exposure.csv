@@ -1,0 +1,65 @@
+group,kind,query,shots,enrolled,stage,wrong,knock,doorbell,hours,reviewed_events
+old-house-pull-bell,doorbell,196368,1,196370,teach,0,2,50,5.328148819444444,[]
+old-house-pull-bell,doorbell,196368,1,196370,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 752992]]"
+old-house-pull-bell,doorbell,196368,3,196370 196371 196372,teach,0,2,200,5.328148819444444,[]
+old-house-pull-bell,doorbell,196368,3,196370 196371 196372,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 445792]]"
+old-house-pull-bell,doorbell,196370,1,196371,teach,0,2,192,5.328148819444444,[]
+old-house-pull-bell,doorbell,196370,1,196371,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 445792]]"
+old-house-pull-bell,doorbell,196370,3,196371 196372 196373,teach,0,2,171,5.328148819444444,[]
+old-house-pull-bell,doorbell,196370,3,196371 196372 196373,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 445792]]"
+old-house-pull-bell,doorbell,196371,1,196372,teach,0,2,50,5.328148819444444,[]
+old-house-pull-bell,doorbell,196371,1,196372,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 550752]]"
+old-house-pull-bell,doorbell,196371,3,196372 196373 196374,teach,0,2,94,5.328148819444444,[]
+old-house-pull-bell,doorbell,196371,3,196372 196373 196374,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 507232]]"
+old-house-pull-bell,doorbell,196372,1,196373,teach,0,2,76,5.328148819444444,[]
+old-house-pull-bell,doorbell,196372,1,196373,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 550752]]"
+old-house-pull-bell,doorbell,196372,3,196373 196374 196375,teach,0,2,106,5.328148819444444,[]
+old-house-pull-bell,doorbell,196372,3,196373 196374 196375,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 507232]]"
+old-house-pull-bell,doorbell,196373,1,196374,teach,0,2,100,5.328148819444444,[]
+old-house-pull-bell,doorbell,196373,1,196374,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 507232]]"
+old-house-pull-bell,doorbell,196373,3,196374 196375 196376,teach,0,2,77,5.328148819444444,[]
+old-house-pull-bell,doorbell,196373,3,196374 196375 196376,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 507232]]"
+old-house-pull-bell,doorbell,196374,1,196375,teach,0,2,78,5.328148819444444,[]
+old-house-pull-bell,doorbell,196374,1,196375,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 550752]]"
+old-house-pull-bell,doorbell,196374,3,196375 196376 196377,teach,0,2,68,5.328148819444444,[]
+old-house-pull-bell,doorbell,196374,3,196375 196376 196377,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 550752]]"
+old-house-pull-bell,doorbell,196375,1,196376,teach,0,2,16,5.328148819444444,[]
+old-house-pull-bell,doorbell,196375,1,196376,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 5860192]]"
+old-house-pull-bell,doorbell,196375,3,196376 196377 196378,teach,0,2,39,5.328148819444444,[]
+old-house-pull-bell,doorbell,196375,3,196376 196377 196378,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 589152]]"
+old-house-pull-bell,doorbell,196376,1,196377,teach,0,2,64,5.328148819444444,[]
+old-house-pull-bell,doorbell,196376,1,196377,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 589152]]"
+old-house-pull-bell,doorbell,196376,3,196377 196378 196379,teach,0,2,51,5.328148819444444,[]
+old-house-pull-bell,doorbell,196376,3,196377 196378 196379,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 589152]]"
+old-house-pull-bell,doorbell,196377,1,196378,teach,0,2,20,5.328148819444444,[]
+old-house-pull-bell,doorbell,196377,1,196378,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 5857632]]"
+old-house-pull-bell,doorbell,196377,3,196378 196379 196380,teach,0,2,41,5.328148819444444,[]
+old-house-pull-bell,doorbell,196377,3,196378 196379 196380,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 584032]]"
+old-house-pull-bell,doorbell,196378,1,196379,teach,0,2,55,5.328148819444444,[]
+old-house-pull-bell,doorbell,196378,1,196379,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 589152]]"
+old-house-pull-bell,doorbell,196378,3,196379 196380 196368,teach,0,2,113,5.328148819444444,[]
+old-house-pull-bell,doorbell,196378,3,196379 196380 196368,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 507232]]"
+old-house-pull-bell,doorbell,196379,1,196380,teach,0,2,28,5.328148819444444,[]
+old-house-pull-bell,doorbell,196379,1,196380,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 584032]]"
+old-house-pull-bell,doorbell,196379,3,196380 196368 196370,teach,0,2,190,5.328148819444444,[]
+old-house-pull-bell,doorbell,196379,3,196380 196368 196370,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 445792]]"
+old-house-pull-bell,doorbell,196380,1,196368,teach,0,2,148,5.328148819444444,[]
+old-house-pull-bell,doorbell,196380,1,196368,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 550752]]"
+old-house-pull-bell,doorbell,196380,3,196368 196370 196371,teach,0,2,194,5.328148819444444,[]
+old-house-pull-bell,doorbell,196380,3,196368 196370 196371,reviewed,1,2,2,5.328148819444444,"[[""scenes\\006186.wav"", 445792]]"
+mark646-door-series,knock,209220,1,209221,teach,0,241,2,5.328148819444444,[]
+mark646-door-series,knock,209220,1,209221,reviewed,1,1,2,5.328148819444444,"[[""scenes\\006186.wav"", 1311072]]"
+mark646-door-series,knock,209220,3,209221 209222 209223,teach,0,269,2,5.328148819444444,[]
+mark646-door-series,knock,209220,3,209221 209222 209223,reviewed,1,1,2,5.328148819444444,"[[""scenes\\006186.wav"", 1308512]]"
+mark646-door-series,knock,209221,1,209222,teach,0,158,2,5.328148819444444,[]
+mark646-door-series,knock,209221,1,209222,reviewed,1,1,2,5.328148819444444,"[[""scenes\\006186.wav"", 1083232]]"
+mark646-door-series,knock,209221,3,209222 209223 209220,teach,0,249,2,5.328148819444444,[]
+mark646-door-series,knock,209221,3,209222 209223 209220,reviewed,1,1,2,5.328148819444444,"[[""scenes\\006186.wav"", 1083232]]"
+mark646-door-series,knock,209222,1,209223,teach,0,255,2,5.328148819444444,[]
+mark646-door-series,knock,209222,1,209223,reviewed,1,1,2,5.328148819444444,"[[""scenes\\006186.wav"", 1311072]]"
+mark646-door-series,knock,209222,3,209223 209220 209221,teach,0,263,2,5.328148819444444,[]
+mark646-door-series,knock,209222,3,209223 209220 209221,reviewed,1,1,2,5.328148819444444,"[[""scenes\\006186.wav"", 1311072]]"
+mark646-door-series,knock,209223,1,209220,teach,0,198,2,5.328148819444444,[]
+mark646-door-series,knock,209223,1,209220,reviewed,1,1,2,5.328148819444444,"[[""scenes\\006186.wav"", 1308512]]"
+mark646-door-series,knock,209223,3,209220 209221 209222,teach,0,257,2,5.328148819444444,[]
+mark646-door-series,knock,209223,3,209220 209221 209222,reviewed,1,1,2,5.328148819444444,"[[""scenes\\006186.wav"", 1308512]]"

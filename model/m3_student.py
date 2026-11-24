@@ -1,7 +1,6 @@
 """Distill clean teacher targets into a causal noisy-window CNN."""
 
 import json
-import os
 import sys
 from pathlib import Path
 import numpy as np
@@ -11,7 +10,7 @@ from scipy import fft
 ROOT = Path(__file__).resolve().parent
 LAB = ROOT / "data/m3"
 sys.path.insert(0, str(ROOT))
-from reference.listener_v2 import RATE, WINDOW, HOP, HANN
+from reference.listener_v2 import WINDOW, HOP, HANN
 
 
 def features(windows, bank):

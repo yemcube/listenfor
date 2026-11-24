@@ -1,0 +1,5 @@
+model,path,sample,alert,cause,id,crosses_join,score
+Balanced,scenes\006916.wav,5729632,doorbell,ringtone,167540,1,0.8498316407203674
+Balanced,scenes\006918.wav,9172832,knock,hammer,420105,0,0.7494165897369385
+Balanced,scenes\006920.wav,379232,doorbell,music,109963,1,0.8288353085517883
+Balanced,scenes\006921.wav,1636192,knock,footsteps,272563,1,0.7873989939689636

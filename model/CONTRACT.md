@@ -16,6 +16,8 @@ The two semantic networks each produce a three-way softmax. V3 averages their pr
 
 For each label compute the generic decision score G with the mode in the v3 settings and the equations in the v2 score table below. The additional ablation “semantic temporal” applies the same 13-hop history calculation directly to the generic class probability. Read generic threshold T for the requested sensitivity from the v3 settings. Profile matching and generic detection share one cooldown and one quiet counter per label.
 
+Both v3 labels use temporal mode. The v3 Balanced thresholds are 0.7425846457481384 for knock and 0.8282579183578491 for doorbell. The manifest binds the graph and settings by SHA-256 and declares both output shapes. [V3 deployment manifest](artifacts/deployment-v3.json)
+
 ### Teach and feedback
 
 A new home stores schema version 3 and independent state for knock and doorbell. Each label has an ordered queue of up to three Teach vectors, one optional confirmed vector, a queue of up to five wrong-alert vectors and an integer offset initially zero. Preserve vector order. Use float32 dot products and Euclidean normalization. Reject nonfinite vectors or norms below 0.000001.
@@ -37,7 +39,7 @@ For each hop let δ = 0.01 × offset. Generic evidence is G / max(0.000001, T + 
 & .venv/Scripts/python -I reference/stream_detect.py session.wav --version 3 --profile home.json --feedback no --label doorbell --sample 128352 --feedback-id alert-17
 ~~~
 
-The existing reference default is v1. A v3 invocation without a profile runs the generic detector. The fixture checks raw outputs, embeddings, event timestamps, a positive prototype match and suppression by a wrong-alert example. Compare CPU values with absolute tolerance 0.005 and compare alert samples exactly on the fixture. The runtime ledger records numerical parity, single-thread timings and the release SHA-256. [Reference](reference/listener_v3.py) · [Fixture WAV](reference/conformance-v2-alerts.wav) · [V3 expectations](reference/conformance-v3.json) · [Runtime](metrics/m3-runtime.json)
+The existing reference default is v1. A v3 invocation without a profile runs the generic detector. At Balanced the fixture emits a knock at exclusive sample 25,952 and a bell at 125,792. It checks raw outputs, embeddings, event timestamps, a positive prototype match and suppression by a wrong-alert example. The profile trace enrolls the window ending at 125,792, then replays the fixture after Teach and again after No on that vector. Compare CPU values with absolute tolerance 0.005 and compare alert samples exactly on the fixture. The runtime ledger records numerical parity, single-thread timings and the release SHA-256. [Reference](reference/listener_v3.py) · [Fixture WAV](reference/conformance-v2-alerts.wav) · [V3 expectations](reference/conformance-v3.json) · [Runtime](metrics/m3-runtime.json)
 
 # Android streaming contract v2
 
