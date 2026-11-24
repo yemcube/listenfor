@@ -1,3 +1,9 @@
+# M5 release status
+
+**Hold v5 for research.** On separate takes from three door series, taught knock recall at +6 dB was 0/270 for near enrollment and 0/270 for seat enrollment. Generic knock found 2/345 at +6 dB and produced 1.68 false alerts/hour. At +3 dB the tonal matcher found 50.6% near and 64.3% seat-taught. Of 84 taught enrollments, 62 met the per-profile false-alert point target on 5.36 h of negative audio. The deployed v4 default remains the appropriate baseline for comparison.
+
+The v5 Python stream, Kotlin trainer, portable weights, signed-PCM fixtures and Room check analyser are ready for engineering parity work. Python and Kotlin agree on the seeded training fixtures. Host compute fell from 488 to 16.9 CPU seconds per listening hour in the one-profile comparison. Physical-handset timing, power and owner-room reliability remain unmeasured. [Results and failure diagnosis](RESULTS.md) · [Port contract](CONTRACT.md) · [Handoff, tests and reproduction](../review/M5-model/STATUS.md)
+
 # M3 release status
 
 **Keep Balanced experimental.** The curated test and same-door trial do not support a default-on release. V3 supplies generic scores, a 128-dimensional embedding, Teach matching and bounded feedback for opt-in field testing.

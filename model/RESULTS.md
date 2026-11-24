@@ -1,3 +1,61 @@
+# M5 · Far-field and pattern variation
+
+**Keep v5 experimental.** At the frozen thresholds, all three taught door profiles were silent on both the +6 dB knock trials and the long negatives. Seat enrollment helped tones substantially, but the installed bell and alarm profiles still missed the recall target. These are audio-clock results on simulated paths. No owner session or physical mid-range handset was available.
+
+### Reproducing the reported failures in v4
+
+In the fixed-room replay every held-out source supplied the same triple knock at both spacings. The fan recording and gain stayed fixed within a distance sweep. With near enrollment, v4 heard **9/15** triples at the taught 0.30 s spacing on the direct path, **1/15** at 1.20 s spacing on that path, and **3/15** at the taught spacing after 35 dB loss. It heard **0/15** slow triples after that loss. Median received EBR moved from +30.0 to −5.3 dB. This reproduces the two reported failures with separate recording takes. [Fixed-room trials](metrics/m5-v4-fixed-room.csv)
+
+| Component | Counterfactual on the same held-out waveform |
+|---|---|
+| Rhythm offsets | At +6 dB on a direct-path slow mark646 triple, forcing G=1 gave 0.594 peak against the 0.87 cut. An oracle allowed each anchor to find its best rising frame anywhere in the known burst, giving 0.960. This upper bound can reuse a frame and is unsuitable as a detector. |
+| Generic gate | On Ligidium’s +6 dB, 35 dB-loss matched triple the gate opened on 71.4% of response hops, with a 0.904 personal peak. It opened on 0% for the slow triple. Its score went from zero to 0.986 when G was forced to one. The double scored 0.915 with the actual gate. |
+| Absolute RMS | For the +12 dB far Ligidium double, 57.1% of response frames cleared 0.00018 RMS. Applying another −24 dB of common recording gain kept EBR fixed and reduced that fraction to zero. With G fixed at one, the alert disappeared. |
+| Tonal landmarks | On the 35 dB-loss lever-bell single, valid primary codes/frame fell from 1.68 at +12 dB to 1.43 at 0 dB. Bands/frame recovering any enrolled code, allowing a secondary query peak, fell from 1.80 to 1.51. The alarm-01 series did not show that decline. |
+| Near templates | At +6 dB alarm 01 scored 0.906 on the direct path and 0.804 on the 35 dB-loss path with the same near templates. The cut was 0.84. Seat templates scored 0.990 on that same far query. |
+
+The oracle comparisons isolate score mechanisms. G=1 also saturates the fusion term. Full continuous alert counts can move differently from peak scores when an earlier alert consumes cooldown. [v4 measurements](metrics/m5-v4-diagnosis.csv) · [Reproduction](m5_diagnose.py)
+
+### Frozen v5 results
+
+| Operating case | 0 dB | +3 dB | +6 dB | +12 dB | Target |
+|---|---:|---:|---:|---:|---|
+| Taught 2+ knocks, near | 0/270 | 0/270 | 0/270 | 0/270 | 85% at +3, 95% at ≥+6 |
+| Taught 2+ knocks, seat | 0/270 | 0/270 | 0/270 | 3/270 (1.1%) | Same |
+| Generic 2+ knocks | 0/345 | 1/345 | 2/345 (0.6%) | 8/345 (2.3%) | 80% at ≥+6 |
+| Taught tonal, near | 38.2% | 1,404/2,772 (50.6%) | 60.0% | 66.6% | 95% at +3 |
+| Taught tonal, seat | 48.3% | 1,783/2,772 (64.3%) | 76.0% | 84.3% | Same |
+
+At +6 dB the median personal knock peak was 0.879 near and 0.887 at the seat. The respective maxima were 0.933087 and 0.953535, both below the frozen 0.953636 cut. The 24-unit generic head and the local positive/negative classifier supplied insufficient separation at the chosen validation false-alert budget. The two successful generic trials used the same source, 151088. [Personal trial ledger](metrics/m5-personal.csv) · [Generic trials](metrics/m5-generic.csv)
+
+**Pattern variation.** At +6 dB each enrollment condition missed all 45 doubles, 90 triples and 45 trials each with four, five and six impacts. Per enrollment the 0.10, 0.30, 0.65 and 1.20 s gaps and irregular gaps had 45, 90, 45, 45 and 45 trials respectively, all missed. The optional single mode missed 45/45 at each EBR and enrollment condition. Over +6 and +12 dB the taught pattern scored 0/90 in each condition. Other patterns scored 0/450 near and 3/450 at the seat. A nominal drop of zero cannot establish rhythm invariance with this recall. The generic auxiliary fist/palm, palm-strike and knuckle recordings each scored 0/9 at +6 dB. Hand styles within a single taught series lack labels. [Recall by count, spacing, force, path loss, EBR, background, profile and enrollment](metrics/m5-recall.csv) · [Hand-style trials](metrics/m5-hand-style.csv)
+
+| Tonal response at +3 dB | Near enrollment | Seat enrollment |
+|---|---:|---:|
+| Single press | 383/747 (51.3%) | 479/747 (64.1%) |
+| Double press | 388/675 (57.5%) | 501/675 (74.2%) |
+| Held approximation | 348/675 (51.6%) | 444/675 (65.8%) |
+| Cut short | 285/675 (42.2%) | 359/675 (53.2%) |
+| Installed lever bell alone, all variants | 22/108 (20.4%) | 69/108 (63.9%) |
+
+At +3 dB, near/seat tone hits by path loss were 578/578 at 0 dB, 408/601 at 18 dB and 418/604 at 35 dB, each out of 924. At zero loss both arms intentionally reuse the near profile. The +3 and +6 dB knock recall was zero at every distance. The benchmark varies absolute signal gain independently of EBR. Each query reuses its path and noise segment across EBR settings. [Full stratification](metrics/m5-recall.csv)
+
+### False alerts and latency
+
+Each of 84 personal enrollments heard **5.3595 h**. All nine knock enrollments recorded zero alerts. All three mechanical-bell enrollments exceeded 0.2/h, with 23, 30 and 30 alerts (4.29, 5.60 and 5.60/h). Of 72 Visualfy enrollments, 53 met the point target. The worst recorded 81 alerts (15.11/h). **62/84** personal enrollments met the per-profile false-alert target. Generic knock emitted **9 alerts (1.68/h)** against a target of ≤0.5/h. A zero count in this duration has a one-sided 95% Poisson upper bound of 0.56/h even under a constant-rate assumption. Stitched audio and reused clips further limit inference about a home. [Per-profile counts and rates](metrics/m5-rates.csv) · [Every continuous stream](metrics/m5-negative.csv)
+
+The three successful taught knock queries alerted 0.325–2.137 s **before** the last impact. Among generic hits, the latest alert came 72 ms after the last impact. Among tonal hits, the latest came 1.378 s after the end of the foreground. These successful trials satisfy the 1.5 s audio-clock goal. Most knock trials had no notification, and no handset end-to-end latency was measured.
+
+### Protocol, runtime and field evidence
+
+Generic fitting used 4,065 matched impacts from the M2 train scenes and 28,658 negative impact candidates. A fixed 100-epoch training budget stopped the MLP optimizer before convergence. Threshold selection used one hour of validation negatives, two train-source personal profiles, the upper validation score and declared floors. We froze the operating point before scoring M5 queries. The three personal knock series provided 15 held-out takes, the installed bell provided nine, and Visualfy provided 888. Each unique source is repeated across controlled conditions. Hit eligibility starts at the second impact for a default burst, the single impact for optional singles, and the first foreground sample for a tone. It ends 1.9 s after the stimulus end, clipped to available audio. Each trial starts a fresh capture. Negative state continues across input blocks within each recorded stream. [Source and split details](DATA.md) · [Benchmark](m5_evaluate.py) · [Metric aggregation](m5_report.py)
+
+On one i9-12900KS, replaying the same minute with generic knock and one taught knock profile consumed a median 8.141 CPU seconds for v4 and 0.281 for v5. That projects to **488 versus 16.9 CPU seconds per audio hour** (29× difference). V4 used batched overlapping windows and v5 received 160 ms pushes. Across the longer corpus, v5 emitted 50,148 impact and 124,926 tone candidates in 5.3595 h. This comparison excludes a separate legacy generic doorbell stream, Android capture, UI, wakeups and radio power. It provides a compute estimate only. [Timing measurements](metrics/m5-timing.json) · [Candidate exposure](metrics/m5-compute.json)
+
+The two runtime JSON assets total less than 44 kB before compression. The phone trainer uses a deterministic logistic fit and an event extractor written in Kotlin. Three-shot training on four JVM fixture runs took **29–125 ms** on the host. The maximum absolute difference from Python across weights, spectral prototypes and peak codes was **5.33×10⁻¹⁵**. Two seeds were tested, including room audio, labelled feedback and a Room check confuser. Python training on the 84 benchmark enrollments took 0.040 s median, 0.063 s p95, 2.91 s maximum including first compilation. The physical mid-range Android target of 15 s and battery drain remain unverified. [Kotlin verification entry point](reference/v5/kotlin/TrainerParity.kt) · [Python enrollment timings](metrics/m5-training-time.csv)
+
+The synthetic format-v1 Room check replay heard all four prompted responses and stayed silent on the quiet and handling windows. Removing motion produced an extra taught-door alert at sample 114592. The separate M5a sample has a logged app alert on its double knock. V4 Balanced replay and the v5 generic head both missed it. Its single prompt cannot calibrate a threshold. Both reports include the original app result, independent replays, per-prompt images and EBR estimates. No owner audio was present in the final field-data check. [Synthetic report](../review/M5-model/synthetic-roomcheck/index.html) · [M5a sample report](../review/M5-model/app-sample/index.html)
+
 # M4 household sound profiles
 
 At +5 dB the personal matcher found 847 of 888 held-out Visualfy alarms, 10 of 12 installed-bell takes and 3 of 4 knock takes. The targets are ≥95% different-take recall and ≤0.2 false alerts per hour for each taught sound. Of 24 alarm patterns, 21 met both. The bell and knock series missed the recall target. [Per-take scores, enrollment IDs and per-profile alert counts](metrics/m4-personal.json)
