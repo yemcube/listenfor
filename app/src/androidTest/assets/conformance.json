@@ -1,0 +1,584 @@
+{
+  "rate": 16000,
+  "sensitivity": "Balanced",
+  "credits": [
+    {
+      "id": "209222",
+      "title": "Tür klopfen 02.WAV",
+      "uploader": "mark646",
+      "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://freesound.org/s/209222/"
+    },
+    {
+      "id": "138037",
+      "title": "bel.wav",
+      "uploader": "escortmarius",
+      "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://freesound.org/s/138037/"
+    },
+    {
+      "id": "2539",
+      "title": "bel1.aif",
+      "uploader": "eliasheuninck",
+      "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://freesound.org/s/2539/"
+    },
+    {
+      "id": "333575",
+      "title": "Mouse Click",
+      "uploader": "Sillyslimeball",
+      "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://freesound.org/s/333575/"
+    }
+  ],
+  "changes": "Resampled, cropped, repeated/mixed with household backgrounds, phone-filtered and concatenated with silence.",
+  "frames": [
+    {
+      "end": 15600,
+      "semantic": [
+        0.020776651799678802,
+        0.28364327549934387
+      ],
+      "gate": [
+        true,
+        true
+      ],
+      "pair": 0.0,
+      "events": []
+    },
+    {
+      "end": 19440,
+      "semantic": [
+        0.029230758547782898,
+        0.13223904371261597
+      ],
+      "gate": [
+        true,
+        true
+      ],
+      "pair": 0.0,
+      "events": []
+    },
+    {
+      "end": 23280,
+      "semantic": [
+        0.027601489797234535,
+        0.1389285773038864
+      ],
+      "gate": [
+        true,
+        true
+      ],
+      "pair": 0.000322083942592144,
+      "events": []
+    },
+    {
+      "end": 27120,
+      "semantic": [
+        0.022390693426132202,
+        0.1326366811990738
+      ],
+      "gate": [
+        true,
+        true
+      ],
+      "pair": 0.0,
+      "events": []
+    },
+    {
+      "end": 30960,
+      "semantic": [
+        0.018965477123856544,
+        0.17612117528915405
+      ],
+      "gate": [
+        false,
+        true
+      ],
+      "pair": 0.0,
+      "events": []
+    },
+    {
+      "end": 34800,
+      "semantic": [
+        0.5525403618812561,
+        0.1651119738817215
+      ],
+      "gate": [
+        false,
+        false
+      ],
+      "pair": 0.0,
+      "events": []
+    },
+    {
+      "end": 38640,
+      "semantic": [
+        0.35284706950187683,
+        0.3532879650592804
+      ],
+      "gate": [
+        false,
+        false
+      ],
+      "pair": 0.0,
+      "events": []
+    },
+    {
+      "end": 42480,
+      "semantic": [
+        0.7800991535186768,
+        0.15116721391677856
+      ],
+      "gate": [
+        true,
+        false
+      ],
+      "pair": 0.9246258735656738,
+      "events": []
+    },
+    {
+      "end": 46320,
+      "semantic": [
+        0.803648829460144,
+        0.07584518939256668
+      ],
+      "gate": [
+        true,
+        false
+      ],
+      "pair": 0.9246258735656738,
+      "events": [
+        {
+          "label": "knock",
+          "sample": 46320,
+          "seconds": 2.895,
+          "score": 0.721409261226654
+        }
+      ]
+    },
+    {
+      "end": 50160,
+      "semantic": [
+        0.8759891986846924,
+        0.016243308782577515
+      ],
+      "gate": [
+        true,
+        false
+      ],
+      "pair": 0.915004551410675,
+      "events": []
+    },
+    {
+      "end": 54000,
+      "semantic": [
+        0.6793863773345947,
+        0.034601371735334396
+      ],
+      "gate": [
+        true,
+        false
+      ],
+      "pair": 0.9218647480010986,
+      "events": []
+    },
+    {
+      "end": 57840,
+      "semantic": [
+        0.3421533703804016,
+        0.23993563652038574
+      ],
+      "gate": [
+        true,
+        false
+      ],
+      "pair": 0.9218647480010986,
+      "events": []
+    },
+    {
+      "end": 61680,
+      "semantic": [
+        0.25503063201904297,
+        0.2697141766548157
+      ],
+      "gate": [
+        false,
+        false
+      ],
+      "pair": 0.0,
+      "events": []
+    },
+    {
+      "end": 65520,
+      "semantic": [
+        0.25308555364608765,
+        0.36672523617744446
+      ],
+      "gate": [
+        false,
+        false
+      ],
+      "pair": 0.0,
+      "events": []
+    },
+    {
+      "end": 69360,
+      "semantic": [
+        0.11289174109697342,
+        0.3811642825603485
+      ],
+      "gate": [
+        false,
+        true
+      ],
+      "pair": 0.0,
+      "events": []
+    },
+    {
+      "end": 73200,
+      "semantic": [
+        0.049501582980155945,
+        0.17062637209892273
+      ],
+      "gate": [
+        true,
+        true
+      ],
+      "pair": 0.9974845051765442,
+      "events": []
+    },
+    {
+      "end": 77040,
+      "semantic": [
+        0.05294807255268097,
+        0.08736053109169006
+      ],
+      "gate": [
+        false,
+        true
+      ],
+      "pair": 0.05609305575489998,
+      "events": []
+    },
+    {
+      "end": 80880,
+      "semantic": [
+        0.03763958066701889,
+        0.049147434532642365
+      ],
+      "gate": [
+        false,
+        true
+      ],
+      "pair": 0.05609305575489998,
+      "events": []
+    },
+    {
+      "end": 84720,
+      "semantic": [
+        0.04139366373419762,
+        0.04431445524096489
+      ],
+      "gate": [
+        false,
+        false
+      ],
+      "pair": 0.0,
+      "events": []
+    },
+    {
+      "end": 88560,
+      "semantic": [
+        0.07587956637144089,
+        0.03348151966929436
+      ],
+      "gate": [
+        false,
+        false
+      ],
+      "pair": 0.0,
+      "events": []
+    },
+    {
+      "end": 92400,
+      "semantic": [
+        0.11935997009277344,
+        0.2279350608587265
+      ],
+      "gate": [
+        false,
+        false
+      ],
+      "pair": 0.0,
+      "events": []
+    },
+    {
+      "end": 96240,
+      "semantic": [
+        0.13648831844329834,
+        0.137090265750885
+      ],
+      "gate": [
+        false,
+        false
+      ],
+      "pair": 0.0,
+      "events": []
+    },
+    {
+      "end": 100080,
+      "semantic": [
+        0.11556036025285721,
+        0.12394622713327408
+      ],
+      "gate": [
+        true,
+        false
+      ],
+      "pair": 0.0,
+      "events": []
+    },
+    {
+      "end": 103920,
+      "semantic": [
+        0.045746441930532455,
+        0.06969967484474182
+      ],
+      "gate": [
+        true,
+        false
+      ],
+      "pair": 0.7020635604858398,
+      "events": []
+    },
+    {
+      "end": 107760,
+      "semantic": [
+        0.09330553561449051,
+        0.04497057944536209
+      ],
+      "gate": [
+        false,
+        false
+      ],
+      "pair": 0.7020635604858398,
+      "events": []
+    },
+    {
+      "end": 111600,
+      "semantic": [
+        0.10006646066904068,
+        0.06572604179382324
+      ],
+      "gate": [
+        true,
+        false
+      ],
+      "pair": 0.6880183219909668,
+      "events": []
+    },
+    {
+      "end": 115440,
+      "semantic": [
+        0.08919515460729599,
+        0.16102290153503418
+      ],
+      "gate": [
+        false,
+        false
+      ],
+      "pair": 0.630699634552002,
+      "events": []
+    },
+    {
+      "end": 119280,
+      "semantic": [
+        0.12872038781642914,
+        0.17065784335136414
+      ],
+      "gate": [
+        false,
+        false
+      ],
+      "pair": 0.630699634552002,
+      "events": []
+    },
+    {
+      "end": 123120,
+      "semantic": [
+        0.01577281765639782,
+        0.6763567924499512
+      ],
+      "gate": [
+        false,
+        false
+      ],
+      "pair": 7.476097253743054e-18,
+      "events": []
+    },
+    {
+      "end": 126960,
+      "semantic": [
+        0.01255844347178936,
+        0.6489641070365906
+      ],
+      "gate": [
+        true,
+        false
+      ],
+      "pair": 4.819697765889863e-11,
+      "events": []
+    },
+    {
+      "end": 130800,
+      "semantic": [
+        0.00031292051426135004,
+        0.9967584013938904
+      ],
+      "gate": [
+        true,
+        false
+      ],
+      "pair": 4.819697765889863e-11,
+      "events": []
+    },
+    {
+      "end": 134640,
+      "semantic": [
+        0.00037054516724310815,
+        0.9986565113067627
+      ],
+      "gate": [
+        true,
+        false
+      ],
+      "pair": 0.5850082039833069,
+      "events": []
+    },
+    {
+      "end": 138480,
+      "semantic": [
+        0.0024809492751955986,
+        0.9927976727485657
+      ],
+      "gate": [
+        false,
+        false
+      ],
+      "pair": 0.5850082039833069,
+      "events": []
+    },
+    {
+      "end": 142320,
+      "semantic": [
+        0.014544506557285786,
+        0.9273556470870972
+      ],
+      "gate": [
+        false,
+        true
+      ],
+      "pair": 0.0,
+      "events": [
+        {
+          "label": "doorbell",
+          "sample": 142320,
+          "seconds": 8.895,
+          "score": 0.9404440522193909
+        }
+      ]
+    },
+    {
+      "end": 146160,
+      "semantic": [
+        0.009278347715735435,
+        0.6028790473937988
+      ],
+      "gate": [
+        false,
+        true
+      ],
+      "pair": 0.0,
+      "events": []
+    },
+    {
+      "end": 150000,
+      "semantic": [
+        0.007145948242396116,
+        0.30990999937057495
+      ],
+      "gate": [
+        true,
+        true
+      ],
+      "pair": 9.166029002471987e-08,
+      "events": []
+    },
+    {
+      "end": 153840,
+      "semantic": [
+        0.017689457163214684,
+        0.122981958091259
+      ],
+      "gate": [
+        true,
+        false
+      ],
+      "pair": 0.7030854821205139,
+      "events": []
+    },
+    {
+      "end": 157680,
+      "semantic": [
+        0.01651691272854805,
+        0.11343401670455933
+      ],
+      "gate": [
+        true,
+        false
+      ],
+      "pair": 0.7030854821205139,
+      "events": []
+    },
+    {
+      "end": 161520,
+      "semantic": [
+        0.0764075219631195,
+        0.09106191992759705
+      ],
+      "gate": [
+        false,
+        false
+      ],
+      "pair": 0.0,
+      "events": []
+    },
+    {
+      "end": 165360,
+      "semantic": [
+        0.08802152425050735,
+        0.0709914043545723
+      ],
+      "gate": [
+        false,
+        false
+      ],
+      "pair": 0.0,
+      "events": []
+    },
+    {
+      "end": 169200,
+      "semantic": [
+        0.0800141915678978,
+        0.07704624533653259
+      ],
+      "gate": [
+        false,
+        false
+      ],
+      "pair": 0.0,
+      "events": []
+    }
+  ]
+}

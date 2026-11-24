@@ -1,0 +1,5 @@
+﻿Google YAMNet classification TFLite v1 is distributed under Apache License 2.0.
+Source: https://www.kaggle.com/models/google/yamnet/tfLite/classification-tflite/1
+The Listen For B1 model replaces the classification layer and removes the AudioSet labels/metadata.
+The B2 compact model was trained from scratch.
+See ../DATA.md and ../sources.csv for the training collection and individual creator credits.
