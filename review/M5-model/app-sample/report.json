@@ -1,0 +1,34 @@
+{
+  "calibration": {
+    "knock": {
+      "threshold": 0.9784074214298004,
+      "status": "insufficient",
+      "replay_conflicts": [
+        "p4"
+      ]
+    }
+  },
+  "notes": [],
+  "prompts": [
+    {
+      "id": "p4",
+      "text": "Knock two times.",
+      "kind": "knock",
+      "flag": null,
+      "start_s": 1.0,
+      "end_s": 4.0,
+      "ebr_est_db": 57.69,
+      "ebr_reference": "within-window 20th percentile (quiet reference unavailable), one-LSB power bound",
+      "app": true,
+      "v4": "missed",
+      "v5": "missed",
+      "calibrated_replay": "missed",
+      "v4_alerts": [],
+      "v5_alerts": [],
+      "peaks": {
+        "knock": 0.8808721401902557
+      },
+      "image": "prompt-000"
+    }
+  ]
+}

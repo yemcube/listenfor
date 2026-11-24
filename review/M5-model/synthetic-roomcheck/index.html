@@ -1,0 +1,51 @@
+<!doctype html><meta charset=utf-8><title>Room check</title><style>body{font:16px system-ui;max-width:900px;margin:2em auto}img{max-width:49%}pre{white-space:pre-wrap}</style>
+<h1>Room check</h1><p>Times use the detector audio clock. EBR estimates compare the strongest 60 ms in each response with median 20 ms quiet-window power, after subtracting the estimated background. A dash means the estimate is unavailable. Calibration replay uses the same labelled session.</p>
+<h2>Profile calibration</h2><pre>{
+  &quot;front&quot;: {
+    &quot;threshold&quot;: 0.48982042585906027,
+    &quot;status&quot;: &quot;separated&quot;,
+    &quot;replay_conflicts&quot;: []
+  },
+  &quot;chime&quot;: {
+    &quot;threshold&quot;: 0.5136605499401817,
+    &quot;status&quot;: &quot;separated&quot;,
+    &quot;replay_conflicts&quot;: []
+  }
+}</pre>
+
+<h2>p1 · silence</h2><p>Sit quietly.</p>
+<p>0.20–1.40 s · estimated EBR -13.12 dB · v4 quiet · v5 quiet · calibration replay quiet · app heard False</p>
+<p>EBR reference · labelled silence</p>
+<p>Alert identities (v4 / v5) [] / []</p>
+<img alt="wave" src="prompt-000-wave.png">
+<img alt="spectrum" src="prompt-000-spectrum.png">
+<h2>p2 · knock</h2><p>Knock twice.</p>
+<p>1.80–3.50 s · estimated EBR 46.23 dB · v4 missed · v5 heard · calibration replay heard · app heard False</p>
+<p>EBR reference · labelled silence</p>
+<p>Alert identities (v4 / v5) [] / [&#x27;front&#x27;]</p>
+<img alt="wave" src="prompt-001-wave.png">
+<img alt="spectrum" src="prompt-001-spectrum.png">
+<h2>p3 · bell</h2><p>Ring once.</p>
+<p>4.00–5.60 s · estimated EBR 46.54 dB · v4 missed · v5 heard · calibration replay heard · app heard False</p>
+<p>EBR reference · labelled silence</p>
+<p>Alert identities (v4 / v5) [] / [&#x27;chime&#x27;]</p>
+<img alt="wave" src="prompt-002-wave.png">
+<img alt="spectrum" src="prompt-002-spectrum.png">
+<h2>p4 · confuser_near</h2><p>Tap the phone.</p>
+<p>6.40–7.80 s · estimated EBR 46.22 dB · v4 quiet · v5 quiet · calibration replay quiet · app heard False</p>
+<p>EBR reference · labelled silence</p>
+<p>Alert identities (v4 / v5) [] / []</p>
+<img alt="wave" src="prompt-003-wave.png">
+<img alt="spectrum" src="prompt-003-spectrum.png">
+<h2>p5 · bell</h2><p>Press briefly.</p>
+<p>8.10–9.20 s · estimated EBR 46.54 dB · v4 missed · v5 heard · calibration replay heard · app heard False</p>
+<p>EBR reference · labelled silence</p>
+<p>Alert identities (v4 / v5) [] / [&#x27;chime&#x27;]</p>
+<img alt="wave" src="prompt-004-wave.png">
+<img alt="spectrum" src="prompt-004-spectrum.png">
+<h2>p6 · knock</h2><p>Knock slowly.</p>
+<p>9.80–11.80 s · estimated EBR 46.23 dB · v4 missed · v5 heard · calibration replay heard · app heard False</p>
+<p>EBR reference · labelled silence</p>
+<p>Alert identities (v4 / v5) [] / [&#x27;front&#x27;]</p>
+<img alt="wave" src="prompt-005-wave.png">
+<img alt="spectrum" src="prompt-005-spectrum.png">

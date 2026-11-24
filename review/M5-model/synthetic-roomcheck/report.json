@@ -1,0 +1,151 @@
+{
+  "calibration": {
+    "front": {
+      "threshold": 0.48982042585906027,
+      "status": "separated",
+      "replay_conflicts": []
+    },
+    "chime": {
+      "threshold": 0.5136605499401817,
+      "status": "separated",
+      "replay_conflicts": []
+    }
+  },
+  "notes": [],
+  "prompts": [
+    {
+      "id": "p1",
+      "text": "Sit quietly.",
+      "kind": "silence",
+      "flag": null,
+      "start_s": 0.2,
+      "end_s": 1.4,
+      "ebr_est_db": -13.12,
+      "ebr_reference": "labelled silence",
+      "app": false,
+      "v4": "quiet",
+      "v5": "quiet",
+      "calibrated_replay": "quiet",
+      "v4_alerts": [],
+      "v5_alerts": [],
+      "peaks": {
+        "front": 0.0,
+        "chime": 0.04090800279780095
+      },
+      "image": "prompt-000"
+    },
+    {
+      "id": "p2",
+      "text": "Knock twice.",
+      "kind": "knock",
+      "flag": null,
+      "start_s": 1.8,
+      "end_s": 3.5,
+      "ebr_est_db": 46.23,
+      "ebr_reference": "labelled silence",
+      "app": false,
+      "v4": "missed",
+      "v5": "heard",
+      "calibrated_replay": "heard",
+      "v4_alerts": [],
+      "v5_alerts": [
+        "front"
+      ],
+      "peaks": {
+        "front": 0.979758423699916,
+        "chime": 0.04150462514410452
+      },
+      "image": "prompt-001"
+    },
+    {
+      "id": "p3",
+      "text": "Ring once.",
+      "kind": "bell",
+      "flag": null,
+      "start_s": 4.0,
+      "end_s": 5.6,
+      "ebr_est_db": 46.54,
+      "ebr_reference": "labelled silence",
+      "app": false,
+      "v4": "missed",
+      "v5": "heard",
+      "calibrated_replay": "heard",
+      "v4_alerts": [],
+      "v5_alerts": [
+        "chime"
+      ],
+      "peaks": {
+        "front": 0.0,
+        "chime": 0.9864130970825624
+      },
+      "image": "prompt-002"
+    },
+    {
+      "id": "p4",
+      "text": "Tap the phone.",
+      "kind": "confuser_near",
+      "flag": null,
+      "start_s": 6.4,
+      "end_s": 7.8,
+      "ebr_est_db": 46.22,
+      "ebr_reference": "labelled silence",
+      "app": false,
+      "v4": "quiet",
+      "v5": "quiet",
+      "calibrated_replay": "quiet",
+      "v4_alerts": [],
+      "v5_alerts": [],
+      "peaks": {
+        "front": 0.0,
+        "chime": 0.0
+      },
+      "image": "prompt-003"
+    },
+    {
+      "id": "p5",
+      "text": "Press briefly.",
+      "kind": "bell",
+      "flag": null,
+      "start_s": 8.1,
+      "end_s": 9.2,
+      "ebr_est_db": 46.54,
+      "ebr_reference": "labelled silence",
+      "app": false,
+      "v4": "missed",
+      "v5": "heard",
+      "calibrated_replay": "heard",
+      "v4_alerts": [],
+      "v5_alerts": [
+        "chime"
+      ],
+      "peaks": {
+        "front": 0.0,
+        "chime": 0.9864188935080769
+      },
+      "image": "prompt-004"
+    },
+    {
+      "id": "p6",
+      "text": "Knock slowly.",
+      "kind": "knock",
+      "flag": null,
+      "start_s": 9.8,
+      "end_s": 11.8,
+      "ebr_est_db": 46.23,
+      "ebr_reference": "labelled silence",
+      "app": false,
+      "v4": "missed",
+      "v5": "heard",
+      "calibrated_replay": "heard",
+      "v4_alerts": [],
+      "v5_alerts": [
+        "front"
+      ],
+      "peaks": {
+        "front": 0.9796408517181205,
+        "chime": 0.0
+      },
+      "image": "prompt-005"
+    }
+  ]
+}
