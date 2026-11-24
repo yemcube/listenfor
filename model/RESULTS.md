@@ -1,3 +1,21 @@
+# M4 household sound profiles
+
+At +5 dB the personal matcher found 847 of 888 held-out Visualfy alarms, 10 of 12 installed-bell takes and 3 of 4 knock takes. The targets are ≥95% different-take recall and ≤0.2 false alerts per hour for each taught sound. Of 24 alarm patterns, 21 met both. The bell and knock series missed the recall target. [Per-take scores, enrollment IDs and per-profile alert counts](metrics/m4-personal.json)
+
+| Three-example enrollment | Held-out recall at +5 dB | False alerts summed across enrollments | Mean false alerts/h per enrollment | Worst enrollment, false alerts/h |
+|---|---:|---:|---:|---:|
+| Installed lever bell, 12 rotations | 10/12 (83.3%) | 9 | 0.141 | 0.375 |
+| Same-door knocks, 4 rotations | 3/4 (75.0%) | 3 | 0.141 | 0.188 |
+| Visualfy, 24 alarm patterns | 847/888 (95.4%) | 10 | 0.078 | 1.126 |
+
+Each enrollment heard the same 5.328 h of held-out negative recordings from the M3 test cache. The rate counts personal alert onsets after cooldown and rearm. The denominator for the mean is the number of enrollments times 5.328 h. One false alert in this test amounts to 0.188/h. The table covers one bell installation and one knock series, so it cannot establish performance across homes.
+
+For the M3 installed bell and the four mark646 knock takes, each rotation enrolled the next three takes cyclically and queried the excluded take. The query used the M3 receiver simulation with 20 dB attenuation and +5 dB SNR. Bell takes 196370 and 196375 and knock take 209223 were missed. The enrollment tested on bell take 196375 also fired twice on the long negatives.
+
+For each Visualfy pattern, the first three sorted takes formed the profile. Each of the remaining 37 takes was mixed with DEMAND living-room noise at +5 dB clip RMS. Patterns 17 and 23 had recall of 5/37 and 32/37. Patterns 15 and 23 produced six and three background false alerts respectively. Testing each query against all 23 *other* alarm identities also produced a wrong-profile alert in 207/20,424 comparisons (1.01%). These are counts per competing query. Pattern 24 alone fired on 49 competing queries.
+
+The shipped cuts are 0.84 for tones and 0.87 for knocks. Design and threshold comparisons used this benchmark before the final run. These are development estimates. The M3 embedding prototype produced 14.09 false alerts/h under its own evaluation. M4 uses independent profile alert streams and a different enrollment protocol. This evaluation used no negative feedback and no owner recordings. [Reproduction script](m4_evaluate.py) · [Scoring contract](CONTRACT.md) · [Source and license notes](DATA.md)
+
 # M3 held-out evaluation
 
 | Balanced operating point | Target | M1 | M2 | M3 |

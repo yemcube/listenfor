@@ -1,0 +1,5703 @@
+{
+  "thresholds": {
+    "tonal": 0.84,
+    "knock": 0.87
+  },
+  "hours": 5.328148819444446,
+  "profiles": {
+    "bell-196368": [
+      "196370",
+      "196371",
+      "196372"
+    ],
+    "bell-196370": [
+      "196371",
+      "196372",
+      "196373"
+    ],
+    "bell-196371": [
+      "196372",
+      "196373",
+      "196374"
+    ],
+    "bell-196372": [
+      "196373",
+      "196374",
+      "196375"
+    ],
+    "bell-196373": [
+      "196374",
+      "196375",
+      "196376"
+    ],
+    "bell-196374": [
+      "196375",
+      "196376",
+      "196377"
+    ],
+    "bell-196375": [
+      "196376",
+      "196377",
+      "196378"
+    ],
+    "bell-196376": [
+      "196377",
+      "196378",
+      "196379"
+    ],
+    "bell-196377": [
+      "196378",
+      "196379",
+      "196380"
+    ],
+    "bell-196378": [
+      "196379",
+      "196380",
+      "196368"
+    ],
+    "bell-196379": [
+      "196380",
+      "196368",
+      "196370"
+    ],
+    "bell-196380": [
+      "196368",
+      "196370",
+      "196371"
+    ],
+    "knock-209220": [
+      "209221",
+      "209222",
+      "209223"
+    ],
+    "knock-209221": [
+      "209222",
+      "209223",
+      "209220"
+    ],
+    "knock-209222": [
+      "209223",
+      "209220",
+      "209221"
+    ],
+    "knock-209223": [
+      "209220",
+      "209221",
+      "209222"
+    ],
+    "alarm-pattern_01": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_03.wav"
+    ],
+    "alarm-pattern_02": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_03.wav"
+    ],
+    "alarm-pattern_03": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_03.wav"
+    ],
+    "alarm-pattern_04": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_03.wav"
+    ],
+    "alarm-pattern_05": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_03.wav"
+    ],
+    "alarm-pattern_06": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_03.wav"
+    ],
+    "alarm-pattern_07": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_03.wav"
+    ],
+    "alarm-pattern_08": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_03.wav"
+    ],
+    "alarm-pattern_09": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_03.wav"
+    ],
+    "alarm-pattern_10": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_03.wav"
+    ],
+    "alarm-pattern_11": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_03.wav"
+    ],
+    "alarm-pattern_12": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_03.wav"
+    ],
+    "alarm-pattern_13": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_03.wav"
+    ],
+    "alarm-pattern_14": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_03.wav"
+    ],
+    "alarm-pattern_15": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_03.wav"
+    ],
+    "alarm-pattern_16": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_03.wav"
+    ],
+    "alarm-pattern_17": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_03.wav"
+    ],
+    "alarm-pattern_18": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_03.wav"
+    ],
+    "alarm-pattern_19": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_03.wav"
+    ],
+    "alarm-pattern_20": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_03.wav"
+    ],
+    "alarm-pattern_21": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_03.wav"
+    ],
+    "alarm-pattern_22": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_03.wav"
+    ],
+    "alarm-pattern_23": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_03.wav"
+    ],
+    "alarm-pattern_24": [
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_01.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_02.wav",
+      "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_03.wav"
+    ]
+  },
+  "trials": [
+    {
+      "profile": "bell-196368",
+      "query": "196368",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "bell-196370",
+      "query": "196370",
+      "peak": 0.41984441562718605,
+      "hit": false
+    },
+    {
+      "profile": "bell-196371",
+      "query": "196371",
+      "peak": 0.9362676400207368,
+      "hit": true
+    },
+    {
+      "profile": "bell-196372",
+      "query": "196372",
+      "peak": 0.9204618405995981,
+      "hit": true
+    },
+    {
+      "profile": "bell-196373",
+      "query": "196373",
+      "peak": 0.9742090809129904,
+      "hit": true
+    },
+    {
+      "profile": "bell-196374",
+      "query": "196374",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "bell-196375",
+      "query": "196375",
+      "peak": 0.832870154612617,
+      "hit": false
+    },
+    {
+      "profile": "bell-196376",
+      "query": "196376",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "bell-196377",
+      "query": "196377",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "bell-196378",
+      "query": "196378",
+      "peak": 0.9712020043911223,
+      "hit": true
+    },
+    {
+      "profile": "bell-196379",
+      "query": "196379",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "bell-196380",
+      "query": "196380",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "knock-209220",
+      "query": "209220",
+      "peak": 0.9045689946984374,
+      "hit": true
+    },
+    {
+      "profile": "knock-209221",
+      "query": "209221",
+      "peak": 0.8716349286476557,
+      "hit": true
+    },
+    {
+      "profile": "knock-209222",
+      "query": "209222",
+      "peak": 0.8814000754513311,
+      "hit": true
+    },
+    {
+      "profile": "knock-209223",
+      "query": "209223",
+      "peak": 0.45940608303615615,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_04.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_05.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_06.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_07.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_08.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_09.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_10.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_11.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_12.wav",
+      "peak": 0.9975104808857472,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_13.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_14.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_15.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_16.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_17.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_18.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_19.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_20.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_21.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_22.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_23.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_24.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_25.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_26.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_27.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_28.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_29.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_30.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_31.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_32.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_33.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_34.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_35.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_36.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_37.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_38.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_39.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_01",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_01/pattern_01_40.wav",
+      "peak": 0.9803060746521975,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_04.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_05.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_06.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_07.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_08.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_09.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_10.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_11.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_12.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_13.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_14.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_15.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_16.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_17.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_18.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_19.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_20.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_21.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_22.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_23.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_24.wav",
+      "peak": 0.9870629324458663,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_25.wav",
+      "peak": 0.9684754094964468,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_26.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_27.wav",
+      "peak": 0.9696139488871555,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_28.wav",
+      "peak": 0.9388080504317993,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_29.wav",
+      "peak": 0.9691921034208509,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_30.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_31.wav",
+      "peak": 0.9801388223670723,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_32.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_33.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_34.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_35.wav",
+      "peak": 0.9696139488871555,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_36.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_37.wav",
+      "peak": 0.9758505842786016,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_38.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_39.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_02",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_02/pattern_02_40.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_04.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_05.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_06.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_07.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_08.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_09.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_10.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_11.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_12.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_13.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_14.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_15.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_16.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_17.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_18.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_19.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_20.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_21.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_22.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_23.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_24.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_25.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_26.wav",
+      "peak": 0.9967960606791814,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_27.wav",
+      "peak": 0.9958307428265933,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_28.wav",
+      "peak": 0.9971534031218173,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_29.wav",
+      "peak": 0.9991276920967834,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_30.wav",
+      "peak": 0.9831465619330225,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_31.wav",
+      "peak": 0.9711726872965302,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_32.wav",
+      "peak": 0.9877070476790855,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_33.wav",
+      "peak": 0.996892105532234,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_34.wav",
+      "peak": 0.9961137347309705,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_35.wav",
+      "peak": 0.9976188074462718,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_36.wav",
+      "peak": 0.9857078488766055,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_37.wav",
+      "peak": 0.9948070004721427,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_38.wav",
+      "peak": 0.990335244432637,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_39.wav",
+      "peak": 0.9977163240336908,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_03",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_03/pattern_03_40.wav",
+      "peak": 0.9778044988797586,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_04.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_05.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_06.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_07.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_08.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_09.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_10.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_11.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_12.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_13.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_14.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_15.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_16.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_17.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_18.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_19.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_20.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_21.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_22.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_23.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_24.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_25.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_26.wav",
+      "peak": 0.9860580562557385,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_27.wav",
+      "peak": 0.9825914728891394,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_28.wav",
+      "peak": 0.980413870915046,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_29.wav",
+      "peak": 0.984511121889068,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_30.wav",
+      "peak": 0.9839017768514778,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_31.wav",
+      "peak": 0.9758772282944289,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_32.wav",
+      "peak": 0.9940993271218067,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_33.wav",
+      "peak": 0.9930603866069022,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_34.wav",
+      "peak": 0.9642751116875359,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_35.wav",
+      "peak": 0.9617247553299272,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_36.wav",
+      "peak": 0.9780071896819943,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_37.wav",
+      "peak": 0.9720609839326293,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_38.wav",
+      "peak": 0.9727126749848749,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_39.wav",
+      "peak": 0.9808310147233712,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_04",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_04/pattern_04_40.wav",
+      "peak": 0.9856189235468241,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_04.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_05.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_06.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_07.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_08.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_09.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_10.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_11.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_12.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_13.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_14.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_15.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_16.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_17.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_18.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_19.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_20.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_21.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_22.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_23.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_24.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_25.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_26.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_27.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_28.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_29.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_30.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_31.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_32.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_33.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_34.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_35.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_36.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_37.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_38.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_39.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_05",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_05/pattern_05_40.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_04.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_05.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_06.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_07.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_08.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_09.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_10.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_11.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_12.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_13.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_14.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_15.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_16.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_17.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_18.wav",
+      "peak": 0.9902019995940222,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_19.wav",
+      "peak": 0.9902019995940222,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_20.wav",
+      "peak": 0.9902019995940222,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_21.wav",
+      "peak": 0.9801388223670723,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_22.wav",
+      "peak": 0.9902019995940222,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_23.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_24.wav",
+      "peak": 0.9699787766546719,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_25.wav",
+      "peak": 0.9747539106366611,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_26.wav",
+      "peak": 0.9801388223670723,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_27.wav",
+      "peak": 0.9699787766546719,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_28.wav",
+      "peak": 0.9801388223670723,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_29.wav",
+      "peak": 0.9801388223670723,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_30.wav",
+      "peak": 0.9799376397392733,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_31.wav",
+      "peak": 0.9799376397392733,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_32.wav",
+      "peak": 0.9801388223670723,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_33.wav",
+      "peak": 0.9799376397392733,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_34.wav",
+      "peak": 0.9902019995940222,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_35.wav",
+      "peak": 0.9902019995940222,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_36.wav",
+      "peak": 0.9801388223670723,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_37.wav",
+      "peak": 0.9902019995940222,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_38.wav",
+      "peak": 0.970336210347275,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_39.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_06",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_06/pattern_06_40.wav",
+      "peak": 0.9902019995940222,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_04.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_05.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_06.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_07.wav",
+      "peak": 0.9795690662508466,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_08.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_09.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_10.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_11.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_12.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_13.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_14.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_15.wav",
+      "peak": 0.9795690662508466,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_16.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_17.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_18.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_19.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_20.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_21.wav",
+      "peak": 0.9690057906030398,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_22.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_23.wav",
+      "peak": 0.9620868521662227,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_24.wav",
+      "peak": 0.9391156333697711,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_25.wav",
+      "peak": 0.976060676620283,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_26.wav",
+      "peak": 0.9863653819283535,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_27.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_28.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_29.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_30.wav",
+      "peak": 0.9696139488871555,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_31.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_32.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_33.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_34.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_35.wav",
+      "peak": 0.976060676620283,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_36.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_37.wav",
+      "peak": 0.9763411952947749,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_38.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_39.wav",
+      "peak": 0.976060676620283,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_07",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_07/pattern_07_40.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_04.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_05.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_06.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_07.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_08.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_09.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_10.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_11.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_12.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_13.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_14.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_15.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_16.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_17.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_18.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_19.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_20.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_21.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_22.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_23.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_24.wav",
+      "peak": 0.9795690662508466,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_25.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_26.wav",
+      "peak": 0.9795690662508466,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_27.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_28.wav",
+      "peak": 0.9696139488871555,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_29.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_30.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_31.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_32.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_33.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_34.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_35.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_36.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_37.wav",
+      "peak": 0.9742090809129904,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_38.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_39.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_08",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_08/pattern_08_40.wav",
+      "peak": 0.9795690662508466,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_04.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_05.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_06.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_07.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_08.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_09.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_10.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_11.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_12.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_13.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_14.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_15.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_16.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_17.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_18.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_19.wav",
+      "peak": 0.9696139488871555,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_20.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_21.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_22.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_23.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_24.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_25.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_26.wav",
+      "peak": 0.959342444555606,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_27.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_28.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_29.wav",
+      "peak": 0.9696139488871555,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_30.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_31.wav",
+      "peak": 0.9696139488871555,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_32.wav",
+      "peak": 0.9696139488871555,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_33.wav",
+      "peak": 0.9696139488871555,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_34.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_35.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_36.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_37.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_38.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_39.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_09",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_09/pattern_09_40.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_04.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_05.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_06.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_07.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_08.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_09.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_10.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_11.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_12.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_13.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_14.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_15.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_16.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_17.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_18.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_19.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_20.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_21.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_22.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_23.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_24.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_25.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_26.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_27.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_28.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_29.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_30.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_31.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_32.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_33.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_34.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_35.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_36.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_37.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_38.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_39.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_10",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_10/pattern_10_40.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_04.wav",
+      "peak": 0.948500085944072,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_05.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_06.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_07.wav",
+      "peak": 0.9950160554044944,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_08.wav",
+      "peak": 0.9902019995940222,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_09.wav",
+      "peak": 0.9610000000000001,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_10.wav",
+      "peak": 0.9805,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_11.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_12.wav",
+      "peak": 0.9985588206830897,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_13.wav",
+      "peak": 0.9805,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_14.wav",
+      "peak": 0.9805,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_15.wav",
+      "peak": 0.981761383410135,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_16.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_17.wav",
+      "peak": 0.9672111276781077,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_18.wav",
+      "peak": 0.9805,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_19.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_20.wav",
+      "peak": 0.9970700999932054,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_21.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_22.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_23.wav",
+      "peak": 0.9822522067810321,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_24.wav",
+      "peak": 0.980582772413624,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_25.wav",
+      "peak": 0.9832373590474904,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_26.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_27.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_28.wav",
+      "peak": 0.9836132539034738,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_29.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_30.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_31.wav",
+      "peak": 0.9848663107358211,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_32.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_33.wav",
+      "peak": 0.9983434344392542,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_34.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_35.wav",
+      "peak": 0.9805,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_36.wav",
+      "peak": 0.9835681992281453,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_37.wav",
+      "peak": 0.9805,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_38.wav",
+      "peak": 0.9990926483555775,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_39.wav",
+      "peak": 0.9976090281288176,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_11",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_11/pattern_11_40.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_04.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_05.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_06.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_07.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_08.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_09.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_10.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_11.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_12.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_13.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_14.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_15.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_16.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_17.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_18.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_19.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_20.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_21.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_22.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_23.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_24.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_25.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_26.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_27.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_28.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_29.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_30.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_31.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_32.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_33.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_34.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_35.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_36.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_37.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_38.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_39.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_12",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_12/pattern_12_40.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_04.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_05.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_06.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_07.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_08.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_09.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_10.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_11.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_12.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_13.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_14.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_15.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_16.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_17.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_18.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_19.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_20.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_21.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_22.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_23.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_24.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_25.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_26.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_27.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_28.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_29.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_30.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_31.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_32.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_33.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_34.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_35.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_36.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_37.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_38.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_39.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_13",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_13/pattern_13_40.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_04.wav",
+      "peak": 0.9454111686339325,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_05.wav",
+      "peak": 0.9170499055782012,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_06.wav",
+      "peak": 0.8951168879289205,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_07.wav",
+      "peak": 0.9099859990782927,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_08.wav",
+      "peak": 0.9212001972984659,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_09.wav",
+      "peak": 0.9087611700537886,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_10.wav",
+      "peak": 0.9135203275728948,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_11.wav",
+      "peak": 0.9252147977998955,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_12.wav",
+      "peak": 0.929167209765661,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_13.wav",
+      "peak": 0.9595555555555556,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_14.wav",
+      "peak": 0.8987083151960202,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_15.wav",
+      "peak": 0.9101779295423099,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_16.wav",
+      "peak": 0.903750740655059,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_17.wav",
+      "peak": 0.9101779295423099,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_18.wav",
+      "peak": 0.9153750192822208,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_19.wav",
+      "peak": 0.925692623570769,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_20.wav",
+      "peak": 0.9291672097656609,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_21.wav",
+      "peak": 0.9188886201799957,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_22.wav",
+      "peak": 0.9358964903987731,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_23.wav",
+      "peak": 0.9072111790849968,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_24.wav",
+      "peak": 0.9053487399636202,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_25.wav",
+      "peak": 0.9257675627536934,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_26.wav",
+      "peak": 0.9249884884168579,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_27.wav",
+      "peak": 0.929167209765661,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_28.wav",
+      "peak": 0.929167209765661,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_29.wav",
+      "peak": 0.9142498847972866,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_30.wav",
+      "peak": 0.8869564062943943,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_31.wav",
+      "peak": 0.9257675627536933,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_32.wav",
+      "peak": 0.9012785133396797,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_33.wav",
+      "peak": 0.9155265805825008,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_34.wav",
+      "peak": 0.8852436541204313,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_35.wav",
+      "peak": 0.9055448022538083,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_36.wav",
+      "peak": 0.9442961257872895,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_37.wav",
+      "peak": 0.9187040288322418,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_38.wav",
+      "peak": 0.9389941482915096,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_39.wav",
+      "peak": 0.9151897192507257,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_14",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_14/pattern_14_40.wav",
+      "peak": 0.9291672097656609,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_04.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_05.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_06.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_07.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_08.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_09.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_10.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_11.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_12.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_13.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_14.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_15.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_16.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_17.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_18.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_19.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_20.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_21.wav",
+      "peak": 0.9729166666666667,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_22.wav",
+      "peak": 0.7971210950184776,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_23.wav",
+      "peak": 0.8495857834799209,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_24.wav",
+      "peak": 0.8916165371855304,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_25.wav",
+      "peak": 0.9033652970326875,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_26.wav",
+      "peak": 0.898888888888889,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_27.wav",
+      "peak": 0.899808131481907,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_28.wav",
+      "peak": 0.898888888888889,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_29.wav",
+      "peak": 0.898888888888889,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_30.wav",
+      "peak": 0.9057062002088552,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_31.wav",
+      "peak": 0.9089437636246254,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_32.wav",
+      "peak": 0.9089437636246254,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_33.wav",
+      "peak": 0.898888888888889,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_34.wav",
+      "peak": 0.9089437636246254,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_35.wav",
+      "peak": 0.9696139488871555,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_36.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_37.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_38.wav",
+      "peak": 0.9241125111825494,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_39.wav",
+      "peak": 0.8972404830796706,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_15",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_15/pattern_15_40.wav",
+      "peak": 0.9191111111111112,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_04.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_05.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_06.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_07.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_08.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_09.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_10.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_11.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_12.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_13.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_14.wav",
+      "peak": 0.9742090809129904,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_15.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_16.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_17.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_18.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_19.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_20.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_21.wav",
+      "peak": 0.7963333333333333,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_22.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_23.wav",
+      "peak": 0.8981666666666668,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_24.wav",
+      "peak": 0.9742090809129904,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_25.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_26.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_27.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_28.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_29.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_30.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_31.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_32.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_33.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_34.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_35.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_36.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_37.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_38.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_39.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_16",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_16/pattern_16_40.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_04.wav",
+      "peak": 0.7493888888888889,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_05.wav",
+      "peak": 0.7646999999999999,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_06.wav",
+      "peak": 0.8688500931947032,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_07.wav",
+      "peak": 0.8132876735817408,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_08.wav",
+      "peak": 0.8164309764774067,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_09.wav",
+      "peak": 0.7725457814553416,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_10.wav",
+      "peak": 0.7697781065562552,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_11.wav",
+      "peak": 0.7912352143022023,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_12.wav",
+      "peak": 0.8171625705247804,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_13.wav",
+      "peak": 0.8425146182378348,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_14.wav",
+      "peak": 0.8267589171570909,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_15.wav",
+      "peak": 0.8524677535445745,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_16.wav",
+      "peak": 0.8283836559719666,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_17.wav",
+      "peak": 0.8950007448786473,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_18.wav",
+      "peak": 0.8499800703545938,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_19.wav",
+      "peak": 0.7679706382633179,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_20.wav",
+      "peak": 0.8379333333333334,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_21.wav",
+      "peak": 0.7848024401083371,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_22.wav",
+      "peak": 0.7541227995222392,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_23.wav",
+      "peak": 0.8352499441100266,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_24.wav",
+      "peak": 0.8388082305778748,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_25.wav",
+      "peak": 0.7774257139693418,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_26.wav",
+      "peak": 0.7900121541493547,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_27.wav",
+      "peak": 0.7046807787927808,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_28.wav",
+      "peak": 0.6906670318531853,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_29.wav",
+      "peak": 0.6274651384738439,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_30.wav",
+      "peak": 0.6451213106085045,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_31.wav",
+      "peak": 0.5465214603898613,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_32.wav",
+      "peak": 0.6759121762477726,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_33.wav",
+      "peak": 0.6286162493038888,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_34.wav",
+      "peak": 0.6153645324340506,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_35.wav",
+      "peak": 0.6111869599394281,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_36.wav",
+      "peak": 0.617994601238954,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_37.wav",
+      "peak": 0.5356804851982404,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_38.wav",
+      "peak": 0.5373928869729631,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_39.wav",
+      "peak": 0.6111869599394281,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_17",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_17/pattern_17_40.wav",
+      "peak": 0.5563782346569642,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_04.wav",
+      "peak": 0.9595555555555556,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_05.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_06.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_07.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_08.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_09.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_10.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_11.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_12.wav",
+      "peak": 0.9393333333333334,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_13.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_14.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_15.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_16.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_17.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_18.wav",
+      "peak": 0.8985277777777778,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_19.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_20.wav",
+      "peak": 0.9595555555555556,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_21.wav",
+      "peak": 0.9393333333333334,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_22.wav",
+      "peak": 0.8985277777777778,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_23.wav",
+      "peak": 0.9256111111111112,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_24.wav",
+      "peak": 0.9155365103863815,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_25.wav",
+      "peak": 0.9191111111111112,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_26.wav",
+      "peak": 0.8985277777777778,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_27.wav",
+      "peak": 0.9393333333333334,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_28.wav",
+      "peak": 0.9595555555555556,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_29.wav",
+      "peak": 0.7291666666666666,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_30.wav",
+      "peak": 0.9526944444444445,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_31.wav",
+      "peak": 0.9393333333333334,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_32.wav",
+      "peak": 0.9595555555555556,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_33.wav",
+      "peak": 0.8851666666666667,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_34.wav",
+      "peak": 0.9191111111111112,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_35.wav",
+      "peak": 0.8985277777777778,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_36.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_37.wav",
+      "peak": 0.9170890988555193,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_38.wav",
+      "peak": 0.8783055555555556,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_39.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_18",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_18/pattern_18_40.wav",
+      "peak": 0.9526944444444445,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_04.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_05.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_06.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_07.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_08.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_09.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_10.wav",
+      "peak": 0.8366155293690654,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_11.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_12.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_13.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_14.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_15.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_16.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_17.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_18.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_19.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_20.wav",
+      "peak": 0.9508871746855573,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_21.wav",
+      "peak": 0.8546008923381635,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_22.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_23.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_24.wav",
+      "peak": 0.9643084357503358,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_25.wav",
+      "peak": 0.9643084357503358,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_26.wav",
+      "peak": 0.8833061211741396,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_27.wav",
+      "peak": 0.9380851457840812,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_28.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_29.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_30.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_31.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_32.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_33.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_34.wav",
+      "peak": 0.963774408827663,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_35.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_36.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_37.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_38.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_39.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_19",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_19/pattern_19_40.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_04.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_05.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_06.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_07.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_08.wav",
+      "peak": 0.9256111111111112,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_09.wav",
+      "peak": 0.91225,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_10.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_11.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_12.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_13.wav",
+      "peak": 0.9526944444444445,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_14.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_15.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_16.wav",
+      "peak": 0.8508611111111112,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_17.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_18.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_19.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_20.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_21.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_22.wav",
+      "peak": 0.9595555555555556,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_23.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_24.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_25.wav",
+      "peak": 0.91875,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_26.wav",
+      "peak": 0.9595555555555556,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_27.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_28.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_29.wav",
+      "peak": 0.9595555555555556,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_30.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_31.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_32.wav",
+      "peak": 0.9595555555555556,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_33.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_34.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_35.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_36.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_37.wav",
+      "peak": 0.9797777777777779,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_38.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_39.wav",
+      "peak": 0.9526944444444445,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_20",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_20/pattern_20_40.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_04.wav",
+      "peak": 0.976060676620283,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_05.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_06.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_07.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_08.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_09.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_10.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_11.wav",
+      "peak": 0.945445496842626,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_12.wav",
+      "peak": 0.9226170506890832,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_13.wav",
+      "peak": 0.9620868521662227,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_14.wav",
+      "peak": 0.976060676620283,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_15.wav",
+      "peak": 0.947907051233283,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_16.wav",
+      "peak": 0.9444722218137376,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_17.wav",
+      "peak": 0.9371795748710893,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_18.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_19.wav",
+      "peak": 0.9371795748710893,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_20.wav",
+      "peak": 0.9371795748710893,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_21.wav",
+      "peak": 0.9863653819283535,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_22.wav",
+      "peak": 0.9371795748710893,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_23.wav",
+      "peak": 0.9587028273198693,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_24.wav",
+      "peak": 0.9371795748710893,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_25.wav",
+      "peak": 0.9207838096285544,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_26.wav",
+      "peak": 0.9444722218137376,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_27.wav",
+      "peak": 0.9587028273198693,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_28.wav",
+      "peak": 0.9244014893031739,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_29.wav",
+      "peak": 0.9078209564054407,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_30.wav",
+      "peak": 0.9226170506890832,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_31.wav",
+      "peak": 0.9226170506890832,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_32.wav",
+      "peak": 0.9100375195765485,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_33.wav",
+      "peak": 0.8934792389658324,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_34.wav",
+      "peak": 0.8622346612791155,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_35.wav",
+      "peak": 0.9371795748710893,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_36.wav",
+      "peak": 0.9063625089803666,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_37.wav",
+      "peak": 0.976060676620283,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_38.wav",
+      "peak": 0.962655951771702,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_39.wav",
+      "peak": 0.9371795748710893,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_21",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_21/pattern_21_40.wav",
+      "peak": 0.9382737070720442,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_04.wav",
+      "peak": 0.9696139488871555,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_05.wav",
+      "peak": 0.9595555555555556,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_06.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_07.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_08.wav",
+      "peak": 0.9795690662508466,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_09.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_10.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_11.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_12.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_13.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_14.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_15.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_16.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_17.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_18.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_19.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_20.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_21.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_22.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_23.wav",
+      "peak": 0.9795690662508466,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_24.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_25.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_26.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_27.wav",
+      "peak": 0.9795690662508466,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_28.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_29.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_30.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_31.wav",
+      "peak": 0.9691921034208509,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_32.wav",
+      "peak": 0.9795690662508466,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_33.wav",
+      "peak": 0.9795690662508466,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_34.wav",
+      "peak": 0.8748144644564482,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_35.wav",
+      "peak": 0.9691921034208509,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_36.wav",
+      "peak": 0.9595555555555556,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_37.wav",
+      "peak": 0.9585144756340407,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_38.wav",
+      "peak": 0.9690057906030398,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_39.wav",
+      "peak": 0.9898372481260633,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_22",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_22/pattern_22_40.wav",
+      "peak": 0.9795690662508466,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_04.wav",
+      "peak": 0.9875727821279807,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_05.wav",
+      "peak": 0.9896548219791923,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_06.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_07.wav",
+      "peak": 0.9792003540304371,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_08.wav",
+      "peak": 0.9758756751417331,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_09.wav",
+      "peak": 0.9896548219791923,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_10.wav",
+      "peak": 0.9709788875150686,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_11.wav",
+      "peak": 0.9494296533533523,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_12.wav",
+      "peak": 0.9196489479687344,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_13.wav",
+      "peak": 0.9204618405995981,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_14.wav",
+      "peak": 0.9092121131323904,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_15.wav",
+      "peak": 0.9477165539688893,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_16.wav",
+      "peak": 0.9222255689363639,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_17.wav",
+      "peak": 0.9204618405995981,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_18.wav",
+      "peak": 0.8789197915623472,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_19.wav",
+      "peak": 0.9204618405995981,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_20.wav",
+      "peak": 0.8845903006477066,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_21.wav",
+      "peak": 0.8845903006477066,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_22.wav",
+      "peak": 0.8516454661418682,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_23.wav",
+      "peak": 0.8581246267297076,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_24.wav",
+      "peak": 0.5772926034516639,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_25.wav",
+      "peak": 0.9709788875150686,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_26.wav",
+      "peak": 0.942239666963772,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_27.wav",
+      "peak": 0.9709788875150686,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_28.wav",
+      "peak": 0.7718497263068764,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_29.wav",
+      "peak": 0.847592620307657,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_30.wav",
+      "peak": 0.7984518353246697,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_31.wav",
+      "peak": 0.9278469701410896,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_32.wav",
+      "peak": 0.9092121131323904,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_33.wav",
+      "peak": 0.9092121131323904,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_34.wav",
+      "peak": 0.8324554042109403,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_35.wav",
+      "peak": 0.9896548219791923,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_36.wav",
+      "peak": 0.9709788875150686,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_37.wav",
+      "peak": 0.8370185183136631,
+      "hit": false
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_38.wav",
+      "peak": 0.9896548219791923,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_39.wav",
+      "peak": 0.9758756751417331,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_23",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_23/pattern_23_40.wav",
+      "peak": 0.9092121131323904,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_04.wav",
+      "peak": 0.9794166666666667,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_05.wav",
+      "peak": 0.9794166666666667,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_06.wav",
+      "peak": 0.9794166666666667,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_07.wav",
+      "peak": 0.9773561658883624,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_08.wav",
+      "peak": 0.9896548219791923,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_09.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_10.wav",
+      "peak": 0.9742090809129904,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_11.wav",
+      "peak": 0.9794166666666667,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_12.wav",
+      "peak": 0.9742090809129904,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_13.wav",
+      "peak": 0.9742090809129904,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_14.wav",
+      "peak": 0.9742090809129904,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_15.wav",
+      "peak": 0.9635870484808313,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_16.wav",
+      "peak": 0.964130714541458,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_17.wav",
+      "peak": 0.9742090809129904,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_18.wav",
+      "peak": 0.9742090809129904,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_19.wav",
+      "peak": 0.9742090809129904,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_20.wav",
+      "peak": 0.964130714541458,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_21.wav",
+      "peak": 0.964130714541458,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_22.wav",
+      "peak": 0.9536185689257525,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_23.wav",
+      "peak": 0.964130714541458,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_24.wav",
+      "peak": 0.964130714541458,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_25.wav",
+      "peak": 0.9502747848210362,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_26.wav",
+      "peak": 0.9657800675562159,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_27.wav",
+      "peak": 0.9794166666666667,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_28.wav",
+      "peak": 0.9690703520499543,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_29.wav",
+      "peak": 0.9552860719002799,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_30.wav",
+      "peak": 0.9742090809129904,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_31.wav",
+      "peak": 1.0,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_32.wav",
+      "peak": 0.9773561658883624,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_33.wav",
+      "peak": 0.9523333333333334,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_34.wav",
+      "peak": 0.9690703520499543,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_35.wav",
+      "peak": 0.9657800675562159,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_36.wav",
+      "peak": 0.9896548219791923,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_37.wav",
+      "peak": 0.9794166666666667,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_38.wav",
+      "peak": 0.9690703520499543,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_39.wav",
+      "peak": 0.9794166666666667,
+      "hit": true
+    },
+    {
+      "profile": "alarm-pattern_24",
+      "query": "few_shot_vfy_zenodo/pattern_sounds/pattern_24/pattern_24_40.wav",
+      "peak": 0.9670316178905424,
+      "hit": true
+    }
+  ],
+  "false_alerts": {
+    "bell-196368": 1,
+    "bell-196370": 1,
+    "bell-196371": 0,
+    "bell-196372": 0,
+    "bell-196373": 1,
+    "bell-196374": 1,
+    "bell-196375": 2,
+    "bell-196376": 1,
+    "bell-196377": 1,
+    "bell-196378": 0,
+    "bell-196379": 0,
+    "bell-196380": 1,
+    "knock-209220": 1,
+    "knock-209221": 1,
+    "knock-209222": 0,
+    "knock-209223": 1,
+    "alarm-pattern_01": 0,
+    "alarm-pattern_02": 0,
+    "alarm-pattern_03": 0,
+    "alarm-pattern_04": 0,
+    "alarm-pattern_05": 0,
+    "alarm-pattern_06": 0,
+    "alarm-pattern_07": 0,
+    "alarm-pattern_08": 0,
+    "alarm-pattern_09": 0,
+    "alarm-pattern_10": 0,
+    "alarm-pattern_11": 0,
+    "alarm-pattern_12": 0,
+    "alarm-pattern_13": 0,
+    "alarm-pattern_14": 0,
+    "alarm-pattern_15": 6,
+    "alarm-pattern_16": 0,
+    "alarm-pattern_17": 0,
+    "alarm-pattern_18": 0,
+    "alarm-pattern_19": 0,
+    "alarm-pattern_20": 0,
+    "alarm-pattern_21": 0,
+    "alarm-pattern_22": 0,
+    "alarm-pattern_23": 3,
+    "alarm-pattern_24": 1
+  },
+  "wrong_pattern_queries_fired": {
+    "alarm-pattern_01": 0,
+    "alarm-pattern_02": 0,
+    "alarm-pattern_03": 22,
+    "alarm-pattern_04": 37,
+    "alarm-pattern_05": 37,
+    "alarm-pattern_06": 0,
+    "alarm-pattern_07": 0,
+    "alarm-pattern_08": 0,
+    "alarm-pattern_09": 0,
+    "alarm-pattern_10": 37,
+    "alarm-pattern_11": 0,
+    "alarm-pattern_12": 0,
+    "alarm-pattern_13": 0,
+    "alarm-pattern_14": 0,
+    "alarm-pattern_15": 5,
+    "alarm-pattern_16": 20,
+    "alarm-pattern_17": 0,
+    "alarm-pattern_18": 0,
+    "alarm-pattern_19": 0,
+    "alarm-pattern_20": 0,
+    "alarm-pattern_21": 0,
+    "alarm-pattern_22": 0,
+    "alarm-pattern_23": 0,
+    "alarm-pattern_24": 49
+  }
+}
