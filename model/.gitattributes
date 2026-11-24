@@ -4,3 +4,7 @@ artifacts/settings-v3.json -text
 *.tflite binary
 *.wav binary
 *.png binary
+artifacts/v5.json -text
+artifacts/v5-cuts.json -text
+fixtures/v5/expected.json -text
+fixtures/v5/*.zip binary
