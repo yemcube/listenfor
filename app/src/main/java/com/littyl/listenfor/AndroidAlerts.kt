@@ -43,14 +43,16 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
         private set
 
     override fun present(event: SoundEvent) {
-        if (!event.update) strongAlert = app.preferences.getBoolean("strong", false)
-        val strong = strongAlert
+        if (!event.update)
+            strongAlert = !event.headsUp && app.preferences.getBoolean("strong", false)
+        val strong = strongAlert && !event.headsUp
         if (event.update) {
             if (event.id != current.value?.id) return
         } else {
             dismiss()
             val playback = app.preferences.getString("playback", "Pause + chime")
-            if (strong || playback != "Vibrate only") {
+            if (event.headsUp) playChime(tickPcm)
+            else if (strong || playback != "Vibrate only") {
                 val gain =
                     if (!strong && playback == "Lower volume + chime")
                         AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
@@ -70,7 +72,7 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
             }
             timeout =
                 app.scope.launch {
-                    delay(18_000)
+                    delay(if (event.headsUp) 60_000 else 18_000)
                     dismiss()
                 }
         }
@@ -96,12 +98,13 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
             )
         val full = strong && (Build.VERSION.SDK_INT < 34 || manager.canUseFullScreenIntent())
         val notification =
-            Notification.Builder(app, if (strong) STRONG else GENTLE)
+            Notification.Builder(
+                    app,
+                    if (event.headsUp) "maybe-door" else if (strong) STRONG else GENTLE,
+                )
                 .setSmallIcon(R.drawable.mark)
                 .setColor(0xff204beb.toInt())
-                .setContentTitle(
-                    event.headline
-                )
+                .setContentTitle(event.headline)
                 .setContentText(
                     if (!event.stillHearing) "The sound has stopped"
                     else if (event.update) "Still hearing it…" else event.name
@@ -115,12 +118,20 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
                 .addAction(
                     Notification.Action.Builder(
                             null,
-                            if (event.name == "Knock") "Not a knock" else "False alert",
+                            if (event.headsUp || event.name == "Knock") "Not a knock"
+                            else "False alert",
                             action("No"),
                         )
                         .build()
                 )
-                .addAction(Notification.Action.Builder(null, "Resume", action("Resume")).build())
+                .addAction(
+                    Notification.Action.Builder(
+                            null,
+                            if (event.headsUp) "Play what it heard" else "Resume",
+                            action(if (event.headsUp) "Play" else "Resume"),
+                        )
+                        .build()
+                )
                 .apply { if (full && !event.update) setFullScreenIntent(open, true) }
                 .build()
         manager.notify(ALERT_ID, notification)
@@ -143,26 +154,31 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
         if (!event.update)
             Log.i(
                 "ListenForAlert",
-                "posted ${event.name} fullScreen=$full focus=${focus != null} uptime=${SystemClock.elapsedRealtime()}",
+                "posted ${event.name} tier=${if(event.headsUp) "heads-up" else "alert"} fullScreen=$full focus=${focus != null} uptime=${SystemClock.elapsedRealtime()}",
             )
     }
 
-    private fun playChime() {
+    internal fun playClip(id: String) {
+        app.listening.clip(id)?.let { playChime(it, RATE) }
+    }
+
+    private fun playChime(pcm: ShortArray = chimePcm, rate: Int = 24_000) {
         val track =
             AudioTrack.Builder()
                 .setAudioAttributes(attributes)
                 .setAudioFormat(
                     AudioFormat.Builder()
                         .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                        .setSampleRate(24_000)
+                        .setSampleRate(rate)
                         .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                         .build()
                 )
                 .setTransferMode(AudioTrack.MODE_STATIC)
-                .setBufferSizeInBytes(chimePcm.size * 2)
+                .setBufferSizeInBytes(pcm.size * 2)
                 .build()
+        chime?.release()
         chime = track
-        track.write(chimePcm, 0, chimePcm.size)
+        track.write(pcm, 0, pcm.size)
         track.play()
     }
 
@@ -185,6 +201,12 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
     }
 
     companion object {
+        private val tickPcm =
+            ShortArray(1440) { i ->
+                (1700 * sin(2 * PI * 1420 * i / 24000) * min(1.0, i / 72.0) * exp(-i / 240.0))
+                    .toInt()
+                    .toShort()
+            }
         private val chimePcm =
             ShortArray(8_400) { i ->
                 val t = i / 24_000.0
@@ -201,11 +223,15 @@ class AlertAction : BroadcastReceiver() {
         val app = context.engine
         val id = intent.data?.lastPathSegment ?: return
         if (app.presenter.active.value?.id != id) return
+        if (intent.action == "Play") {
+            app.presenter.playClip(id)
+            return
+        }
         if (intent.action == "No") {
             val pending = goAsync()
             app.scope.launch {
                 try {
-                    app.history.answer(id, "No")
+                    app.feedback(id, "No")
                 } finally {
                     pending.finish()
                 }

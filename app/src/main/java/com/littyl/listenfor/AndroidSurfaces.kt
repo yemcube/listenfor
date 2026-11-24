@@ -19,6 +19,11 @@ fun channels(context: Context) {
     manager.createNotificationChannels(
         listOf(
             NotificationChannel(CHANNEL_SESSION, "Listening", NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel("maybe-door", "Heads-up", NotificationManager.IMPORTANCE_LOW)
+                .apply {
+                    setSound(null, null)
+                    enableVibration(false)
+                },
             alertChannel(GENTLE, "Gentle alerts", longArrayOf(0, 100, 90, 130)),
             alertChannel(STRONG, "Strong alerts", longArrayOf(0, 500, 150, 700)),
         )

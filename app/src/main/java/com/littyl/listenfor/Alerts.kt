@@ -16,11 +16,13 @@ import androidx.compose.ui.unit.dp
 
 internal val SoundEvent.headline: String
     get() =
-        when (name) {
-            "Knock" -> "Someone’s knocking"
-            "Doorbell" -> "Your doorbell rang"
-            else -> name
-        }
+        if (headsUp) "Maybe a knock"
+        else
+            when (name) {
+                "Knock" -> "Someone’s knocking"
+                "Doorbell" -> "Your doorbell rang"
+                else -> name
+            }
 private val SoundEvent.evidence: String
     get() =
         when (name) {
@@ -33,7 +35,7 @@ private val SoundEvent.evidence: String
             else -> if (count == 1) name else "$name × $count"
         }
 private val SoundEvent.rejectLabel: String
-    get() = if (name == "Knock") "Not a knock" else "False alert"
+    get() = if (headsUp || name == "Knock") "Not a knock" else "False alert"
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -210,7 +212,13 @@ fun Alert(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Glyph(if (strong) R.drawable.ic_vibe else R.drawable.ic_bell, ink, 16)
-                        Label(if (strong) "Strong alert" else "Gentle alert", 14, ink, true)
+                        Label(
+                            if (event.headsUp) "Heads-up"
+                            else if (strong) "Strong alert" else "Gentle alert",
+                            14,
+                            ink,
+                            true,
+                        )
                     }
                     Label(
                         if (event.name == "Knock") "Someone’s\nknocking." else event.headline,
@@ -267,7 +275,8 @@ fun Alert(
                 )
             }
             Label(
-                if (strong) "Screen pulse · Long vibration"
+                if (event.headsUp) "Quiet tick · Media keeps playing"
+                else if (strong) "Screen pulse · Long vibration"
                 else
                     when (playback) {
                         "Vibrate only" -> "Vibration only"

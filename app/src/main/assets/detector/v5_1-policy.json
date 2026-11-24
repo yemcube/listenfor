@@ -1,0 +1,18 @@
+{
+  "knock": {
+    "model": "wave-head",
+    "cut": 0.5995708107948303
+  },
+  "tonal": {
+    "model": "landmark-wave",
+    "cut": 0.7240808606147766
+  },
+  "generic": {
+    "model": "patch-head",
+    "cut": 0.9974476099014282
+  },
+  "single": {
+    "model": "wave-shape",
+    "cut": 0.7988572120666504
+  }
+}

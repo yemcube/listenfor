@@ -75,12 +75,21 @@ internal fun locateSound(
             peak < .0016 || pcm.size < RATE / 3 -> SampleQuality.Quiet
             best == 0.0 -> SampleQuality.Noise
             else -> {
-                val print = soundPrint(pcm.copyOfRange(from, to), knock)
-                if (print.anchors.size < (if (knock) 2 else 3)) SampleQuality.Noise
-                else SampleQuality.Good
+                if (recognizableExample(pcm.copyOfRange(from, to), knock)) SampleQuality.Good
+                else SampleQuality.Noise
             }
         }
     return FoundSound(from, to, quality, bars)
+}
+
+internal fun recognizableExample(pcm: ShortArray, knock: Boolean): Boolean {
+    val padded = DoubleArray(3200 + pcm.size + 1600)
+    for (i in pcm.indices) padded[i + 3200] = pcm[i] / 32768.0
+    return listenfor.v51.Signatures.extract(padded).any { it.hit == knock } &&
+        (knock ||
+            listenfor.v51.Landmarks.teach(DoubleArray(pcm.size) { pcm[it] / 32768.0 })
+                .sections
+                .any { it.size >= 3 })
 }
 
 internal class PrivateRecorder(private val app: ListenFor) {

@@ -10,9 +10,15 @@ android {
         applicationId = "com.littyl.listenfor"
         minSdk = 26
         targetSdk = 37
-        versionCode = 6
-        versionName = "0.5.0"
+        versionCode = 7
+        versionName = "0.6.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    sourceSets {
+        getByName("test").kotlin.srcDir("src/sharedTest/java")
+        getByName("androidTest").kotlin.srcDir("src/sharedTest/java")
+        getByName("test").resources.srcDir("../model/fixtures/v5_2")
+        getByName("androidTest").assets.srcDir("../model/fixtures/v5_2")
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

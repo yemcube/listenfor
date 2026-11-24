@@ -91,6 +91,9 @@ fun Home(
     room: () -> Unit,
     profile: (String) -> Unit,
 ) {
+    val updating by
+        androidx.compose.ui.platform.LocalContext.current.engine.doors.progress
+            .collectAsStateWithLifecycle()
     val live = session != null
     val ratio by
         animateFloatAsState(
@@ -127,7 +130,7 @@ fun Home(
         },
     ) {
         Title(
-            if (live) "Listening." else "Ready to listen.",
+            if (updating.isNotEmpty()) updating else if (live) "Listening." else "Ready to listen.",
             if (live) "Your phone is listening for your sounds."
             else "Start before your movie or music.",
             56,

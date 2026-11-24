@@ -213,7 +213,7 @@ fun App(opened: String, clearOpen: () -> Unit) {
         val id = event?.id ?: return
         if (value == "No") engine.presenter.releasePlayback()
         answer = value
-        engine.scope.launch { engine.history.answer(id, value) }
+        engine.scope.launch { engine.feedback(id, value) }
     }
     fun back() {
         when (screen) {

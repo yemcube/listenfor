@@ -239,6 +239,8 @@ private class RoomRecording(
     private var paused = false
     private var returned = false
     private var peaks = JSONObject()
+    private var lines = JSONObject()
+    private var maybe = JSONArray()
     private var alerts = JSONArray()
     private var sensorIndex = 0L
     private var omitted = 0L
@@ -330,6 +332,8 @@ private class RoomRecording(
             val t = (frame.end - offset - omitted).toDouble() / RATE
             val scores = JSONObject()
             val cuts = JSONObject()
+            val soft = JSONObject()
+            val cues = JSONArray()
             val hits = JSONArray()
             val window =
                 started &&
@@ -342,10 +346,16 @@ private class RoomRecording(
                 val s = frame.scores[i].toDouble()
                 scores.put(id, s)
                 cuts.put(id, frame.thresholds[i])
-                if (window) peaks.put(id, maxOf(peaks.optDouble(id, 0.0), s))
+                soft.put(id, frame.softThresholds[i])
+                if (frame.heard.any { it.name == name && it.headsUp && it.fire }) cues.put(id)
+                if (window) {
+                    peaks.put(id, maxOf(peaks.optDouble(id, 0.0), s))
+                    lines.put(id, JSONArray(listOf(frame.softThresholds[i], frame.thresholds[i])))
+                    if (frame.heard.any { it.name == name && it.fire && it.headsUp }) maybe.put(id)
+                }
                 if (
                     name !in app.profiles.disabled.value &&
-                        frame.heard.any { it.name == name && it.fire }
+                        frame.heard.any { it.name == name && it.fire && !it.headsUp }
                 ) {
                     hits.put(id)
                     if (window) alerts.put(JSONObject().put("id", id).put("t_s", t))
@@ -354,7 +364,9 @@ private class RoomRecording(
             journal.appendLine(
                 JSONObject()
                     .put("t_s", t)
-                    .put("version", "v4")
+                    .put("version", "v5.2")
+                    .put("soft_thresholds", soft)
+                    .put("heads_up", cues)
                     .put("scores", scores)
                     .put("thresholds", cuts)
                     .put("alerts", hits)
@@ -409,9 +421,13 @@ private class RoomRecording(
                 .put("id", id)
                 .put("heard", heard)
                 .put("max_score", peaks)
+                .put("lines", lines)
+                .put("heads_up", maybe)
                 .put("alerts", alerts)
         )
         peaks = JSONObject()
+        lines = JSONObject()
+        maybe = JSONArray()
         alerts = JSONArray()
         started = false
         response = null

@@ -113,7 +113,7 @@ internal fun DropChoice(
 }
 
 @Composable
-private fun LevelBar(value: Float, mark: Float, label: String) {
+private fun LevelBar(value: Float, mark: Float, label: String, soft: Float = mark) {
     val ink = p.accent
     val track = p.panel
     val line = p.fg
@@ -123,6 +123,13 @@ private fun LevelBar(value: Float, mark: Float, label: String) {
             ink,
             Offset(0f, center.y - 4.dp.toPx()),
             Size(size.width * value.coerceIn(0f, 1f), 8.dp.toPx()),
+        )
+        val sx = size.width * soft.coerceIn(0f, 1f)
+        drawLine(
+            line.copy(alpha = .55f),
+            Offset(sx, center.y),
+            Offset(sx, size.height),
+            2.dp.toPx(),
         )
         val x = size.width * mark.coerceIn(0f, 1f)
         drawLine(line, Offset(x, 0f), Offset(x, size.height), 2.dp.toPx())
@@ -170,7 +177,7 @@ internal fun HearingScreen(app: ListenFor, back: () -> Unit, start: () -> Unit, 
                 }
             }
             Group("Sound scores")
-            Label("The line marks the alert level.", 14, p.muted)
+            Label("The short line marks a heads-up. The tall line marks an alert.", 14, p.muted)
             frame?.let { f ->
                 f.labels.forEachIndexed { i, n ->
                     Column {
@@ -178,7 +185,8 @@ internal fun HearingScreen(app: ListenFor, back: () -> Unit, start: () -> Unit, 
                         LevelBar(
                             f.scores[i],
                             f.thresholds[i].toFloat(),
-                            "Alert at ${(100*f.thresholds[i]).roundToInt()} percent",
+                            "Heads-up at ${f.softThresholds[i]}, alert at ${f.thresholds[i]}",
+                            f.softThresholds[i].toFloat(),
                         )
                     }
                 }

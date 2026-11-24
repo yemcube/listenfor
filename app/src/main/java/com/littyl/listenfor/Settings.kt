@@ -115,6 +115,16 @@ fun SettingsScreen(
         if (message.isNotEmpty()) Label(message, color = p.accent)
         Column(Modifier.entrance()) {
             Group("Alerts")
+            var heads by remember { mutableStateOf(prefs.getBoolean("heads-up", true)) }
+            Choice(
+                "Heads-up for maybe-knocks",
+                "A quiet tick keeps your movie playing.",
+                heads,
+                true,
+            ) {
+                heads = !heads
+                prefs.edit().putBoolean("heads-up", heads).apply()
+            }
             Gap(16)
             Label("Alert strength", bold = true)
             Gap(8)
@@ -232,21 +242,38 @@ fun SettingsScreen(
             Gap(8)
             Label("Free and open source.", 14, p.muted)
             val version = "Version ${BuildConfig.VERSION_NAME}"
-            if (BuildConfig.DEBUG) Label(version, 14, p.muted)
-            else
-                Action(version, style = ButtonKind.Link, full = false) {
-                    if (++versionTaps == 7) {
-                        versionTaps = 0
-                        unlocked = !unlocked
-                        prefs.edit().putBoolean("fieldTest", unlocked).apply()
-                        android.widget.Toast.makeText(
-                                context,
-                                if (unlocked) "Extra field tools enabled" else "Extra field tools hidden",
-                                android.widget.Toast.LENGTH_SHORT,
-                            )
-                            .show()
+            if (prefs.getBoolean("advanced", false))
+                Disclosure("Advanced listening") {
+                    var adapt by remember { mutableStateOf(prefs.getBoolean("room-adapt", false)) }
+                    Choice(
+                        "Adapt to room noise",
+                        "Learn from longer listening sessions.",
+                        adapt,
+                        true,
+                    ) {
+                        adapt = !adapt
+                        prefs.edit().putBoolean("room-adapt", adapt).apply()
                     }
                 }
+
+            Action(version, style = ButtonKind.Link, full = false) {
+                if (++versionTaps == 7) {
+                    versionTaps = 0
+                    unlocked = !unlocked
+                    prefs
+                        .edit()
+                        .putBoolean("fieldTest", unlocked)
+                        .putBoolean("advanced", !prefs.getBoolean("advanced", false))
+                        .apply()
+                    android.widget.Toast.makeText(
+                            context,
+                            if (unlocked) "Extra field tools enabled"
+                            else "Extra field tools hidden",
+                            android.widget.Toast.LENGTH_SHORT,
+                        )
+                        .show()
+                }
+            }
         }
         Column(Modifier.entrance()) {
             Line()

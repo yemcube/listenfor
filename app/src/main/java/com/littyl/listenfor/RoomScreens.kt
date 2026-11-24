@@ -220,6 +220,12 @@ internal fun RoomReport(app: ListenFor, folder: String, back: () -> Unit, again:
     val prompts = remember(dir, refresh) { dir.array("prompts.json") }
     val results = remember(dir) { dir.array("result.json").associateBy { it.getString("id") } }
     val manifest = remember(dir) { dir.manifest() }
+    var scored by
+        remember(dir) {
+            mutableStateOf(
+                File(dir, "spot-v52.json").takeIf { it.isFile }?.let { JSONObject(it.readText()) }
+            )
+        }
     val selected = manifest.getJSONArray("sounds_selected")
     val names by app.profiles.names.collectAsStateWithLifecycle()
     val targets =
@@ -259,6 +265,30 @@ internal fun RoomReport(app: ListenFor, folder: String, back: () -> Unit, again:
                 manifest.getDouble("duration_s").toInt() +
                 " seconds",
         )
+        for ((label, apply) in listOf("Re-score with v5.2" to false, "Tune to this spot" to true)) {
+            Action(label, R.drawable.ic_ear, ButtonKind.Secondary, enabled = !busy) {
+                task { scored = withContext(Dispatchers.IO) { scoreSpot(app, dir, apply) } }
+            }
+        }
+        if (busy) Label("Checking your sounds…")
+        scored?.let { report ->
+            for (n in targets) {
+                val r = report.optJSONObject(n)
+                if (r == null) Label("$n · No taught v5.2 profile")
+                else
+                    Label(
+                        "%s · %s\nHeads-up %.3f → %.3f · Alert %.3f → %.3f"
+                            .format(
+                                n,
+                                r.getString("status"),
+                                r.getDouble("beforeSoft"),
+                                r.getDouble("soft"),
+                                r.getDouble("beforeAlert"),
+                                r.getDouble("alert"),
+                            )
+                    )
+            }
+        }
         Action("Share Room check", R.drawable.ic_arrow, ButtonKind.Secondary, enabled = !busy) {
             task {
                 val file = withContext(Dispatchers.IO) { app.rooms.archive(dir) }
@@ -298,6 +328,7 @@ internal fun RoomReport(app: ListenFor, folder: String, back: () -> Unit, again:
                 when {
                     skipped -> "Skipped"
                     result.getBoolean("heard") -> "Heard ✓"
+                    (result.optJSONArray("heads_up")?.length() ?: 0) > 0 -> "Heads-up"
                     result.getJSONArray("alerts").length() > 0 -> "Alerted wrongly"
                     prompt.getString("kind") in setOf("knock", "bell") -> "Missed ✗"
                     else -> "Quiet ✓"
@@ -312,6 +343,35 @@ internal fun RoomReport(app: ListenFor, folder: String, back: () -> Unit, again:
                     expanded = if (expanded == id) "" else id
                 }
                 if (expanded == id) {
+                    result.optJSONObject("lines")?.let { lines ->
+                        for (k in lines.keys()) {
+                            val cuts = lines.getJSONArray(k)
+                            Label(
+                                "%s · Peak %.3f · Heads-up %.3f · Alert %.3f"
+                                    .format(
+                                        app.profiles.nameForId(k) ?: k,
+                                        result.getJSONObject("max_score").getDouble(k),
+                                        cuts.getDouble(0),
+                                        cuts.getDouble(1),
+                                    )
+                            )
+                        }
+                    }
+                    scored?.let { report ->
+                        for (n in report.keys()) {
+                            val r = report.getJSONObject(n)
+                            val i = prompts.indexOf(prompt)
+                            Label(
+                                "%s · %.3f · %s → %s"
+                                    .format(
+                                        n,
+                                        r.getJSONArray("peaks").getDouble(i),
+                                        r.getJSONArray("before").getString(i),
+                                        r.getJSONArray("after").getString(i),
+                                    )
+                            )
+                        }
+                    }
                     val pcm by
                         produceState<ShortArray?>(null, dir, id) {
                             value = withContext(Dispatchers.IO) { windowPcm(dir, prompt) }

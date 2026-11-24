@@ -8,6 +8,8 @@ import androidx.datastore.preferences.preferencesDataStore
 import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 
 data class Session(val elapsedStart: Long, val wallStart: Long)
@@ -34,6 +36,7 @@ data class SoundEvent(
     val lastAt: Long = at,
     val confidence: Float = 0f,
     val update: Boolean = false,
+    val headsUp: Boolean = false,
 )
 
 interface SoundEventSource {
@@ -63,6 +66,8 @@ data class Entry(
     val at: Long,
     val answer: String,
     val heldSeconds: Int = -1,
+    val headsUp: Boolean = false,
+    val profileId: String = "",
 )
 
 interface HistoryRepository {
@@ -91,6 +96,8 @@ class LocalHistory(private val context: Context) : HistoryRepository {
                     row.getLong(2),
                     row.getString(3),
                     row.optInt(4, -1),
+                    row.optBoolean(5, false),
+                    row.optString(6),
                 )
             }
             .filterNot { it.id.startsWith("sample-") }
@@ -105,7 +112,19 @@ class LocalHistory(private val context: Context) : HistoryRepository {
                 JSONArray()
                     .apply {
                         rows.forEach {
-                            put(JSONArray(listOf(it.id, it.name, it.at, it.answer, it.heldSeconds)))
+                            put(
+                                JSONArray(
+                                    listOf(
+                                        it.id,
+                                        it.name,
+                                        it.at,
+                                        it.answer,
+                                        it.heldSeconds,
+                                        it.headsUp,
+                                        it.profileId,
+                                    )
+                                )
+                            )
                         }
                     }
                     .toString()
@@ -135,8 +154,31 @@ class ListenFor : Application() {
     val presenter by lazy { AndroidAlerts(this) }
     internal val recorder by lazy { PrivateRecorder(this) }
     val history: HistoryRepository by lazy { LocalHistory(this) }
+    internal val doors by lazy { DoorProfiles(this) }
     internal val profiles by lazy { Profiles(this) }
     val preferences by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
+
+    private val answering = Mutex()
+
+    suspend fun feedback(id: String, value: String) =
+        answering.withLock {
+            val entry = history.records.first().find { it.id == id } ?: return@withLock
+            val pcm = listening.clip(id)
+            if (entry.answer != "Unanswered") return@withLock
+            val name = profiles.nameForId(entry.profileId)
+            if (pcm != null && name != null)
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    if (value == "No") profiles.negative(name, id, pcm)
+                    else
+                        profiles.positive(
+                            name,
+                            name == "Knock" || profiles.info(name)?.knock == true,
+                            id,
+                            listOf(pcm),
+                        )
+                }
+            history.answer(id, value)
+        }
 
     fun simulateKnock() =
         presenter.present(SoundEvent("Knock", 3, id = "preview-" + UUID.randomUUID()))
@@ -144,12 +186,28 @@ class ListenFor : Application() {
     override fun onCreate() {
         super.onCreate()
         channels(this)
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            profiles.revision.collect {
+                runCatching { doors.refresh() }
+                    .onFailure { android.util.Log.e("DoorProfiles", "Profile update failed", it) }
+            }
+        }
         scope.launch {
             source.events.collect {
                 val session = listening.session.value ?: return@collect
                 if (!it.update) {
                     try {
-                        history.insert(Entry(it.id, it.name, it.at, "Unanswered"))
+                        history.insert(
+                            Entry(
+                                it.id,
+                                it.name,
+                                it.at,
+                                "Unanswered",
+                                headsUp = it.headsUp,
+                                profileId =
+                                    runCatching { profiles.soundId(it.name) }.getOrDefault(""),
+                            )
+                        )
                     } catch (_: java.io.IOException) {
                         listening.fail("Could not save alert history.")
                     }

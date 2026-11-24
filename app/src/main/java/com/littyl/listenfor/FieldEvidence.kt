@@ -35,6 +35,7 @@ internal data class TraceRow(
     val sensitivity: Int,
     val armed: Boolean,
     val eventId: String?,
+    val soft: Double = threshold,
 ) {
     fun json() =
         JSONObject()
@@ -43,6 +44,7 @@ internal data class TraceRow(
             .put("class", name)
             .put("confidence", confidence.toDouble())
             .put("threshold", threshold)
+            .put("softThreshold", soft)
             .put("physicalScore", physicalScore.toDouble())
             .put("kind", kind)
             .put("armed", armed)
@@ -62,11 +64,11 @@ internal fun Decision.trace(
         val event = events.find { it.name == name && it.stillHearing }
         val kind =
             when {
-                event != null && !event.update -> "alert"
+                event != null && !event.update -> if (event.headsUp) "heads-up" else "alert"
                 event != null -> "continuing"
                 hit != null && name in disabled -> "disarmed"
                 hit != null -> "suppressed"
-                scores[i] >= thresholds[i] - CANDIDATE_MARGIN -> "candidate"
+                scores[i] >= softThresholds[i] - CANDIDATE_MARGIN -> "candidate"
                 else -> "below"
             }
         TraceRow(
@@ -80,6 +82,7 @@ internal fun Decision.trace(
             sensitivity,
             name !in disabled,
             event?.id,
+            softThresholds[i],
         )
     } +
         events
@@ -131,6 +134,12 @@ internal class CaptureWindow(val session: Session) {
     }
 
     private val decisions = ArrayDeque<Decision>()
+
+    @Synchronized
+    fun recent(end: Long, packet: ShortArray): ShortArray {
+        val length = (end - pcm.totalWritten).coerceIn(0, packet.size.toLong()).toInt()
+        return pcm.snapshot(5 * RATE - length) + packet.copyOf(length)
+    }
 
     @Synchronized
     fun freeze(): FrozenSound {

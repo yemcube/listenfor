@@ -11,6 +11,7 @@ import java.text.DateFormat
 import java.time.*
 import java.time.format.DateTimeFormatter
 import java.util.Date
+import kotlinx.coroutines.launch
 
 fun eventTime(at: Long): String = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(at))
 
@@ -20,6 +21,8 @@ private fun day(at: Long): LocalDate =
 @Composable
 fun HistoryScreen(records: List<Entry>, message: String, missed: () -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
+    val app = androidx.compose.ui.platform.LocalContext.current.engine
+    val scope = rememberCoroutineScope()
     val alerts = records.filter { it.heldSeconds < 0 }
     val today = LocalDate.now()
     val week = alerts.filter { !day(it.at).isBefore(today.minusDays(6)) }
@@ -65,7 +68,13 @@ fun HistoryScreen(records: List<Entry>, message: String, missed: () -> Unit) {
                         }
                         Column(Modifier.weight(1f)) {
                             Label(entry.name, bold = true)
-                            Label(eventTime(entry.at), 14, p.muted)
+                            Label(
+                                (if (entry.headsUp) "Heads-up" else "Alert") +
+                                    " · " +
+                                    eventTime(entry.at),
+                                14,
+                                p.muted,
+                            )
                         }
                         Glyph(
                             when (entry.answer) {
@@ -78,6 +87,17 @@ fun HistoryScreen(records: List<Entry>, message: String, missed: () -> Unit) {
                         )
                         Label(entry.answer, 14, p.muted)
                     }
+                    if (entry.answer == "Unanswered")
+                        Row {
+                            for ((label, value) in
+                                listOf("Yes, it was" to "Yes", "Not a knock" to "No")) Action(
+                                label,
+                                style = ButtonKind.Link,
+                                full = false,
+                            ) {
+                                scope.launch { app.feedback(entry.id, value) }
+                            }
+                        }
                     Line()
                 }
             }

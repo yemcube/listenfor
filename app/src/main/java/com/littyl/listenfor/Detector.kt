@@ -14,9 +14,14 @@ internal const val WINDOW = 15_712
 internal const val HOP = 2_560
 internal const val COOLDOWN = 32_000
 internal const val MODEL_FILE = "listener-v2.tflite"
-internal const val MODEL_VERSION = "CONTRACT v2 / $MODEL_FILE"
+internal const val MODEL_VERSION = "CONTRACT v5.2 / v2 generic doorbell"
 
-internal data class Detection(val name: String, val confidence: Float, val fire: Boolean)
+internal data class Detection(
+    val name: String,
+    val confidence: Float,
+    val fire: Boolean,
+    val headsUp: Boolean = false,
+)
 
 internal data class Decision(
     val end: Long,
@@ -26,6 +31,7 @@ internal data class Decision(
     val thresholds: DoubleArray,
     val sensitivity: Int,
     val labels: List<String> = detectableSounds,
+    val softThresholds: DoubleArray = thresholds,
 )
 
 internal interface Detector : Closeable {

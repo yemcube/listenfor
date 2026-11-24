@@ -43,6 +43,7 @@ internal class Episodes(private val wallStart: Long) {
                         latest,
                         lastAt = latest,
                         confidence = hit.confidence,
+                        headsUp = hit.headsUp,
                     )
             open[hit.name] = Heard(event, frame.end)
             send(event)
@@ -64,6 +65,10 @@ class LiveListening internal constructor(private val app: ListenFor) :
     internal val route = MutableStateFlow<CaptureRoute?>(null)
     internal var lastPosted: SoundEvent? = null
     internal val lastLatencyMs = MutableStateFlow<Long?>(null)
+
+    private val clips = android.util.LruCache<String, ShortArray>(48)
+
+    internal fun clip(id: String) = clips.get(id)
 
     internal fun mark(label: String): FieldClip? {
         val window = ring ?: return null
@@ -163,10 +168,8 @@ class LiveListening internal constructor(private val app: ListenFor) :
                 var offset = 0L
                 var stopReason = "manual"
                 try {
-                    app.profiles.models()
-                    ModelDetector(app, app.profiles::models, app.profiles::offset) {
-                            app.preferences.getInt("sensitivity", 1)
-                        }
+                    app.doors.refresh()
+                    DoorListening(app) { route.value?.let { "${it.type}/${it.inputId}" }.orEmpty() }
                         .use { detector ->
                             lateinit var episodes: Episodes
                             lateinit var samples: CaptureWindow
@@ -229,7 +232,8 @@ class LiveListening internal constructor(private val app: ListenFor) :
                                                 (if (roomLevel.value < floor) .15f else .003f)
                                 noiseFloor.value = floor
                                 val frames = mutableListOf<Decision>()
-                                detector.feed(pcm, pcm.size) { frame ->
+                                val bins = sensor?.through(offset + pcm.size).orEmpty()
+                                detector.feed(pcm, bins) { frame ->
                                     frames.add(frame)
                                     lastFrame.value = frame
                                     val peak = frame.scores.maxOrNull() ?: 0f
@@ -238,6 +242,8 @@ class LiveListening internal constructor(private val app: ListenFor) :
                                     val events = mutableListOf<SoundEvent>()
                                     episodes.advance(frame, { it !in disabled }) { event ->
                                         events.add(event)
+                                        if (!event.update)
+                                            clips.put(event.id, samples.recent(frame.end, pcm))
                                         if (!event.update)
                                             Log.i(
                                                 "ListenForEvent",
@@ -258,7 +264,6 @@ class LiveListening internal constructor(private val app: ListenFor) :
                                             SystemClock.elapsedRealtime() - test.elapsedStart <
                                                 SELF_TEST_SECONDS * 1000L
                                     } ?: true
-                                val bins = sensor?.through(offset + pcm.size).orEmpty()
                                 if (bins.isNotEmpty()) {
                                     binLog.add(
                                         org.json

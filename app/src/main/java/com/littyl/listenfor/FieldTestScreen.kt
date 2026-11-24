@@ -140,7 +140,11 @@ internal fun FieldTestScreen(
             for (row in recent.take(4)) {
                 val score = String.format(Locale.getDefault(), "%.3f", row.confidence)
                 Label("${clock.format(Date(row.timeMs))} · ${row.name} · ${row.kind}", bold = true)
-                Label("$score confidence", 14, p.muted)
+                Label(
+                    "$score · Heads-up %.3f · Alert %.3f".format(row.soft, row.threshold),
+                    14,
+                    p.muted,
+                )
             }
             if (recent.size > 4) Label("Export includes the full log.", 14, p.muted)
         }

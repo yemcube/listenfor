@@ -13,12 +13,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
 import org.json.JSONObject
 
-internal fun readExample(file: File): ShortArray {
-    if (file.length() !in 44L..(44L + RATE * 16)) throw IOException("Invalid example length")
+internal fun readExample(file: File, seconds: Int = 8): ShortArray {
+    if (file.length() !in 44L..(44L + RATE * 2L * seconds))
+        throw IOException("Invalid example length")
     val data = file.readBytes()
     if (
         data.size < 44 ||
-            data.size > 2 * RATE * 8 + 44 ||
+            data.size > 2 * RATE * seconds + 44 ||
             (data.size - 44) % 2 != 0 ||
             !data.copyOfRange(0, 44).contentEquals(wavHeader((data.size - 44) / 2))
     )
@@ -64,6 +65,7 @@ internal class Profiles(
     private val root = File(context.filesDir, "examples")
     private val index = File(context.filesDir, "personal-v4.json")
     private var entries = load()
+    val revision = MutableStateFlow(0L)
     private val all = MutableStateFlow(detectableSounds + entries.map { it.name })
     val names = all.asStateFlow()
 
@@ -168,6 +170,7 @@ internal class Profiles(
             )
         writeIndex(index, rows.toString().toByteArray())
         entries = next
+        revision.value++
         prints = null
         off.value = disabledNames()
         all.value = detectableSounds + next.map { it.name }
@@ -192,8 +195,7 @@ internal class Profiles(
         val existing = entries.find { it.name.equals(name, true) }
         if (existing?.folder == dir.name) return
         for (i in 1..3) {
-            val print = soundPrint(readExample(File(dir, "$i.wav")), knock)
-            if (print.anchors.size < (if (knock) 2 else 3))
+            if (!recognizableExample(readExample(File(dir, "$i.wav")), knock))
                 throw IOException("Example $i needs a clearer sound.")
         }
         val keepWrong = existing?.takeIf { it.knock == knock }?.wrong.orEmpty()
@@ -226,6 +228,7 @@ internal class Profiles(
         if (replacement == null) {
             File(root, entry.folder).deleteRecursively()
             File(positives, entry.id).deleteRecursively()
+            File(context.filesDir, "negative-examples/" + entry.id).deleteRecursively()
             prefs.edit().remove("offset-" + entry.id).apply()
         }
     }
@@ -312,6 +315,7 @@ internal class Profiles(
             }
             Files.move(stage.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE)
             if (fresh) publish(entries + ProfileEntry(name, id, knock, needsExamples = true))
+            else revision.value++
         } catch (e: Exception) {
             if (fresh) parent.deleteRecursively()
             throw e
@@ -319,6 +323,18 @@ internal class Profiles(
             stage.deleteRecursively()
         }
     }
+
+    @Synchronized
+    fun nameForId(id: String) =
+        when (id) {
+            "knock" -> "Knock"
+            "bell" -> "Doorbell"
+            else -> entries.find { it.id == id }?.name
+        }
+
+    @Synchronized
+    fun ready(name: String) =
+        publish(entries.map { if (it.name == name) it.copy(needsExamples = false) else it })
 
     fun models(): List<PersonalSound> = prints ?: loadModels()
 
@@ -343,7 +359,14 @@ internal class Profiles(
 
     @Synchronized
     fun negative(name: String, event: String, pcm: ShortArray) {
-        val e = entries.find { it.name == name } ?: return
+        val e = entries.find { it.name == name }
+        if (e == null) {
+            val dir =
+                File(context.filesDir, "negative-examples/" + soundId(name)).apply { mkdirs() }
+            saveWav(File(dir, UUID.fromString(event).toString() + ".wav"), pcm)
+            revision.value++
+            return
+        }
         val filename = "wrong-" + UUID.fromString(event) + ".wav"
         if (filename in e.wrong) return
         val dir = File(root, e.folder)
