@@ -1,0 +1,278 @@
+package com.littyl.listenfor
+
+import android.content.Context
+import java.io.File
+import java.io.IOException
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.util.UUID
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import org.json.JSONArray
+import org.json.JSONObject
+
+internal fun readExample(file: File): ShortArray {
+    if (file.length() !in 44L..(44L + RATE * 16)) throw IOException("Invalid example length")
+    val data = file.readBytes()
+    if (
+        data.size < 44 ||
+            data.size > 2 * RATE * 8 + 44 ||
+            (data.size - 44) % 2 != 0 ||
+            !data.copyOfRange(0, 44).contentEquals(wavHeader((data.size - 44) / 2))
+    )
+        throw IOException("Invalid example WAV")
+    val pcm =
+        ByteBuffer.wrap(data, 44, data.size - 44).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+    return ShortArray(pcm.remaining()).also { pcm.get(it) }
+}
+
+internal data class ProfileEntry(
+    val name: String,
+    val folder: String,
+    val knock: Boolean,
+    val wrong: List<String> = emptyList(),
+    val enabled: Boolean = true,
+    val needsExamples: Boolean = false,
+)
+
+private fun replaceIndex(index: File, bytes: ByteArray) {
+    val stage = File.createTempFile("profile-", ".tmp", index.parentFile)
+    try {
+        stage.outputStream().use { stream ->
+            stream.write(bytes)
+            stream.fd.sync()
+        }
+        Files.move(
+            stage.toPath(),
+            index.toPath(),
+            StandardCopyOption.ATOMIC_MOVE,
+            StandardCopyOption.REPLACE_EXISTING,
+        )
+    } finally {
+        stage.delete()
+    }
+}
+
+internal class Profiles(
+    private val context: Context,
+    private val writeIndex: (File, ByteArray) -> Unit = ::replaceIndex,
+) {
+    private val prefs = context.getSharedPreferences("profiles", Context.MODE_PRIVATE)
+    private val root = File(context.filesDir, "examples")
+    private val index = File(context.filesDir, "personal-v4.json")
+    private var entries = load()
+    private val all = MutableStateFlow(detectableSounds + entries.map { it.name })
+    val names = all.asStateFlow()
+
+    private fun disabledNames() =
+        (detectableSounds.filter { it in prefs.getStringSet("off", emptySet()).orEmpty() } +
+                entries.filter { !it.enabled || it.needsExamples }.map { it.name })
+            .toSet()
+
+    private val off = MutableStateFlow(disabledNames())
+    val disabled = off.asStateFlow()
+    @Volatile private var prints: List<PersonalSound>? = null
+
+    init {
+        val active = entries.map { it.folder }.toSet()
+        root
+            .listFiles()
+            ?.filter {
+                it.name.startsWith("take-") &&
+                    it.name !in active &&
+                    it.lastModified() < System.currentTimeMillis() - 86400000L
+            }
+            ?.forEach { it.deleteRecursively() }
+    }
+
+    private fun load(): List<ProfileEntry> {
+        val bytes =
+            try {
+                index.readBytes()
+            } catch (_: java.io.FileNotFoundException) {
+                null
+            }
+        if (bytes == null) {
+            // M2 wrote all WAVs and label.txt before publishing the preference.
+            val recovered =
+                root.listFiles().orEmpty().mapNotNull { dir ->
+                    val label = File(dir, "label.txt")
+                    if (!label.isFile || label.length() > 200) return@mapNotNull null
+                    val name = label.readText()
+                    name.takeIf {
+                        it.isNotBlank() &&
+                            it.length <= 40 &&
+                            it !in detectableSounds &&
+                            dir.name == UUID.nameUUIDFromBytes(it.toByteArray()).toString() &&
+                            (1..3).all { n -> File(dir, "$n.wav").isFile }
+                    }
+                }
+            return (prefs.getStringSet("custom", emptySet()).orEmpty() + recovered).sorted().map {
+                name ->
+                val folder = UUID.nameUUIDFromBytes(name.toByteArray()).toString()
+                val knock = name.contains("knock", true)
+                val usable =
+                    (1..3).all {
+                        try {
+                            soundPrint(readExample(File(File(root, folder), "$it.wav")), knock)
+                                .anchors
+                                .size >= (if (knock) 2 else 3)
+                        } catch (_: IOException) {
+                            false
+                        }
+                    }
+                ProfileEntry(
+                    name,
+                    folder,
+                    knock,
+                    enabled = name !in prefs.getStringSet("off", emptySet()).orEmpty(),
+                    needsExamples = !usable,
+                )
+            }
+        }
+        val rows = JSONArray(String(bytes, Charsets.UTF_8))
+        return List(rows.length()) { i ->
+            val r = rows.getJSONObject(i)
+            val wrong = r.getJSONArray("wrong")
+            ProfileEntry(
+                r.getString("name"),
+                r.getString("folder"),
+                r.getBoolean("knock"),
+                List(wrong.length()) { wrong.getString(it) },
+                r.optBoolean(
+                    "enabled",
+                    r.getString("name") !in prefs.getStringSet("off", emptySet()).orEmpty(),
+                ),
+                r.optBoolean("needsExamples", false),
+            )
+        }
+    }
+
+    private fun publish(next: List<ProfileEntry>) {
+        val rows =
+            JSONArray(
+                next.map {
+                    JSONObject()
+                        .put("name", it.name)
+                        .put("folder", it.folder)
+                        .put("knock", it.knock)
+                        .put("wrong", JSONArray(it.wrong))
+                        .put("enabled", it.enabled)
+                        .put("needsExamples", it.needsExamples)
+                }
+            )
+        writeIndex(index, rows.toString().toByteArray())
+        entries = next
+        prints = null
+        off.value = disabledNames()
+        all.value = detectableSounds + next.map { it.name }
+    }
+
+    fun draft(id: String): File = File(root, "take-" + UUID.fromString(id))
+
+    @Synchronized
+    fun abandon(id: String) {
+        val dir = draft(id)
+        if (entries.none { it.folder == dir.name }) dir.deleteRecursively()
+    }
+
+    @Synchronized
+    fun commit(id: String, name: String, knock: Boolean) {
+        require(
+            name.isNotBlank() &&
+                name.length <= 40 &&
+                detectableSounds.none { it.equals(name, true) }
+        )
+        val dir = draft(id)
+        val existing = entries.find { it.name.equals(name, true) }
+        if (existing?.folder == dir.name) return
+        for (i in 1..3) {
+            val print = soundPrint(readExample(File(dir, "$i.wav")), knock)
+            if (print.anchors.size < (if (knock) 2 else 3))
+                throw IOException("Example $i needs a clearer sound.")
+        }
+        val keepWrong = existing?.takeIf { it.knock == knock }?.wrong.orEmpty()
+        for (filename in keepWrong) {
+            val pcm = readExample(File(File(root, existing!!.folder), filename))
+            saveWav(File(dir, filename), pcm)
+        }
+        publish(
+            entries.filterNot { it == existing } + ProfileEntry(name, dir.name, knock, keepWrong)
+        )
+        if (existing != null) File(root, existing.folder).deleteRecursively()
+    }
+
+    @Synchronized
+    fun manage(name: String, replacement: String?) {
+        val entry =
+            entries.firstOrNull { it.name == name } ?: throw IOException("Sound has changed.")
+        if (
+            replacement != null &&
+                (replacement.isBlank() ||
+                    replacement.length > 40 ||
+                    names.value.any { it != name && it.equals(replacement, true) })
+        )
+            throw IOException("Choose a different sound name.")
+        publish(
+            if (replacement == null) entries - entry
+            else entries.map { if (it == entry) it.copy(name = replacement) else it }
+        )
+        if (replacement == null) File(root, entry.folder).deleteRecursively()
+    }
+
+    @Synchronized fun info(name: String) = entries.find { it.name == name }
+
+    @Synchronized
+    fun enable(name: String, enabled: Boolean) {
+        if (name in detectableSounds) {
+            val previous = prefs.getStringSet("off", emptySet()).orEmpty()
+            prefs
+                .edit()
+                .putStringSet("off", if (enabled) previous - name else previous + name)
+                .apply()
+            off.value = disabledNames()
+        } else {
+            publish(entries.map { if (it.name == name) it.copy(enabled = enabled) else it })
+        }
+    }
+
+    fun models(): List<PersonalSound> = prints ?: loadModels()
+
+    @Synchronized
+    private fun loadModels(): List<PersonalSound> =
+        prints
+            ?: entries
+                .filterNot { it.needsExamples }
+                .mapNotNull { e ->
+                    try {
+                        val dir = File(root, e.folder)
+                        PersonalSound(
+                            e.name,
+                            (1..3).map { soundPrint(readExample(File(dir, "$it.wav")), e.knock) },
+                            e.wrong.map { soundPrint(readExample(File(dir, it)), e.knock) },
+                        )
+                    } catch (_: IOException) {
+                        null
+                    }
+                }
+                .also { prints = it }
+
+    @Synchronized
+    fun negative(name: String, event: String, pcm: ShortArray) {
+        val e = entries.find { it.name == name } ?: return
+        val filename = "wrong-" + UUID.fromString(event) + ".wav"
+        if (filename in e.wrong) return
+        val dir = File(root, e.folder)
+        saveWav(File(dir, filename), pcm)
+        val keep = (e.wrong + filename).takeLast(5)
+        publish(entries.map { if (it == e) e.copy(wrong = keep) else it })
+        (e.wrong - keep.toSet()).forEach { File(dir, it).delete() }
+    }
+
+    @Synchronized
+    fun visitExamples(visit: (ProfileEntry, File) -> Unit) {
+        entries.forEach { visit(it, File(root, it.folder)) }
+    }
+}

@@ -134,6 +134,9 @@ fun App(opened: String, clearOpen: () -> Unit) {
     var held by rememberSaveable { mutableIntStateOf(0) }
     var heldId by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
+    var draft by rememberSaveable { mutableStateOf(UUID.randomUUID().toString()) }
+    var knock by rememberSaveable { mutableStateOf(false) }
+    var alone by rememberSaveable { mutableStateOf(false) }
     var example by rememberSaveable { mutableIntStateOf(1) }
     var answer by rememberSaveable { mutableStateOf("") }
     var message by rememberSaveable { mutableStateOf("") }
@@ -158,13 +161,17 @@ fun App(opened: String, clearOpen: () -> Unit) {
         prefs.edit().putBoolean("onboarded", true).apply()
         go(Screen.Home)
     }
-    fun teach() {
+    fun startTeach(existing: String?) {
         if (session != null) changeSession(activity, false)
+        draft = UUID.randomUUID().toString()
+        knock = existing?.let { engine.profiles.info(it)?.knock } ?: false
+        alone = false
         origin = screen
-        name = ""
+        name = existing.orEmpty()
         example = 1
         go(Screen.Teach)
     }
+    fun teach() = startTeach(null)
     fun missed() {
         missedFrom = screen
         heldId = UUID.randomUUID().toString()
@@ -189,7 +196,13 @@ fun App(opened: String, clearOpen: () -> Unit) {
             Screen.Welcome -> home()
             Screen.Microphone -> go(Screen.Welcome)
             Screen.Notifications -> go(Screen.Microphone)
-            Screen.Teach -> go(origin)
+            Screen.Teach -> {
+                val discarded = draft
+                engine.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                    engine.profiles.abandon(discarded)
+                }
+                go(origin)
+            }
             Screen.Example -> if (example == 1) go(Screen.Teach) else example--
             Screen.Missed -> {
                 engine.listening.releaseHeld()
@@ -243,7 +256,7 @@ fun App(opened: String, clearOpen: () -> Unit) {
             changeSession(activity, false)
             return
         }
-        if (detectableSounds.all { it in disabled }) {
+        if (names.all { it in disabled }) {
             go(Screen.Settings)
             message = "Turn on a sound to start listening."
             return
@@ -299,7 +312,7 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                 Home(
                                     session,
                                     engine.listening.roomLevel,
-                                    detectableSounds.filterNot { it in disabled },
+                                    names.filterNot { it in disabled },
                                     strong,
                                     message.ifEmpty { captureError },
                                     { toggle() },
@@ -353,15 +366,17 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                         names,
                                         disabled,
                                         { n, on ->
-                                            engine.profiles.enable(n, on)
-                                            if (
-                                                detectableSounds.all {
-                                                    it in engine.profiles.disabled.value
-                                                }
-                                            )
+                                            try {
+                                                engine.profiles.enable(n, on)
+                                            } catch (_: java.io.IOException) {
+                                                message =
+                                                    "Could not change the sound. Check free space and try again."
+                                            }
+                                            if (names.all { it in engine.profiles.disabled.value })
                                                 changeSession(activity, false)
                                         },
                                         ::teach,
+                                        ::startTeach,
                                         engine::simulateKnock,
                                         { go(Screen.Welcome) },
                                         { go(Screen.Masks) },
@@ -394,6 +409,8 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                     name,
                                     { name = it },
                                     names,
+                                    knock,
+                                    { knock = it },
                                     message,
                                     ::back,
                                     {
@@ -413,10 +430,18 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                 )
                             Screen.Example ->
                                 key(example) {
-                                    Example(name, example, engine.recorder, ::back) {
+                                    Example(
+                                        name,
+                                        example,
+                                        engine,
+                                        draft,
+                                        knock,
+                                        alone,
+                                        { alone = it },
+                                        ::back,
+                                    ) {
                                         if (example < 3) example++
                                         else {
-                                            engine.profiles.save(name)
                                             go(Screen.Done)
                                         }
                                     }

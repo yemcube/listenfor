@@ -114,7 +114,8 @@ class LiveListening internal constructor(private val app: ListenFor) :
                 var offset = 0L
                 var stopReason = "manual"
                 try {
-                    ModelDetector(app) { app.preferences.getInt("sensitivity", 1) }
+                    app.profiles.models()
+                    ModelDetector(app, app.profiles::models) { app.preferences.getInt("sensitivity", 1) }
                         .use { detector ->
                             lateinit var episodes: Episodes
                             lateinit var samples: CaptureWindow
@@ -177,7 +178,7 @@ class LiveListening internal constructor(private val app: ListenFor) :
                                     } ?: true
                                 offset += pcm.size
                                 samples.append(pcm, rows)
-                                if (rows.isNotEmpty() && token == generation && app.field.available)
+                                if (rows.isNotEmpty() && token == generation)
                                     app.field.log(samples.session.wallStart, rows)
                                 if (!withinLimit) {
                                     stopReason = "20-minute limit reached."
@@ -233,55 +234,5 @@ class LiveListening internal constructor(private val app: ListenFor) :
         roomLevel.value = 0f
         ring = null
         app.presenter.dismiss()
-    }
-}
-
-internal class PrivateRecorder(private val app: ListenFor) : ExampleRecorder {
-    @Volatile private var finished = false
-    private var accepted: Triple<String, Int, ShortArray>? = null
-    override val level = MutableStateFlow(0f)
-    override var error = ""
-        private set
-
-    override fun finish() {
-        finished = true
-    }
-
-    override suspend fun record(profile: String, example: Int, attempt: Int): SampleQuality {
-        finished = false
-        accepted = null
-        val samples = PcmRing(3 * RATE)
-        var size = 0
-        try {
-            app.microphone.read({}) { pcm ->
-                samples.append(pcm, pcm.size)
-                level.value = meterLevel(pcm)
-                size += pcm.size
-                !finished && size < RATE * 24 / 10
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            error = e.localizedMessage ?: "Phone microphone unavailable."
-            return SampleQuality.Unavailable
-        }
-        val pcm = samples.snapshot()
-        if (!acceptableExample(pcm)) return SampleQuality.Quiet
-        accepted = Triple(profile, example, pcm)
-        return SampleQuality.Good
-    }
-
-    override suspend fun accept(profile: String, example: Int): Boolean {
-        val clip = accepted?.takeIf { it.first == profile && it.second == example } ?: return false
-        val dir = File(app.filesDir, "examples/" + UUID.nameUUIDFromBytes(profile.toByteArray()))
-        return withContext(Dispatchers.IO) {
-            try {
-                saveWav(File(dir, "$example.wav"), clip.third)
-                File(dir, "label.txt").writeText(profile)
-                true
-            } catch (_: java.io.IOException) {
-                false
-            }
-        }
     }
 }

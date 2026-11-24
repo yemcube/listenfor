@@ -28,7 +28,7 @@ private const val SELF_TEST = "com.littyl.listenfor.SELF_TEST"
 
 fun changeSession(context: Context, start: Boolean, selfTest: Boolean = false) {
     if (start) {
-        if (detectableSounds.all { it in context.engine.profiles.disabled.value }) return
+        if (context.engine.profiles.names.value.all { it in context.engine.profiles.disabled.value }) return
         try {
             context.startForegroundService(
                 Intent(context, SessionService::class.java).apply {
@@ -159,7 +159,7 @@ class ListenTile : TileService() {
         super.onClick()
         if (engine.listening.session.value != null) changeSession(this, false)
         else if (
-            detectableSounds.any { it !in engine.profiles.disabled.value } &&
+            engine.profiles.names.value.any { it !in engine.profiles.disabled.value } &&
                 checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) ==
                     android.content.pm.PackageManager.PERMISSION_GRANTED &&
                 engine.preferences.getBoolean("onboarded", false)

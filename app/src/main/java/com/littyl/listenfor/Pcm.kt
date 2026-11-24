@@ -129,7 +129,10 @@ internal fun saveWav(file: File, pcm: ShortArray) {
     data.asShortBuffer().put(pcm)
     val temp = File.createTempFile("pcm", ".tmp", file.parentFile)
     try {
-        temp.writeBytes(data.array())
+        temp.outputStream().use { out ->
+            out.write(data.array())
+            out.fd.sync()
+        }
         Files.move(
             temp.toPath(),
             file.toPath(),

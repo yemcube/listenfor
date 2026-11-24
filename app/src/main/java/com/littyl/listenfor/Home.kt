@@ -198,7 +198,7 @@ fun Home(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Glyph(soundIcon(it), size = 19)
-                        Label(it, bold = true)
+                        Label(if (it in detectableSounds) it else "$it · Armed", bold = true)
                     }
                 }
                 if (armed.isEmpty()) Label("Turn on a sound in Settings.", color = p.muted)

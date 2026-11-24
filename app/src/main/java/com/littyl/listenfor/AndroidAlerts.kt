@@ -100,7 +100,7 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
                 .setSmallIcon(R.drawable.mark)
                 .setColor(0xff204beb.toInt())
                 .setContentTitle(
-                    if (event.name == "Knock") "Someone’s knocking" else "Your doorbell rang"
+                    event.headline
                 )
                 .setContentText(
                     if (!event.stillHearing) "The sound has stopped"

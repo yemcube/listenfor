@@ -14,7 +14,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 
-private val SoundEvent.headline: String
+internal val SoundEvent.headline: String
     get() =
         when (name) {
             "Knock" -> "Someone’s knocking"

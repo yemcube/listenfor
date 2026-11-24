@@ -141,7 +141,7 @@ fun Meter(large: Boolean, quality: SampleQuality, ink: Color, level: () -> Float
                 when (quality) {
                         SampleQuality.Unavailable,
                         SampleQuality.Ready -> 3f
-                        SampleQuality.Quiet -> base * .18f
+                        SampleQuality.Noise, SampleQuality.Quiet -> base * .18f
                         SampleQuality.Recording ->
                             base *
                                 level() *
