@@ -1,3 +1,50 @@
+# V5.1 experimental detector and room adaptation
+
+V5.1 returns a generic knock stream and one stream per taught profile. A taught knock normally requires two matching impacts. Single mode is an explicit enrollment setting with its own cut. The development-selected tonal route combines the v4 pitch landmarks with a signed-waveform match. The phone needs two small JSON assets. The large teachers and development recordings are research inputs. [Policy](artifacts/v5_1-policy.json) · [Transient classifier](artifacts/v5_1-signature-head.json) · [Streaming reference](reference/v5_1/detector.py) · [Kotlin](reference/v5_1/kotlin/)
+
+### Capture clock and acoustic candidates
+
+Use mono signed PCM16 divided by 32768, 16,000 samples/s, binary64 feature arithmetic and a symmetric 512-sample Hann window. Frame h starts at 160h and ends at exclusive sample 512+160h. Preserve overlap, the adaptation floor and the absolute capture clock across pushes. The reference accepts multiples of 160 samples and one optional final partial cell. Reset stream history on a real discontinuity or route change. Use 64-bit sample times in the Kotlin integration.
+
+1. Use squared magnitude of the unnormalized real FFT in bins 2 through 129 inclusive. Let p be this 128-vector. Initialize M to the first p and update M by 0.025(p−M) each frame. Save q=max(0,p−0.8M) and L=ln(1e−15+sum p) in a 24-frame ring. R is the maximum of zero and ln((1e−13+sum p)/(1e−13+sum M)) over index ranges [0,8), [8,24), [24,64), [64,128).
+2. Begin at h=15. For a knock candidate let c=h−7. Require R[c]≥0.55, R[c]≥R[c−1], R[c]>R[c+1], L[c]−min(L[c−3],L[c−4])≥0.32 and c−last≥8. Initialize last=−100 and set last=c when these tests pass. For a tone let c=h−2. Require h divisible by four and R[c]≥0.08. Consider the knock first on a tie.
+3. Sum q[c], q[c+1] and q[c+2] into Q. Require T=sum Q>1e−15 and, for a tone, max Q≥0.08T. T ranks teaching candidates. The first 128 features are (Q/T)^0.35. The next 128 are (max(0,Q[j]−0.72×mean(Q[j−4…j+4]))/T)^0.45, truncating the averaging window at both edges. L2-normalize each half with a 1e−10 denominator floor. Append six values clipped to [−1,1], (L[c+d]−L[c])/6 for d=−4,−2,0,2,4,7. For tones limit c+d to h. The resulting vector has 262 entries. [Exact extractor](reference/v5_1/signature.py)
+
+### Enrollment and identity matching
+
+Take the first 3–12 ordered teaching clips. Process each in original form and after y[i]=0.2x[i]+0.8y[i−1], starting at zero. Pad each version with 3,200 leading and 1,600 trailing zero samples. Extract candidates of the taught kind. Sort by descending T, earliest first on ties. From each version keep up to six candidates at ≥3% of the strongest, separated by at least eight hops. Store their 262-vectors and waveform references. Reject an enrollment with no retained reference. This trainer is deterministic and has no random seed. Changing the teaching clips invalidates any bound development cut and room history.
+
+For the waveform path, reduce four successive PCM samples to a=.125x₀+.375x₁+.375x₂+.125x₃. Keep A[i]=a[i]−a[i−1]+.12a[i], with the initial predecessor zero. For a knock, find the earliest largest absolute A between 40(h−7) and 40(h−7)+159 inclusive. Start 24 samples before that peak and read 216 samples. For a tone start at 40h+128−408 and read 408 samples. Pad missing pre-capture samples with zeros. The teaching vector discards the first and last 12 samples, subtracts its mean and divides by max(1e−12,L2 norm). At scoring time normalize each of the 25 possible same-width subwindows. W is the largest absolute dot product across lags and enrolled waveforms, capped at one.
+
+For each reference vector compute .32 times the first-half dot product plus .68 times the second-half dot product. Multiply by exp(−.38×mean absolute difference of the six envelope features). S is the maximum across references, clipped to [0,1]. Personal event evidence P=W^0.60 × S^0.40. The strongest waveform and strongest spectral match may come from different exemplars. [Matcher](reference/v5_1/matcher.py)
+
+### Routes, defaults and alerts
+
+| Stream | Score | Transferable cut |
+|---|---|---:|
+| Generic knock | One event probability G | 0.9974476099014282 |
+| Taught knock | Maximum eligible pair score | 0.5995708107948303 |
+| Taught single | P at a non-vetoed impact | 0.7988572120666504 |
+| Taught tone | Temporal agreement of the two tonal scores | 0.7240808606147766 |
+
+The generic head applies the exported row-major dense kernels and biases in order, with widths 262→48→16→1. Use ReLU after each hidden layer and sigmoid of the final logit clipped to [−30,30]. Share G across knock profiles. For a taught burst set E=P(.5+.5G). Pair the current impact with every non-vetoed preceding impact 8–150 hops earlier. Each pair scores min(Eᵢ,Eⱼ) × (.78+.22×dot of their second 128-vectors). Use the maximum, or zero without a pair. There is no enrolled timing offset.
+
+For a tone, train the v4 tonal template on each original, unfiltered teaching clip. Use its one- or two-section matcher and take the maximum across clips. Its decision clock is 15,712+2,560k. The generic v2 neural graph is unnecessary for tonal landmarks. Round both the landmark score and P to IEEE binary32. On the union of their strictly positive output times, take the maximum of each input in [end−3840,end] and return their geometric mean. Missing support contributes zero. The Python v4 tonal rule gives a link when consecutive anchors each have an eligible matching band. The Kotlin reference implements that rule directly. [V4 feature, template and alignment equations](reference/listener_v4.py) · [Kotlin tonal sections](reference/v5_1/kotlin/Landmarks.kt)
+
+For all routes round the final score once to binary32 and compare inclusively. Emit on the exclusive sample end if at least 32,000 samples elapsed since that profile's previous alert. At startup the first positive crossing is eligible. For each impact end e, veto if any completed 10 ms motion cell in [max(0,floor((e−1)/160)−18),floor((e−1)/160)) has acceleration magnitude ≥1.5 m/s² or a touch. A veto clears the impact pair history. Missing sensors mean stationary. Tonal scoring continues.
+
+A serialized profile contains version 5.1, kind, mode, threshold, waveform and spectral references, and the original v4 tonal sections if required. Bind any calibrated cut to that exact enrollment. On a phone-only enrollment use the table defaults. The research analyzer can replay an enrollment against 3.126 licensed development hours and bind an individual global cut. With this exposure the 0.2/h budget allows zero alerts. Choose the smallest binary32 cut above the largest development negative, then maximize eligible development hits over higher attainable cuts if separately labelled positives are available. Resolve ties toward the lower cut. Hold the cut fixed across rooms. The labelled Room check calibrator additionally reports a proposed owner-specific cut and replays all prompts for cooldown conflicts. [Development calibration](reference/v5_1/calibration.py) · [Labelled calibration](reference/v5/calibration.py)
+
+### Optional room threshold
+
+Maintain one state per profile fingerprint, room and mic route. Start with that profile's global cut. Feed unflagged Room check silence and eligible normal listening intervals. Skip known positive prompts, feedback events and discontinuities. During unlabelled background listening include threshold crossings when updating the background distribution. Retain only one maximum per 480,000 eligible samples, the partial count and partial maximum. Short silence windows can jointly complete a block. Keep the most recent 2,880 completed blocks. A transport gap resets detector history. A different room, route or enrollment gets a separate background state. Persistence needs no microphone audio.
+
+Below 120 complete blocks use the global cut. Otherwise sort the N maxima, take u=x[ceil(.9N)−1] with zero-based indexing, and collect strictly positive excesses x−u. Require ≥12 excesses, positive mean m and population variance v≥1e−14. Fit a generalized Pareto tail by moments with shape ξ=clip((1−m²/v)/2,−.45,.25) and scale σ=m(1−ξ). For target r=.2/h set p=−expm1(−r/120) and A=(number of excesses/N)/p. Fall back if A≤1 or the fit is degenerate. The cut is u+σ×expm1(ξ ln A)/ξ, using u+σ ln A for |ξ|<1e−8. Clamp to [1e−7,1.000001]. An above-one cut can suppress all crossings. Score each block with the preceding cut before learning its maximum. Switch only for following samples. The opt-in Python and Kotlin paths apply this update even when a caller's push crosses a block boundary. The analyzer writes score-only state and can read a preceding session's state for prospective replay. [Python room estimator](reference/v5_1/cfar.py) · [Kotlin room estimator](reference/v5_1/kotlin/RoomThreshold.kt)
+
+### Conformance
+
+The synthetic fixture includes PCM, teaching examples, motion, trained templates, both clocks, full per-hop outputs and exact alert ends. Exercise default, stationary and warmed adaptive replay with irregular push sizes. Compare templates to 1e−7 absolute, final scores to 1e−7 and alert sample ends exactly. In the default-motion fixture the taught burst alerts end at 46,592 and 173,792. Disabling motion admits the handled-phone burst at 114,752. [Fixture](fixtures/v5_1/) · [Python verifier](reference/v5_1/conformance.py) · [JVM command](reference/v5_1/check-kotlin.ps1)
+
 # V5 experimental detector and on-device trainer
 
 The v5 output streams are generic knock and each armed taught knock or tonal profile. A built-in untrained doorbell can use the existing v2 stream. Running that graph adds its own cost. M5 did not meet the knock operating targets. [Results](RESULTS.md) · [Research and design choices](research/M5.md)

@@ -17,7 +17,7 @@ internal object TrainingFeatures {
             (edges[j+2]-f)/(edges[j+2]-edges[j+1]))) }.filter { it.second>0 }.toTypedArray()
     }
 
-    private fun spectrum(x: DoubleArray, start: Int, re: DoubleArray, im: DoubleArray, p: DoubleArray) {
+    internal fun spectrum(x: DoubleArray, start: Int, re: DoubleArray, im: DoubleArray, p: DoubleArray) {
         for (k in 0 until N) {
             re[reverse[k]] = x[start+k]*hann[k]
             im[reverse[k]] = 0.0

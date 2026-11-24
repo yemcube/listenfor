@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import hashlib
 import html
 import io
 import json
@@ -22,7 +23,9 @@ from reference.listener_v2 import ART, WINDOW, HOP as OLD_HOP, lite, scores
 from reference.v5.frontend import FFT, HOP, RATE
 from reference.v5.detector import Detector
 from reference.v5.calibration import calibrate_stream
-from reference.v5.trainer import cuts, train
+from reference.v5.trainer import train
+from reference.v5_1.detector import Detector as Detector51, train as train51, policy
+from reference.v5_1.cfar import Room
 
 NEG = {"silence", "confuser_near", "confuser_far"}
 
@@ -112,8 +115,8 @@ def sensors(bundle, n):
     return accel, touch
 
 
-def replay(x, profiles, accel, touch):
-    detector = Detector(profiles)
+def replay(x, profiles, accel, touch, factory=Detector):
+    detector = factory(profiles)
     values, alerts = {k: [] for k in profiles}, {k: [] for k in profiles}
     for i in range(0, len(x), 160000):
         block = x[i : i + 160000]
@@ -165,7 +168,40 @@ def prompt_kind(p):
     return {"knock": "knock", "bell": "tonal"}.get(p["kind"])
 
 
-def analyse(b, out):
+def attack_ebr(x, background, expected):
+    """Estimate the benchmark's union of post-attack 50 ms masks on a mixed recording."""
+    if background is None or len(x) < 800:
+        return None, []
+    background = max(background, 1 / 32768**2)
+    cells = len(x) // 80
+    power = (x[: cells * 80].reshape(cells, 80) ** 2).mean(1)
+    peaks = (
+        signal.find_peaks(
+            np.r_[0.0, power, 0.0], distance=16, prominence=max(background, 0.025 * power.max())
+        )[0]
+        - 1
+    )
+    if expected:
+        peaks = peaks[np.argsort(-power[peaks])[:expected]]
+    mask = np.zeros(len(x), bool)
+    marks = []
+    for peak in sorted(peaks):
+        start = max(0, peak * 80 - 640)
+        block = abs(x[start : min(len(x), peak * 80 + 160)])
+        j = int(np.argmax(block))
+        env = np.convolve(block**2, np.ones(32) / 32, "full")[: len(block)]
+        quiet = np.flatnonzero(env[:j] < max(3 * background, 0.015 * env[j]))
+        start += int(quiet[-1]) + 1 if len(quiet) else 0
+        if start + 800 <= len(x):
+            mask[start : start + 800] = True
+            marks.append(int(start))
+    if not marks:
+        return None, []
+    ratio = (np.mean(x[mask] ** 2) - background) / background
+    return (round(float(10 * np.log10(ratio)), 2) if ratio > 0 else None), marks
+
+
+def analyse(b, out, room_state=None, dev_calibrate=False):
     manifest = b.json("manifest.json")
     if manifest["format_version"] != 1:
         raise ValueError("Unsupported Room check format")
@@ -184,7 +220,7 @@ def analyse(b, out):
     for key in manifest["sounds_selected"]:
         if key in ("knock", "bell", "doorbell") and key not in kinds:
             kinds[key] = "knock" if key == "knock" else "tonal"
-    takes, profiles, support, notes = {}, {}, {}, []
+    takes, profiles, profiles51, support, notes = {}, {}, {}, {}, []
     quiet = [
         c
         for p, c in zip(prompts, clips)
@@ -203,6 +239,7 @@ def analyse(b, out):
             # Built-in knock has an explicit zero-shot head.
             if key == "knock":
                 profiles[key] = None
+                profiles51[key] = None
                 continue
             # Only associate a broad prompt with a named profile if uniquely identified.
             ids = [
@@ -219,8 +256,24 @@ def analyse(b, out):
             profiles[key] = train(examples, kind)
         except ValueError as exc:
             notes.append(f"{key}: {exc}")
+        try:
+            profiles51[key] = train51(examples, kind)
+        except ValueError as exc:
+            notes.append(f"v5.1 {key}: {exc}")
     accel, touched = sensors(b, len(x))
+    if dev_calibrate and any(p is not None for p in profiles51.values()):
+        from m51_grid import DATA, negatives
+        from reference.v5_1.calibration import development_profiles
+
+        def recording(path):
+            with sf.SoundFile(path) as f:
+                yield from f.blocks(blocksize=160000)
+
+        profiles51 = development_profiles(
+            profiles51, (recording(DATA / r["path"]) for r in negatives("dev"))
+        )
     values, alarms = replay(x, profiles, accel, touched)
+    scores51, alarms51 = replay(x, profiles51, accel, touched, Detector51)
     old = legacy(x, takes, kinds)
     # Published app decisions retain native sensitivity, app settings and any feedback.
     orig = b.json("result.json") if "result.json" in b.files else []
@@ -228,7 +281,7 @@ def analyse(b, out):
     clock = FFT + HOP * np.arange(max(0, 1 + (len(x) - FFT) // HOP))
     peaks = {
         k: [float(s[(clock >= a) & (clock < z)].max(initial=0)) for a, z in spans]
-        for k, s in values.items()
+        for k, s in scores51.items()
     }
 
     def relevant(i, k):
@@ -237,13 +290,50 @@ def analyse(b, out):
             return p["profile_id"] == k
         return prompt_kind(p) == kinds[k] and sum(v == kinds[k] for v in kinds.values()) == 1
 
-    calibration, calibrated = {}, {}
-    for k, profile in profiles.items():
+    calibration, calibrated, room_info, prior_alerts = {}, {}, {}, {}
+    stored = json.loads(room_state.read_text(encoding="utf8")) if room_state else {}
+    session = hashlib.sha256(b.read("audio_16k.wav")).hexdigest()
+    from reference.v5.calibration import replay_alarms
+
+    for k, profile in profiles51.items():
         valid = [(i, (p["id"], *spans[i])) for i, p in enumerate(prompts) if not p.get("user_flag")]
         pos = [w for i, w in valid if relevant(i, k) and i not in support[k]]
         neg = [w for i, w in valid if prompts[i]["kind"] in NEG]
-        default = profile["threshold"] if profile else cuts()["generic"]
-        calibration[k], calibrated[k] = calibrate_stream(clock, values[k], pos, neg, default)
+        default = profile["threshold"] if profile else policy()["generic"]["cut"]
+        calibration[k], calibrated[k] = calibrate_stream(clock, scores51[k], pos, neg, default)
+        identity = hashlib.sha256(
+            json.dumps([policy(), k, profile], sort_keys=True).encode()
+        ).hexdigest()
+        saved = stored.get(identity, {})
+        duplicate = session in saved.get("sessions", [])
+        room = Room(
+            default, saved.get("maxima", []), saved.get("samples", 0), saved.get("peak", 0.0)
+        )
+        prior_alerts[k] = replay_alarms(clock, scores51[k], room.cut) if not duplicate else []
+        room_info[k] = dict(
+            prior_cut=room.cut,
+            prior_status=room.status,
+            prior_blocks=len(room.maxima),
+            duplicate=duplicate,
+        )
+        if not duplicate:
+            for i, p in enumerate(prompts):
+                if p["kind"] == "silence" and not p.get("user_flag"):
+                    a, z = spans[i]
+                    room.ingest(a, z, clock, scores51[k])
+            stored[identity] = dict(
+                maxima=list(room.maxima),
+                samples=room.samples,
+                peak=room.peak,
+                sessions=[*saved.get("sessions", []), session],
+            )
+        room_info[k].update(
+            next_cut=room.cut,
+            next_status=room.status,
+            blocks=len(room.maxima),
+            partial_background_s=room.samples / RATE,
+            global_cut=default,
+        )
 
     def fired(d, a, z):
         return [k for k, ts in d.items() if any(a <= t < z for t in ts)]
@@ -278,6 +368,12 @@ def analyse(b, out):
             if total > local_floor:
                 ebr = round(float(10 * np.log10((total - local_floor) / local_floor)), 2)
         hit = fired(alarms, a, z)
+        hit51 = fired(alarms51, a, z)
+        ebr50, marks = (
+            attack_ebr(c, local_floor, (p.get("variant") or {}).get("count"))
+            if p["kind"] == "knock"
+            else (None, [])
+        )
         old_hit = fired(old, a, z)
         cal_hit = fired(calibrated, a, z)
         targets = (
@@ -309,17 +405,27 @@ def analyse(b, out):
                 end_s=z / RATE,
                 ebr_est_db=ebr,
                 ebr_reference=method,
+                knock_50ms_ebr_est_db=ebr50,
+                estimated_attack_samples=[a + t for t in marks],
                 app=observed.get(p["id"]),
                 v4=verdict(old_hit, kinds),
                 v5=verdict(hit, profiles),
-                calibrated_replay=verdict(cal_hit, profiles),
+                v5_1=verdict(hit51, profiles51),
+                calibrated_replay=verdict(cal_hit, profiles51),
+                cfar_prior_replay=verdict(
+                    fired(prior_alerts, a, z),
+                    [k for k in profiles51 if not room_info[k]["duplicate"]],
+                ),
                 v4_alerts=old_hit,
                 v5_alerts=hit,
+                v5_1_alerts=hit51,
                 peaks={k: v[i] for k, v in peaks.items()},
                 image=tag,
             )
         )
-    result = dict(calibration=calibration, notes=notes, prompts=rows)
+    result = dict(
+        detector_version="5.1", calibration=calibration, room=room_info, notes=notes, prompts=rows
+    )
     (out / "report.json").write_text(
         json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf8"
     )
@@ -327,7 +433,10 @@ def analyse(b, out):
     page = [
         "<!doctype html><meta charset=utf-8><title>Room check</title><style>body{font:16px system-ui;max-width:900px;margin:2em auto}img{max-width:49%}pre{white-space:pre-wrap}</style>",
         "<h1>Room check</h1><p>Times use the detector audio clock. EBR estimates compare the strongest 60 ms in each response with median 20 ms quiet-window power, after subtracting the estimated background. A dash means the estimate is unavailable. Calibration replay uses the same labelled session.</p>",
-        "<h2>Profile calibration</h2><pre>" + esc(json.dumps(calibration, indent=2)) + "</pre>",
+        "<h2>V5.1 profile calibration</h2><pre>"
+        + esc(json.dumps(calibration, indent=2))
+        + "</pre>",
+        "<h2>Room background</h2><pre>" + esc(json.dumps(room_info, indent=2)) + "</pre>",
         esc(" ".join(notes)),
     ]
     for row in rows:
@@ -343,14 +452,26 @@ def analyse(b, out):
         page.append(
             "<p>"
             + esc(
-                f"{row['start_s']:.2f}–{row['end_s']:.2f} s · estimated EBR {row['ebr_est_db'] if row['ebr_est_db'] is not None else '—'} dB · v4 {row['v4']} · v5 {row['v5']} · calibration replay {row['calibrated_replay']} · app heard {row['app']}"
+                f"{row['start_s']:.2f}–{row['end_s']:.2f} s · estimated EBR {row['ebr_est_db'] if row['ebr_est_db'] is not None else '—'} dB · v4 {row['v4']} · v5 {row['v5']} · v5.1 {row['v5_1']} · v5.1 calibration replay {row['calibrated_replay']} · prior-room replay {row['cfar_prior_replay']} · app heard {row['app']}"
             )
             + "</p>"
         )
         page.append("<p>EBR reference · " + esc(row["ebr_reference"]) + "</p>")
+        if row["kind"] == "knock":
+            page.append(
+                "<p>Estimated 50 ms attack-mask EBR · "
+                + esc(row["knock_50ms_ebr_est_db"])
+                + " dB</p>"
+            )
         page.append(
-            "<p>Alert identities (v4 / v5) "
-            + esc(str(row["v4_alerts"]) + " / " + str(row["v5_alerts"]))
+            "<p>Alert identities (v4 / v5 / v5.1) "
+            + esc(
+                str(row["v4_alerts"])
+                + " / "
+                + str(row["v5_alerts"])
+                + " / "
+                + str(row["v5_1_alerts"])
+            )
             + "</p>"
         )
         if row["image"]:
@@ -358,6 +479,7 @@ def analyse(b, out):
                 f'<img alt="{p}" src="{row["image"]}-{p}.png">' for p in ("wave", "spectrum")
             )
     (out / "index.html").write_text("\n".join(page), encoding="utf8")
+    (out / "room-state.json").write_text(json.dumps(stored, allow_nan=False), encoding="utf8")
     return result
 
 
@@ -365,10 +487,18 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("bundle", type=Path)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument(
+        "--room-state", type=Path, help="Previous score-only history for the same room and route"
+    )
+    ap.add_argument(
+        "--dev-calibrate",
+        action="store_true",
+        help="Bind a cut to this enrollment using the licensed research development recordings",
+    )
     args = ap.parse_args()
     bundle = Bundle(args.bundle)
     try:
-        analyse(bundle, args.out)
+        analyse(bundle, args.out, args.room_state, args.dev_calibrate)
     finally:
         if bundle.zip:
             bundle.zip.close()
