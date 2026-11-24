@@ -39,8 +39,12 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build()
 
+    var strongAlert = false
+        private set
+
     override fun present(event: SoundEvent) {
-        val strong = app.preferences.getBoolean("strong", false)
+        if (!event.update) strongAlert = app.preferences.getBoolean("strong", false)
+        val strong = strongAlert
         if (event.update) {
             if (event.id != current.value?.id) return
         } else {
@@ -51,11 +55,12 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
                     if (!strong && playback == "Lower volume + chime")
                         AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
                     else AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
-                val request =
+                lateinit var request: AudioFocusRequest
+                request =
                     AudioFocusRequest.Builder(gain)
                         .setAudioAttributes(attributes)
                         .setOnAudioFocusChangeListener {
-                            if (it == AudioManager.AUDIOFOCUS_LOSS) dismiss()
+                            if (it == AudioManager.AUDIOFOCUS_LOSS && focus === request) dismiss()
                         }
                         .build()
                 if (audio.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {

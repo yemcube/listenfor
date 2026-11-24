@@ -64,7 +64,7 @@ class MainActivity : ComponentActivity() {
         val event = engine.presenter.active.value ?: return
         if (intent.data?.lastPathSegment != event.id) return
         opened = event.id
-        if (engine.preferences.getBoolean("strong", false)) {
+        if (engine.presenter.strongAlert) {
             if (Build.VERSION.SDK_INT >= 27) {
                 setShowWhenLocked(true)
                 setTurnScreenOn(true)
@@ -219,7 +219,7 @@ fun App(opened: String, clearOpen: () -> Unit) {
             } else if (it.id.startsWith("preview-") && it.id != savedEventId) {
                 savedEventId = it.id
                 answer = ""
-                go(if (strong && !fallbackPreview) Screen.Alert else Screen.Banner)
+                go(if (engine.presenter.strongAlert && !fallbackPreview) Screen.Alert else Screen.Banner)
             }
         }
             ?: run {
@@ -427,7 +427,7 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                 event?.let {
                                     Alert(
                                         it,
-                                        strong || fallbackPreview,
+                                        engine.presenter.strongAlert || fallbackPreview,
                                         playback,
                                         answer,
                                         ::feedback,
