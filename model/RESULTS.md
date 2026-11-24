@@ -1,6 +1,6 @@
 # M5b · Two-tier door visits
 
-With seat enrollment at +12 dB, 91/162 taught knocks gave at least a cue and 73/162 gave a full alert. For tones the counts were 472/516 and 451/516. Generic knocks gave 73/342 and 62/342. The shared event rearm changes a few outcomes at the frozen alert cut. Worst held-out heads-up/full rates per hour were 4.72/2.62 for taught knock, 7.09/4.72 for tone and 0/1.05 for generic. The development cue limit did not transfer. [Burst counts](metrics/m52-test-bursts.csv) · [Per-profile rates](metrics/m52-test-rates.csv)
+With seat enrollment at +12 dB, 91/162 taught knocks gave at least a cue and 73/162 gave a full alert. For tones the counts were 472/516 and 451/516. Generic knocks gave 73/342 and 62/342. The shared event rearm changes a few outcomes at the frozen alert cut. Worst held-out heads-up/full rates per hour were 4.72/2.62 for taught knock, 7.09/4.72 for tone and 0/1.05 for generic. Arming a taught door, installed bell and generic knock together gave up to 11.31 heads-ups and 8.15 full alerts/h over the same 3.803 h. [Synchronized multi-route replay](metrics/m52-test-joint.csv) The development cue limit did not transfer. [Burst counts](metrics/m52-test-bursts.csv) · [Per-profile rates](metrics/m52-test-rates.csv)
 
 | Knock visits | One burst, any / full | Two bursts, any / full | Three bursts, any / full |
 |---|---:|---:|---:|
@@ -9,7 +9,7 @@ With seat enrollment at +12 dB, 91/162 taught knocks gave at least a cue and 73/
 | Near +30 | 39.6% / 30.9% | 59.0% / 48.6% | 73.1% / 62.8% |
 | Seat +30 | 68.9% / 59.3% | 88.3% / 82.9% | 95.2% / 91.9% |
 
-Each cell resamples 3,240 visits, keeping the door, path and enrollment fixed. Each burst draws a new force/pattern rendition and an 8–30 s gap. Nominal +12 jitters to 6/12/18 dB with probabilities ¼/½/¼. At the upper grid boundary nominal +30 draws +18 with probability ¼ and +30 otherwise. Times use the labelled eligible burst start and a 60-second deadline. Adding a lever bell before two knocks gave 96.8% full recall at seat +12. The simulation reuses recordings and one bell installation. False rates use separate continuous negatives over 3.810 h per enrollment (3.803 h for generic). [All visit counts](metrics/m52-test-visits.csv) · [Development comparison](metrics/m52-dev-visits.csv)
+Each cell resamples 3,240 visits, keeping the door, path and enrollment fixed. Each burst draws a new force/pattern rendition and an 8–30 s gap. Nominal +12 jitters to 6/12/18 dB with probabilities ¼/½/¼. At the upper grid boundary nominal +30 draws +18 with probability ¼ and +30 otherwise. The 60-second deadline starts at the first physical strike or bell onset. A knock counts from its second strike, as in the frozen burst labels. Adding a lever bell before two knocks gave 96.8% full recall at seat +12. The simulation reuses recordings and one bell installation. False rates use separate continuous negatives over 3.810 h per enrollment (3.803 h for generic). [All visit counts](metrics/m52-test-visits.csv) · [Development comparison](metrics/m52-dev-visits.csv)
 
 # M5-r2 · Knock detection at measured room levels
 

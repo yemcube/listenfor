@@ -1,4 +1,5 @@
 """One continuous door listener, using exclusive 16 kHz sample ends."""
+
 from pathlib import Path
 import json
 
@@ -22,7 +23,9 @@ class DoorEvents:
             self.full = False
         if self.full:
             return None
-        if hard or (new and self.pending is not None and end - self.pending <= self.window):
+        if hard or (
+            new and self.pending is not None and end - self.pending <= self.window
+        ):
             self.full = True
             self.pending = None
             return "alert"
@@ -43,4 +46,3 @@ def events(points, window):
 
 def cuts():
     return json.loads(POLICY.read_text())
-
