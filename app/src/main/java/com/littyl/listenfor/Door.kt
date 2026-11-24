@@ -1,0 +1,159 @@
+package com.littyl.listenfor
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.*
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.*
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.unit.dp
+import kotlin.math.*
+
+enum class Engraving {
+    Idle,
+    Live,
+    Alert,
+}
+
+private val doorway =
+    listOf(
+            "M155 168V88a38 38 0 0 1 76 0v80Z",
+            "M156 168V88q0-29 28-36l22 17v112Z",
+            "m163 87 35 7v77l-35-10Z",
+            "m166 95 28 6v31l-28-6Z",
+            "m206 181 25-13 90 31H167Z",
+            "M36 168h119m76 0h135",
+            "m240 87 10-7m-8 16h15m-16 10 11 5",
+        )
+        .map { PathParser().parsePathString(it).toPath() }
+private val arches =
+    List(24) { i ->
+        val x = 26 + i * 6.4f
+        val y = 166 - i * .9f
+        val rx = 172 - i * 6.4f
+        Path().apply {
+            moveTo(x, 199f)
+            lineTo(x, y)
+            arcTo(
+                Rect(x, y - (143 - i * 4.6f), x + 2 * rx, y + (143 - i * 4.6f)),
+                180f,
+                180f,
+                false,
+            )
+            relativeLineTo(0f, 36f)
+        }
+    }
+
+@Composable
+private fun phase(moving: Boolean, period: Int): State<Float> {
+    if (!moving || Reduced.current) return remember { mutableFloatStateOf(0f) }
+    return rememberInfiniteTransition(label = "engraving")
+        .animateFloat(
+            0f,
+            1f,
+            infiniteRepeatable(tween(period, easing = LinearEasing)),
+            label = "phase",
+        )
+}
+
+@Composable
+fun Door(kind: Engraving, modifier: Modifier = Modifier.fillMaxWidth().aspectRatio(400f / 199f)) {
+    val dark = p.dark
+    val palette =
+        when (kind) {
+            Engraving.Live -> listOf(0x234BE0, 0xD1DBFF, 0x101F50, 0xFFFFFF)
+            Engraving.Alert -> listOf(0x1532A6, 0xB2C6FF, 0x081947, 0xFFFFFF)
+            Engraving.Idle ->
+                if (dark) listOf(0x27344E, 0x97B0E5, 0x101A32, 0xA6BEFF)
+                else listOf(0xDDE6F8, 0x5272BB, 0x173777, 0xFFFFFF)
+        }
+    val colors =
+        palette.map {
+            animateColorAsState(
+                hex(it),
+                if (Reduced.current) snap() else tween(220),
+                label = "door ink",
+            )
+        }
+    val moving = kind == Engraving.Live && !Reduced.current
+    val pulse = phase(moving, 4800)
+    Canvas(modifier) {
+        val (field, arch, leaf, light) = colors.map { it.value }
+        drawRect(field)
+        withTransform({
+            if (kind == Engraving.Alert) {
+                val zoom = max(size.width / 400f, size.height / 199f)
+                translate((size.width - 400 * zoom) / 2, (size.height - 199 * zoom) / 2)
+                scale(zoom, zoom, Offset.Zero)
+            } else scale(size.width / 400f, size.height / 199f, Offset.Zero)
+        }) {
+            arches.forEachIndexed { i, path ->
+                val animated = moving && i % 4 == 0
+                val t =
+                    if (animated) (.5 - .5 * cos(2 * PI * (pulse.value + i * .19 / 4.8))).toFloat()
+                    else 0f
+                val opacity = if (animated) .28f + .63f * t else .24f + i * .016f
+                scale(if (animated) .98f + .045f * t else 1f, Offset(194f, 167f)) {
+                    drawPath(
+                        path,
+                        arch,
+                        alpha = opacity,
+                        style = Stroke(if (i % 4 == 0) 2f else 1f),
+                    )
+                }
+            }
+            drawPath(doorway[0], light)
+            drawPath(doorway[0], leaf, style = Stroke(3f))
+            drawPath(doorway[1], leaf)
+            drawPath(doorway[2], field, style = Stroke(1f))
+            drawPath(doorway[3], field, style = Stroke(1f))
+            drawCircle(light, 2.7f, Offset(197f, 141f))
+            drawPath(doorway[4], light)
+            repeat(8) { i ->
+                val start = Offset(210 + i * 2.7f, 180 - i * 1.4f)
+                drawLine(field, start, start + Offset(-30f + i * 13, 19 + i * 1.4f), .8f)
+            }
+            drawPath(doorway[5], arch, alpha = .45f, style = Stroke(1f))
+            if (kind == Engraving.Alert)
+                drawPath(doorway[6], light, style = Stroke(3f, cap = StrokeCap.Round))
+        }
+    }
+}
+
+@Composable
+fun Meter(large: Boolean, quality: SampleQuality, ink: Color, level: () -> Float = { 1f }) {
+    val phase = phase(quality == SampleQuality.Recording, 4800)
+    val n = if (large) 27 else 16
+    Canvas(if (large) Modifier.fillMaxWidth().height(90.dp) else Modifier.size(90.dp, 26.dp)) {
+        val pitch = minOf(size.width / n, (if (large) 11 else 6).dp.toPx())
+        val stroke = pitch * .53f
+        repeat(n) { i ->
+            val base =
+                (if (large) 12 + 58 * abs(sin(i * .83) * cos(i * .24))
+                    else 4 + 16 * abs(sin(i * .83) * cos(i * .24)))
+                    .toFloat()
+            val h =
+                when (quality) {
+                        SampleQuality.Ready -> 3f
+                        SampleQuality.Quiet -> base * .18f
+                        SampleQuality.Recording ->
+                            base * (.775f + .225f * cos((phase.value * 2 * PI + i * .21)).toFloat())
+                        SampleQuality.Good -> base * level().coerceIn(0f, 1f)
+                    }
+                    .dp
+                    .toPx()
+            val x = size.width / 2 + (i - (n - 1) / 2f) * pitch
+            drawLine(
+                ink,
+                Offset(x, center.y - max(0f, h - stroke) / 2),
+                Offset(x, center.y + max(.1f, h - stroke) / 2),
+                stroke,
+                StrokeCap.Round,
+            )
+        }
+    }
+}
