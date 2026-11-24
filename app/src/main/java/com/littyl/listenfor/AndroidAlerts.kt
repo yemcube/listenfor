@@ -124,6 +124,16 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
                 .apply { if (full && !event.update) setFullScreenIntent(open, true) }
                 .build()
         manager.notify(ALERT_ID, notification)
+        if (!event.update && !event.id.startsWith("preview-")) {
+            app.listening.session.value?.let { session ->
+                app.listening.lastPosted = event
+                app.listening.lastLatencyMs.value =
+                    (SystemClock.elapsedRealtime() -
+                            session.elapsedStart -
+                            (event.at - session.wallStart))
+                        .coerceAtLeast(0)
+            }
+        }
         if (!event.update)
             Log.i(
                 "ListenForAlert",

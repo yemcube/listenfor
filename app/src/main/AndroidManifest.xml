@@ -10,6 +10,10 @@
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
         <activity android:name=".TileStartActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="com.littyl.listenfor.tile" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <provider android:name=".FieldExportProvider" android:authorities="${applicationId}.fieldexport"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/field_export_paths"/>
+        </provider>
         <receiver android:name=".AlertAction" android:exported="false"/>
         <service android:name=".SessionService" android:foregroundServiceType="microphone" android:exported="false"/>
         <service android:name=".ListenTile" android:icon="@drawable/mark" android:label="Listen For" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" android:exported="true">

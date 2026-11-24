@@ -59,17 +59,23 @@ class LiveListening internal constructor(private val app: ListenFor) :
     override val events = stream.asSharedFlow()
     private var worker: Job? = null
     @Volatile private var generation = 0
-    @Volatile private var ring: PcmRing? = null
+    @Volatile private var ring: CaptureWindow? = null
+    internal val route = MutableStateFlow<CaptureRoute?>(null)
+    internal var lastPosted: SoundEvent? = null
+    internal val lastLatencyMs = MutableStateFlow<Long?>(null)
+
+    internal fun mark(label: String): FieldClip? {
+        val window = ring ?: return null
+        val input = route.value ?: return null
+        return window
+            .mark(label, input, app.preferences.getInt("sensitivity", 1).coerceIn(0, 2))
+            ?.copy(lastAlert = lastPosted)
+    }
+
     private var held: Pair<String, ShortArray>? = null
 
     override fun holdRecent(clipId: String): Int {
-        val pcm =
-            ring?.let { samples ->
-                synchronized(samples) {
-                    Log.i("ListenForMic", "held endSample=${samples.totalWritten}")
-                    samples.snapshot()
-                }
-            }
+        val pcm = ring?.audio()
         held = if (pcm == null || pcm.isEmpty()) null else clipId to pcm
         return ((pcm?.size ?: 0) + RATE - 1) / RATE
     }
@@ -96,6 +102,7 @@ class LiveListening internal constructor(private val app: ListenFor) :
     override fun start() {
         if (worker?.isActive == true) return
         val token = ++generation
+        route.value = null
         error.value = ""
         worker =
             app.scope.launch(Dispatchers.IO) {
@@ -103,28 +110,31 @@ class LiveListening internal constructor(private val app: ListenFor) :
                     ModelDetector(app) { app.preferences.getInt("sensitivity", 1) }
                         .use { detector ->
                             lateinit var episodes: Episodes
-                            val samples = PcmRing(30 * RATE)
+                            lateinit var samples: CaptureWindow
                             var elapsed = 0L
                             app.microphone.read(
                                 ready = {
                                     elapsed = SystemClock.elapsedRealtime()
                                     val started = Session(elapsed, System.currentTimeMillis())
                                     episodes = Episodes(started.wallStart)
+                                    samples = CaptureWindow(started)
                                     app.scope.launch {
                                         if (token == generation) {
+                                            app.field.recent.value = emptyList()
                                             ring = samples
                                             current.value = started
                                         }
                                     }
-                                }
+                                },
+                                audit = { if (token == generation) route.value = it },
                             ) { pcm ->
-                                samples.append(pcm, pcm.size)
+                                val rows = mutableListOf<TraceRow>()
                                 roomLevel.value = meterLevel(pcm)
                                 detector.feed(pcm, pcm.size) { frame ->
-                                    episodes.advance(
-                                        frame,
-                                        { it !in app.profiles.disabled.value },
-                                    ) { event ->
+                                    val disabled = app.profiles.disabled.value
+                                    val events = mutableListOf<SoundEvent>()
+                                    episodes.advance(frame, { it !in disabled }) { event ->
+                                        events.add(event)
                                         if (!event.update)
                                             Log.i(
                                                 "ListenForEvent",
@@ -134,7 +144,13 @@ class LiveListening internal constructor(private val app: ListenFor) :
                                             if (token == generation) stream.emit(event)
                                         }
                                     }
+                                    rows.addAll(
+                                        frame.trace(samples.session.wallStart, disabled, events)
+                                    )
                                 }
+                                samples.append(pcm, rows)
+                                if (rows.isNotEmpty() && token == generation && app.field.available)
+                                    app.field.log(samples.session.wallStart, rows)
                                 token == generation
                             }
                         }

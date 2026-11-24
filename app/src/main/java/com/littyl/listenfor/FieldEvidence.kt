@@ -1,0 +1,294 @@
+package com.littyl.listenfor
+
+import android.content.ClipData
+import android.content.Intent
+import android.os.Build
+import androidx.core.content.FileProvider
+import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
+import java.util.UUID
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import kotlin.math.log10
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+
+class FieldExportProvider : FileProvider()
+
+internal val sensitivityNames = listOf("Low", "Balanced", "High")
+internal const val CANDIDATE_MARGIN = .10f
+
+internal data class TraceRow(
+    val end: Long,
+    val timeMs: Long,
+    val name: String,
+    val confidence: Float,
+    val threshold: Float,
+    val impacts: Int,
+    val gate: Boolean,
+    val kind: String,
+    val sensitivity: Int,
+    val armed: Boolean,
+    val eventId: String?,
+) {
+    fun json() =
+        JSONObject()
+            .put("endSample", end)
+            .put("timeMs", timeMs)
+            .put("class", name)
+            .put("confidence", confidence.toDouble())
+            .put("threshold", threshold.toDouble())
+            .put("impactCount", impacts)
+            .put("gatePassed", gate)
+            .put("kind", kind)
+            .put("armed", armed)
+            .put("sensitivity", sensitivityNames[sensitivity])
+            .put("eventId", eventId ?: JSONObject.NULL)
+}
+
+internal fun Decision.trace(
+    start: Long,
+    disabled: Set<String>,
+    events: List<SoundEvent>,
+): List<TraceRow> =
+    scores.indices.map { i ->
+        val knock = i == 0
+        val name = if (knock) "Knock" else "Doorbell"
+        val hit = heard.find { it.name == name }
+        val event = events.find { it.name == name && it.stillHearing }
+        val kind =
+            when {
+                event != null && !event.update -> "alert"
+                event != null -> "continuing"
+                hit != null && name in disabled -> "disarmed"
+                hit != null -> "cooldown"
+                scores[i] >= thresholds[i] - CANDIDATE_MARGIN -> "candidate"
+                else -> "below"
+            }
+        TraceRow(
+            end,
+            start + end * 1000 / RATE,
+            name,
+            scores[i],
+            thresholds[i],
+            if (knock) evidence.rises.size else 0,
+            if (knock) evidence.rises.isNotEmpty() else evidence.tonal,
+            kind,
+            sensitivity,
+            name !in disabled,
+            event?.id,
+        )
+    } +
+        events
+            .filter { !it.stillHearing }
+            .map { event ->
+                val i = if (event.name == "Knock") 0 else 1
+                TraceRow(
+                    end,
+                    start + end * 1000 / RATE,
+                    event.name,
+                    event.confidence,
+                    thresholds[i],
+                    if (i == 0) event.count else 0,
+                    false,
+                    "ended",
+                    sensitivity,
+                    event.name !in disabled,
+                    event.id,
+                )
+            }
+
+internal data class FieldClip(
+    val label: String,
+    val at: Long,
+    val sessionStart: Long,
+    val end: Long,
+    val pcm: ShortArray,
+    val trace: List<TraceRow>,
+    val route: CaptureRoute,
+    val sensitivity: Int,
+    val lastAlert: SoundEvent? = null,
+)
+
+internal class CaptureWindow(val session: Session) {
+    private val pcm = PcmRing(30 * RATE)
+    private val trace = ArrayDeque<TraceRow>()
+
+    @Synchronized
+    fun append(packet: ShortArray, rows: List<TraceRow>) {
+        pcm.append(packet, packet.size)
+        trace.addAll(rows)
+        while (trace.isNotEmpty() && trace.first().end <= pcm.totalWritten - 30 * RATE) trace
+            .removeFirst()
+    }
+
+    @Synchronized fun audio() = pcm.snapshot()
+
+    @Synchronized
+    fun mark(label: String, route: CaptureRoute, sensitivity: Int): FieldClip? {
+        if (pcm.totalWritten == 0L) return null
+        return FieldClip(
+            label,
+            System.currentTimeMillis(),
+            session.wallStart,
+            pcm.totalWritten,
+            pcm.snapshot(),
+            trace.toList(),
+            route,
+            sensitivity,
+        )
+    }
+}
+
+internal class FieldEvidence(private val app: ListenFor) {
+    val available
+        get() = BuildConfig.DEBUG || app.preferences.getBoolean("fieldTest", false)
+
+    val recent = MutableStateFlow<List<TraceRow>>(emptyList())
+    val busy = MutableStateFlow(false)
+    val notice = MutableStateFlow("")
+    private val root = File(app.filesDir, "field-test")
+    private val archiveLock = Any()
+    private val modelHash by lazy {
+        val digest = MessageDigest.getInstance("SHA-256")
+        app.assets.open("detector/context.tflite").use { input ->
+            val buf = ByteArray(65536)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                digest.update(buf, 0, n)
+            }
+        }
+        digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    // Capture worker. Export holds this lock only while taking its directory/length snapshot.
+    fun log(start: Long, rows: List<TraceRow>) {
+        val interesting = rows.filter { it.kind != "below" }
+        if (interesting.isEmpty()) return
+        val lines = interesting.joinToString("\n", postfix = "\n") { it.json().toString() }
+        synchronized(archiveLock) {
+            root.mkdirs()
+            File(root, "session-$start.jsonl").appendText(lines)
+        }
+        recent.value = (interesting.asReversed() + recent.value).take(30)
+    }
+
+    suspend fun save(clip: FieldClip) =
+        withContext(Dispatchers.IO) {
+            val id = "${clip.at}-${clip.label}-${UUID.randomUUID()}"
+            root.mkdirs()
+            val stage = Files.createTempDirectory(root.toPath(), ".pending-").toFile()
+            try {
+                saveWav(File(stage, "$id.wav"), clip.pcm)
+                val json =
+                    JSONObject()
+                        .put("schemaVersion", 1)
+                        .put("label", clip.label)
+                        .put("markedAtMs", clip.at)
+                        .put("sessionStartMs", clip.sessionStart)
+                        .put("startSample", clip.end - clip.pcm.size)
+                        .put("endSample", clip.end)
+                        .put("sampleRateHz", RATE)
+                        .put("sensitivity", sensitivityNames[clip.sensitivity])
+                        .put("appVersion", BuildConfig.VERSION_NAME)
+                        .put("appVersionCode", BuildConfig.VERSION_CODE)
+                        .put("modelVersion", "CONTRACT v1 / context.tflite")
+                        .put("modelSha256", modelHash)
+                        .put("phoneModel", "${Build.MANUFACTURER} ${Build.MODEL}")
+                        .put("micSource", clip.route.source)
+                        .put("routedInput", clip.route.input)
+                        .put("captureSampleRateHz", clip.route.rate)
+                        .put("windowRmsDbfs", 20 * log10(rms(clip.pcm).coerceAtLeast(1e-6)))
+                        .put(
+                            "lastAlert",
+                            clip.lastAlert?.let { event ->
+                                JSONObject()
+                                    .put("id", event.id)
+                                    .put("class", event.name)
+                                    .put("onsetMs", event.at)
+                                    .put("confidence", event.confidence.toDouble())
+                                    .put("count", event.count)
+                            } ?: JSONObject.NULL,
+                        )
+                        .put("trace", JSONArray(clip.trace.map { it.json() }))
+                File(stage, "$id.json").writeText(json.toString(2))
+                synchronized(archiveLock) {
+                    Files.move(
+                        stage.toPath(),
+                        File(root, id).toPath(),
+                        StandardCopyOption.ATOMIC_MOVE,
+                    )
+                }
+            } finally {
+                stage.deleteRecursively()
+            }
+        }
+
+    suspend fun export(): Intent =
+        withContext(Dispatchers.IO) {
+            val entries =
+                synchronized(archiveLock) {
+                    root
+                        .listFiles()
+                        .orEmpty()
+                        .filterNot { it.name.startsWith(".") }
+                        .flatMap {
+                            if (it.isDirectory)
+                                it.listFiles()?.toList() ?: throw IOException("Cannot read clips.")
+                            else listOf(it)
+                        }
+                        .associateWith { it.length() }
+                }
+            if (entries.isEmpty())
+                throw IOException("No field-test files yet. Mark a sound while listening.")
+            val dir = File(app.cacheDir, "field-exports").apply { mkdirs() }
+            dir.listFiles()
+                ?.filter { it.lastModified() < System.currentTimeMillis() - 86400000L }
+                ?.forEach { it.delete() }
+            val file = File.createTempFile("listen-for-${System.currentTimeMillis()}-", ".zip", dir)
+            try {
+                ZipOutputStream(file.outputStream().buffered()).use { zip ->
+                    val buffer = ByteArray(65536)
+                    for ((source, length) in entries) {
+                        zip.putNextEntry(ZipEntry(source.relativeTo(root).invariantSeparatorsPath))
+                        source.inputStream().use { stream ->
+                            var left = length
+                            while (left > 0) {
+                                val n =
+                                    stream.read(
+                                        buffer,
+                                        0,
+                                        minOf(left, buffer.size.toLong()).toInt(),
+                                    )
+                                if (n < 0)
+                                    throw IOException("A field file changed. Try Export again.")
+                                zip.write(buffer, 0, n)
+                                left -= n
+                            }
+                        }
+                        zip.closeEntry()
+                    }
+                }
+            } catch (e: Exception) {
+                file.delete()
+                throw e
+            }
+            val uri = FileProvider.getUriForFile(app, "${app.packageName}.fieldexport", file)
+            Intent.createChooser(
+                Intent(Intent.ACTION_SEND).apply {
+                    type = "application/zip"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    clipData = ClipData.newRawUri("Field test", uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                },
+                "Export field test",
+            )
+        }
+}

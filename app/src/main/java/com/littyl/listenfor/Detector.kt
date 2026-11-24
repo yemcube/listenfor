@@ -27,6 +27,9 @@ internal data class Decision(
     val semantic: FloatArray,
     val evidence: Evidence,
     val heard: List<Detection>,
+    val scores: FloatArray,
+    val thresholds: FloatArray,
+    val sensitivity: Int,
 )
 
 internal interface Detector : Closeable {
@@ -127,7 +130,8 @@ internal class ModelDetector(context: Context, private val sensitivity: () -> In
         knockHistory[4] = scores[0]
         scores[0] *= (1f - prior) * evidence.pair
         first = false
-        val threshold = thresholds[sensitivity().coerceIn(0, 2)]
+        val level = sensitivity().coerceIn(0, 2)
+        val threshold = thresholds[level]
         val heard = buildList {
             for (k in 0..1) {
                 val knock = k == 0
@@ -152,7 +156,7 @@ internal class ModelDetector(context: Context, private val sensitivity: () -> In
                 )
             }
         }
-        return Decision(end, semantic, evidence, heard)
+        return Decision(end, semantic, evidence, heard, scores, threshold, level)
     }
 
     override fun close() = net.close()

@@ -24,7 +24,11 @@ internal class PhoneMicrophone(private val context: Context) {
             PackageManager.PERMISSION_GRANTED
 
     @SuppressLint("MissingPermission")
-    suspend fun read(ready: () -> Unit, packet: (ShortArray) -> Boolean) =
+    suspend fun read(
+        ready: () -> Unit,
+        audit: ((CaptureRoute) -> Unit)? = null,
+        packet: (ShortArray) -> Boolean,
+    ) =
         withContext(Dispatchers.IO) {
             owner.withLock {
                 check(permitted()) { "Allow microphone access in Android settings and try again." }
@@ -93,6 +97,11 @@ internal class PhoneMicrophone(private val context: Context) {
                         "ListenForMic",
                         "start route=TYPE_BUILTIN_MIC id=${route!!.id} mode=${audio.mode} source=$source hz=$hz",
                     )
+                    val sourceName =
+                        if (source == MediaRecorder.AudioSource.UNPROCESSED) "UNPROCESSED"
+                        else "VOICE_RECOGNITION"
+                    val initialRoute = CaptureRoute(route.description(), sourceName, hz, null)
+                    audit?.invoke(initialRoute)
                     ready()
                     while (currentCoroutineContext().isActive) {
                         val n = recorder.read(input, 0, input.size)
@@ -110,9 +119,12 @@ internal class PhoneMicrophone(private val context: Context) {
                                 "Microphone permission was removed. Allow access and start again."
                             }
                             val silent =
-                                Build.VERSION.SDK_INT >= 29 &&
-                                    recorder.activeRecordingConfiguration?.isClientSilenced == true
-                            check(!silent && !audio.isMicrophoneMute) {
+                                if (Build.VERSION.SDK_INT >= 29)
+                                    recorder.activeRecordingConfiguration?.isClientSilenced
+                                else null
+                            val muted = audio.isMicrophoneMute
+                            audit?.invoke(initialRoute.copy(silenced = if (muted) true else silent))
+                            check(silent != true && !muted) {
                                 "Microphone muted or in use by another app. Start again when it is available."
                             }
                             if (

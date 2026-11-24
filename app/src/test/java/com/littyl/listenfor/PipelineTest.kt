@@ -8,6 +8,56 @@ import org.junit.Test
 
 class PipelineTest {
     @Test
+    fun marksFreezeMatchingSamplesAndFramesAcrossWraps() {
+        val window = CaptureWindow(Session(0, 1000))
+        val route = CaptureRoute("mic", "VOICE_RECOGNITION", 48000, false)
+        fun row(end: Long) =
+            TraceRow(end, 1000, "Knock", .6f, .65f, 2, true, "candidate", 1, true, null)
+        assertNull(window.mark("real-knock", route, 1))
+        window.append(shortArrayOf(7, 8), listOf(row(1), row(2)))
+        val first = window.mark("real-knock", route, 1)!!
+        window.append(ShortArray(RATE * 30) { 9 }, listOf(row(3), row(480002)))
+        val second = window.mark("wrong-alert", route, 0)!!
+        assertArrayEquals(shortArrayOf(7, 8), first.pcm)
+        assertEquals(480002L, second.end)
+        assertEquals(480000, second.pcm.size)
+        assertEquals(listOf(3L, 480002L), second.trace.map { it.end })
+        assertEquals(listOf(1L, 2L), first.trace.map { it.end })
+    }
+
+    @Test
+    fun journalUsesFinalClassScoresAndRetainsGatedCandidatesAndCooldown() {
+        val thresholds = floatArrayOf(.65f, .8f)
+        val frame =
+            Decision(
+                32000,
+                floatArrayOf(.99f, .99f),
+                Evidence(listOf(2, 50), false, .8f),
+                listOf(Detection("Knock", 20000, 30000, 2, .82f, false)),
+                floatArrayOf(.82f, .71f),
+                thresholds,
+                1,
+            )
+        val rows = frame.trace(1000, emptySet(), emptyList())
+        assertEquals(listOf("cooldown", "candidate"), rows.map { it.kind })
+        assertFalse(rows[1].gate)
+        assertEquals(3000L, rows[1].timeMs)
+        assertEquals("disarmed", frame.trace(1000, setOf("Knock"), emptyList())[0].kind)
+        val event = SoundEvent("Knock", 2, id = "1")
+        val hit = frame.trace(1000, emptySet(), listOf(event))[0]
+        assertEquals("alert", hit.kind)
+        assertEquals("1", hit.eventId)
+        assertEquals(2, hit.impacts)
+        assertEquals(
+            "below",
+            frame
+                .copy(scores = floatArrayOf(.54f, .69f), heard = emptyList())
+                .trace(1000, emptySet(), emptyList())[1]
+                .kind,
+        )
+    }
+
+    @Test
     fun ringKeepsOnlyNewestSamplesAndFreezesSnapshots() {
         val ring = PcmRing(5)
         ring.append(shortArrayOf(1, 2, 3), 3)
@@ -77,7 +127,15 @@ class PipelineTest {
                 if (present) listOf(Detection("Knock", end - 1000, end, 2, .9f, fire))
                 else emptyList()
             episodes.advance(
-                Decision(end, floatArrayOf(), Evidence(emptyList(), false, 0f), hits),
+                Decision(
+                    end,
+                    floatArrayOf(),
+                    Evidence(emptyList(), false, 0f),
+                    hits,
+                    floatArrayOf(),
+                    floatArrayOf(),
+                    1,
+                ),
                 { true },
                 received::add,
             )
