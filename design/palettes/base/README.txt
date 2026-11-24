@@ -1,0 +1,1 @@
+Open index.html in a browser. Assets are embedded in this portable prototype. Integrate into the existing application framework; do not replace production behavior with mock interactions.

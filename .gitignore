@@ -1,0 +1,9 @@
+/model/
+/model/data/
+.gradle/
+.kotlin/
+**/build/
+local.properties
+.idea/
+*.iml
+captures/
