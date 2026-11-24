@@ -1,0 +1,163 @@
+source,source_partition,style,count,loss,ebr,hit,peak
+82421,val,"fist and palm, strike labels unavailable",2,0,0,0,0.9211537837982178
+82421,val,"fist and palm, strike labels unavailable",2,0,3,0,0.9210783243179321
+82421,val,"fist and palm, strike labels unavailable",2,0,6,0,0.9239055514335632
+82421,val,"fist and palm, strike labels unavailable",2,0,12,0,0.9653117060661316
+82421,val,"fist and palm, strike labels unavailable",2,0,18,0,0.8817840814590454
+82421,val,"fist and palm, strike labels unavailable",2,0,30,0,0.7968520522117615
+82421,val,"fist and palm, strike labels unavailable",2,18,0,0,0.7027111053466797
+82421,val,"fist and palm, strike labels unavailable",2,18,3,0,0.6793825030326843
+82421,val,"fist and palm, strike labels unavailable",2,18,6,0,0.6833269596099854
+82421,val,"fist and palm, strike labels unavailable",2,18,12,0,0.9176346063613892
+82421,val,"fist and palm, strike labels unavailable",2,18,18,0,0.9895496964454651
+82421,val,"fist and palm, strike labels unavailable",2,18,30,0,0.9967789053916931
+82421,val,"fist and palm, strike labels unavailable",2,35,0,0,0.9943566918373108
+82421,val,"fist and palm, strike labels unavailable",2,35,3,0,0.9954107403755188
+82421,val,"fist and palm, strike labels unavailable",2,35,6,0,0.9950774312019348
+82421,val,"fist and palm, strike labels unavailable",2,35,12,0,0.9951026439666748
+82421,val,"fist and palm, strike labels unavailable",2,35,18,0,0.9978411793708801
+82421,val,"fist and palm, strike labels unavailable",2,35,30,0,0.9937489628791809
+82421,val,"fist and palm, strike labels unavailable",3,0,0,0,0.8860620260238647
+82421,val,"fist and palm, strike labels unavailable",3,0,3,0,0.9270163178443909
+82421,val,"fist and palm, strike labels unavailable",3,0,6,0,0.9456600546836853
+82421,val,"fist and palm, strike labels unavailable",3,0,12,0,0.6789042949676514
+82421,val,"fist and palm, strike labels unavailable",3,0,18,0,0.6787174344062805
+82421,val,"fist and palm, strike labels unavailable",3,0,30,0,0.6832616925239563
+82421,val,"fist and palm, strike labels unavailable",3,18,0,0,0.9985967874526978
+82421,val,"fist and palm, strike labels unavailable",3,18,3,0,0.998900294303894
+82421,val,"fist and palm, strike labels unavailable",3,18,6,0,0.9990141987800598
+82421,val,"fist and palm, strike labels unavailable",3,18,12,0,0.9973905682563782
+82421,val,"fist and palm, strike labels unavailable",3,18,18,0,0.9970802664756775
+82421,val,"fist and palm, strike labels unavailable",3,18,30,0,0.9971433281898499
+82421,val,"fist and palm, strike labels unavailable",3,35,0,0,0.43336009979248047
+82421,val,"fist and palm, strike labels unavailable",3,35,3,0,0.636917769908905
+82421,val,"fist and palm, strike labels unavailable",3,35,6,0,0.8130791187286377
+82421,val,"fist and palm, strike labels unavailable",3,35,12,0,0.9507179856300354
+82421,val,"fist and palm, strike labels unavailable",3,35,18,0,0.98880535364151
+82421,val,"fist and palm, strike labels unavailable",3,35,30,0,0.9973128437995911
+82421,val,"fist and palm, strike labels unavailable",5,0,0,0,0.5361149311065674
+82421,val,"fist and palm, strike labels unavailable",5,0,3,0,0.4015670120716095
+82421,val,"fist and palm, strike labels unavailable",5,0,6,0,0.3861545920372009
+82421,val,"fist and palm, strike labels unavailable",5,0,12,0,0.38868486881256104
+82421,val,"fist and palm, strike labels unavailable",5,0,18,0,0.3838133215904236
+82421,val,"fist and palm, strike labels unavailable",5,0,30,0,0.39401131868362427
+82421,val,"fist and palm, strike labels unavailable",5,18,0,0,0.9970554709434509
+82421,val,"fist and palm, strike labels unavailable",5,18,3,0,0.9973898530006409
+82421,val,"fist and palm, strike labels unavailable",5,18,6,0,0.9975337386131287
+82421,val,"fist and palm, strike labels unavailable",5,18,12,0,0.9975346326828003
+82421,val,"fist and palm, strike labels unavailable",5,18,18,0,0.9972213506698608
+82421,val,"fist and palm, strike labels unavailable",5,18,30,0,0.9972617626190186
+82421,val,"fist and palm, strike labels unavailable",5,35,0,0,0.9992542862892151
+82421,val,"fist and palm, strike labels unavailable",5,35,3,0,0.9992045760154724
+82421,val,"fist and palm, strike labels unavailable",5,35,6,0,0.9991050362586975
+82421,val,"fist and palm, strike labels unavailable",5,35,12,0,0.9974468350410461
+82421,val,"fist and palm, strike labels unavailable",5,35,18,0,0.9972288012504578
+82421,val,"fist and palm, strike labels unavailable",5,35,30,0,0.9972359538078308
+336486,val,palm on open door,2,0,0,0,0.5766476392745972
+336486,val,palm on open door,2,0,3,0,0.5767390727996826
+336486,val,palm on open door,2,0,6,0,0.5766015648841858
+336486,val,palm on open door,2,0,12,0,0.5760026574134827
+336486,val,palm on open door,2,0,18,0,0.5769696831703186
+336486,val,palm on open door,2,0,30,0,0.5779957175254822
+336486,val,palm on open door,2,18,0,0,0.84743732213974
+336486,val,palm on open door,2,18,3,0,0.8475875854492188
+336486,val,palm on open door,2,18,6,0,0.9022080898284912
+336486,val,palm on open door,2,18,12,0,0.9774182438850403
+336486,val,palm on open door,2,18,18,0,0.9820989966392517
+336486,val,palm on open door,2,18,30,0,0.9609853625297546
+336486,val,palm on open door,2,35,0,0,0.8870062828063965
+336486,val,palm on open door,2,35,3,0,0.9501160979270935
+336486,val,palm on open door,2,35,6,0,0.9685446619987488
+336486,val,palm on open door,2,35,12,0,0.9841173887252808
+336486,val,palm on open door,2,35,18,0,0.625611424446106
+336486,val,palm on open door,2,35,30,0,0.5971223711967468
+336486,val,palm on open door,3,0,0,0,0.37851518392562866
+336486,val,palm on open door,3,0,3,0,0.9531006217002869
+336486,val,palm on open door,3,0,6,0,0.9554685950279236
+336486,val,palm on open door,3,0,12,0,0.9323537945747375
+336486,val,palm on open door,3,0,18,0,0.9054338335990906
+336486,val,palm on open door,3,0,30,0,0.9667384624481201
+336486,val,palm on open door,3,18,0,0,0.6922754645347595
+336486,val,palm on open door,3,18,3,0,0.8155248761177063
+336486,val,palm on open door,3,18,6,0,0.9046506285667419
+336486,val,palm on open door,3,18,12,0,0.9643632769584656
+336486,val,palm on open door,3,18,18,0,0.9562187790870667
+336486,val,palm on open door,3,18,30,0,0.9514697194099426
+336486,val,palm on open door,3,35,0,0,0.8128443360328674
+336486,val,palm on open door,3,35,3,0,0.8055962920188904
+336486,val,palm on open door,3,35,6,0,0.7955419421195984
+336486,val,palm on open door,3,35,12,0,0.958936333656311
+336486,val,palm on open door,3,35,18,0,0.9539743065834045
+336486,val,palm on open door,3,35,30,0,0.9796044826507568
+336486,val,palm on open door,5,0,0,0,0.7737883925437927
+336486,val,palm on open door,5,0,3,0,0.8107301592826843
+336486,val,palm on open door,5,0,6,0,0.8921444416046143
+336486,val,palm on open door,5,0,12,0,0.9555118083953857
+336486,val,palm on open door,5,0,18,0,0.9545173645019531
+336486,val,palm on open door,5,0,30,0,0.9466397166252136
+336486,val,palm on open door,5,18,0,0,0.9206950068473816
+336486,val,palm on open door,5,18,3,0,0.9192349314689636
+336486,val,palm on open door,5,18,6,0,0.918664276599884
+336486,val,palm on open door,5,18,12,0,0.9223757982254028
+336486,val,palm on open door,5,18,18,0,0.9390748143196106
+336486,val,palm on open door,5,18,30,0,0.9621914029121399
+336486,val,palm on open door,5,35,0,0,0.7914888858795166
+336486,val,palm on open door,5,35,3,0,0.8124027252197266
+336486,val,palm on open door,5,35,6,0,0.9344693422317505
+336486,val,palm on open door,5,35,12,0,0.9730914235115051
+336486,val,palm on open door,5,35,18,0,0.9747767448425293
+336486,val,palm on open door,5,35,30,0,0.9675849676132202
+414942,test,knuckles on hard wood,2,0,0,0,0.8166412711143494
+414942,test,knuckles on hard wood,2,0,3,0,0.7048434019088745
+414942,test,knuckles on hard wood,2,0,6,0,0.7014751434326172
+414942,test,knuckles on hard wood,2,0,12,0,0.694995641708374
+414942,test,knuckles on hard wood,2,0,18,0,0.6957187056541443
+414942,test,knuckles on hard wood,2,0,30,0,0.6751986145973206
+414942,test,knuckles on hard wood,2,18,0,0,0.986974835395813
+414942,test,knuckles on hard wood,2,18,3,0,0.9906829595565796
+414942,test,knuckles on hard wood,2,18,6,0,0.9944480061531067
+414942,test,knuckles on hard wood,2,18,12,0,0.9943475127220154
+414942,test,knuckles on hard wood,2,18,18,0,0.9968599081039429
+414942,test,knuckles on hard wood,2,18,30,0,0.9958404302597046
+414942,test,knuckles on hard wood,2,35,0,0,0.6430573463439941
+414942,test,knuckles on hard wood,2,35,3,0,0.7861455678939819
+414942,test,knuckles on hard wood,2,35,6,0,0.8617942333221436
+414942,test,knuckles on hard wood,2,35,12,0,0.8948616981506348
+414942,test,knuckles on hard wood,2,35,18,0,0.9488471150398254
+414942,test,knuckles on hard wood,2,35,30,0,0.9955115914344788
+414942,test,knuckles on hard wood,3,0,0,0,0.819675087928772
+414942,test,knuckles on hard wood,3,0,3,0,0.8404130935668945
+414942,test,knuckles on hard wood,3,0,6,0,0.9186437726020813
+414942,test,knuckles on hard wood,3,0,12,0,0.9398613572120667
+414942,test,knuckles on hard wood,3,0,18,0,0.9639760851860046
+414942,test,knuckles on hard wood,3,0,30,0,0.9404212236404419
+414942,test,knuckles on hard wood,3,18,0,1,0.999079167842865
+414942,test,knuckles on hard wood,3,18,3,1,0.9991997480392456
+414942,test,knuckles on hard wood,3,18,6,1,0.9992530345916748
+414942,test,knuckles on hard wood,3,18,12,1,0.9992024898529053
+414942,test,knuckles on hard wood,3,18,18,1,0.9992146492004395
+414942,test,knuckles on hard wood,3,18,30,1,0.9992117285728455
+414942,test,knuckles on hard wood,3,35,0,0,0.9943792223930359
+414942,test,knuckles on hard wood,3,35,3,1,0.9982057809829712
+414942,test,knuckles on hard wood,3,35,6,1,0.9988276958465576
+414942,test,knuckles on hard wood,3,35,12,0,0.9993302822113037
+414942,test,knuckles on hard wood,3,35,18,0,0.9995653629302979
+414942,test,knuckles on hard wood,3,35,30,0,0.9997786283493042
+414942,test,knuckles on hard wood,5,0,0,0,0.9729973077774048
+414942,test,knuckles on hard wood,5,0,3,0,0.9737147688865662
+414942,test,knuckles on hard wood,5,0,6,0,0.9746987223625183
+414942,test,knuckles on hard wood,5,0,12,0,0.9707685112953186
+414942,test,knuckles on hard wood,5,0,18,0,0.9612472057342529
+414942,test,knuckles on hard wood,5,0,30,0,0.9708192348480225
+414942,test,knuckles on hard wood,5,18,0,0,0.9880051612854004
+414942,test,knuckles on hard wood,5,18,3,0,0.9953104853630066
+414942,test,knuckles on hard wood,5,18,6,0,0.9960084557533264
+414942,test,knuckles on hard wood,5,18,12,0,0.9989057183265686
+414942,test,knuckles on hard wood,5,18,18,0,0.9996312856674194
+414942,test,knuckles on hard wood,5,18,30,1,0.9992558360099792
+414942,test,knuckles on hard wood,5,35,0,0,0.9795852303504944
+414942,test,knuckles on hard wood,5,35,3,0,0.9958401322364807
+414942,test,knuckles on hard wood,5,35,6,0,0.9957492351531982
+414942,test,knuckles on hard wood,5,35,12,1,0.9984201788902283
+414942,test,knuckles on hard wood,5,35,18,1,0.9993153214454651
+414942,test,knuckles on hard wood,5,35,30,1,0.9994534850120544
