@@ -27,6 +27,7 @@ internal class PhoneMicrophone(private val context: Context) {
     suspend fun read(
         ready: () -> Unit,
         audit: ((CaptureRoute) -> Unit)? = null,
+        raw: ((ShortArray, Int, Long) -> Unit)? = null,
         packet: (ShortArray) -> Boolean,
     ) =
         withContext(Dispatchers.IO) {
@@ -46,12 +47,31 @@ internal class PhoneMicrophone(private val context: Context) {
                         MediaRecorder.AudioSource.UNPROCESSED
                     else MediaRecorder.AudioSource.VOICE_RECOGNITION
                 val recorder =
-                    sequenceOf(48_000, RATE, 44_100)
-                        .mapNotNull { hz ->
+                    (mic.sampleRates
+                            .toList()
+                            .filter { it in 16000..96000 }
+                            .sortedBy { kotlin.math.abs(48000 - it) } + listOf(48000, 44100, RATE))
+                        .distinct()
+                        .asSequence()
+                        .flatMap { hz ->
+                            (if (
+                                    raw != null &&
+                                        (mic.channelCounts.isEmpty() ||
+                                            mic.channelCounts.any { it >= 2 })
+                                )
+                                    listOf(
+                                        AudioFormat.CHANNEL_IN_STEREO,
+                                        AudioFormat.CHANNEL_IN_MONO,
+                                    )
+                                else listOf(AudioFormat.CHANNEL_IN_MONO))
+                                .asSequence()
+                                .map { hz to it }
+                        }
+                        .mapNotNull { (hz, mask) ->
                             val min =
                                 AudioRecord.getMinBufferSize(
                                     hz,
-                                    AudioFormat.CHANNEL_IN_MONO,
+                                    mask,
                                     AudioFormat.ENCODING_PCM_16BIT,
                                 )
                             if (min <= 0) return@mapNotNull null
@@ -62,7 +82,7 @@ internal class PhoneMicrophone(private val context: Context) {
                                         AudioFormat.Builder()
                                             .setSampleRate(hz)
                                             .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                                            .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
+                                            .setChannelMask(mask)
                                             .build()
                                     )
                                     .setBufferSizeInBytes(maxOf(min * 2, hz))
@@ -89,7 +109,8 @@ internal class PhoneMicrophone(private val context: Context) {
                     }
                     val hz = recorder.sampleRate
                     val resampler = Resampler(hz)
-                    val input = ShortArray(hz / 20)
+                    val channels = recorder.channelCount
+                    val input = ShortArray(hz / 20 * channels)
                     val stamp = AudioTimestamp()
                     var consumed = 0L
                     var lastAudit = -1000L
@@ -100,13 +121,24 @@ internal class PhoneMicrophone(private val context: Context) {
                     val sourceName =
                         if (source == MediaRecorder.AudioSource.UNPROCESSED) "UNPROCESSED"
                         else "VOICE_RECOGNITION"
-                    val initialRoute = CaptureRoute(route.description(), sourceName, hz, null)
+                    val initialRoute =
+                        CaptureRoute(
+                            route.description(),
+                            sourceName,
+                            hz,
+                            null,
+                            channels,
+                            route.id,
+                            source == MediaRecorder.AudioSource.UNPROCESSED,
+                            audio.mode,
+                            route.type,
+                        )
                     audit?.invoke(initialRoute)
                     ready()
                     while (currentCoroutineContext().isActive) {
                         val n = recorder.read(input, 0, input.size)
                         check(n > 0) { "Microphone capture was interrupted. Start again." }
-                        consumed += n
+                        consumed += n / channels
                         check(
                             recorder.routedDevice?.id == route.id &&
                                 audio.mode == AudioManager.MODE_NORMAL
@@ -140,7 +172,19 @@ internal class PhoneMicrophone(private val context: Context) {
                             lastAudit = now
                         }
                         currentCoroutineContext().ensureActive()
-                        if (!packet(resampler.convert(input, n))) break
+                        val captureEnd =
+                            if (stamp.nanoTime > 0)
+                                stamp.nanoTime +
+                                    (consumed - stamp.framePosition) * 1_000_000_000L / hz
+                            else System.nanoTime()
+                        raw?.invoke(input, n, captureEnd)
+                        val mono =
+                            if (channels == 1) input
+                            else
+                                ShortArray(n / channels) { i ->
+                                    ((input[2 * i].toInt() + input[2 * i + 1]) / 2).toShort()
+                                }
+                        if (!packet(resampler.convert(mono, n / channels))) break
                     }
                 } finally {
                     if (recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING)

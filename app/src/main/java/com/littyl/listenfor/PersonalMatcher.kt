@@ -267,7 +267,12 @@ internal class PersonalDetector {
     private val featuresByHop = ArrayDeque<Array<Spectrum>>()
     private val states = mutableMapOf<PersonalSound, AlertState>()
 
-    fun extend(frame: Decision, pcm: FloatArray, profiles: List<PersonalSound>): Decision {
+    fun extend(
+        frame: Decision,
+        pcm: FloatArray,
+        profiles: List<PersonalSound>,
+        offset: (String) -> Float = { 0f },
+    ): Decision {
         states.keys.retainAll(profiles.toSet())
         if (profiles.isEmpty()) {
             featuresByHop.clear()
@@ -280,8 +285,9 @@ internal class PersonalDetector {
         previous = features
         val delayed = if (featuresByHop.size == 4) featuresByHop.removeFirst() else null
         featuresByHop.addLast(features)
+        val cuts = profiles.map { (it.threshold + offset(it.name)).coerceIn(.01, 1.0) }
         val extra =
-            profiles.map { profile ->
+            profiles.mapIndexed { index, profile ->
                 fun best(items: List<SoundPrint>) =
                     items.maxOfOrNull { print ->
                         val tail = print.tail
@@ -292,17 +298,13 @@ internal class PersonalDetector {
                 val score =
                     max(0.0, best(profile.enrolled) - max(0.0, best(profile.wrong) - .60)).toFloat()
                 val fire =
-                    states
-                        .getOrPut(profile) { AlertState() }
-                        .update(frame.end, score, profile.threshold)
+                    states.getOrPut(profile) { AlertState() }.update(frame.end, score, cuts[index])
                 Detection(profile.name, score, fire)
             }
         return frame.copy(
-            heard =
-                frame.heard +
-                    extra.filterIndexed { i, hit -> hit.confidence >= profiles[i].threshold },
+            heard = frame.heard + extra.filterIndexed { i, hit -> hit.confidence >= cuts[i] },
             scores = frame.scores + extra.map { it.confidence }.toFloatArray(),
-            thresholds = frame.thresholds + DoubleArray(profiles.size) { profiles[it].threshold },
+            thresholds = frame.thresholds + cuts.toDoubleArray(),
             labels = frame.labels + extra.map { it.name },
         )
     }

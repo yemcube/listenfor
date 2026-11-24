@@ -35,6 +35,7 @@ internal data class ProfileEntry(
     val wrong: List<String> = emptyList(),
     val enabled: Boolean = true,
     val needsExamples: Boolean = false,
+    val id: String = folder,
 )
 
 private fun replaceIndex(index: File, bytes: ByteArray) {
@@ -146,6 +147,7 @@ internal class Profiles(
                     r.getString("name") !in prefs.getStringSet("off", emptySet()).orEmpty(),
                 ),
                 r.optBoolean("needsExamples", false),
+                r.optString("id", r.getString("folder")),
             )
         }
     }
@@ -157,6 +159,7 @@ internal class Profiles(
                     JSONObject()
                         .put("name", it.name)
                         .put("folder", it.folder)
+                        .put("id", it.id)
                         .put("knock", it.knock)
                         .put("wrong", JSONArray(it.wrong))
                         .put("enabled", it.enabled)
@@ -199,7 +202,8 @@ internal class Profiles(
             saveWav(File(dir, filename), pcm)
         }
         publish(
-            entries.filterNot { it == existing } + ProfileEntry(name, dir.name, knock, keepWrong)
+            entries.filterNot { it == existing } +
+                ProfileEntry(name, dir.name, knock, keepWrong, id = existing?.id ?: dir.name)
         )
         if (existing != null) File(root, existing.folder).deleteRecursively()
     }
@@ -219,7 +223,11 @@ internal class Profiles(
             if (replacement == null) entries - entry
             else entries.map { if (it == entry) it.copy(name = replacement) else it }
         )
-        if (replacement == null) File(root, entry.folder).deleteRecursively()
+        if (replacement == null) {
+            File(root, entry.folder).deleteRecursively()
+            File(positives, entry.id).deleteRecursively()
+            prefs.edit().remove("offset-" + entry.id).apply()
+        }
     }
 
     @Synchronized fun info(name: String) = entries.find { it.name == name }
@@ -235,6 +243,80 @@ internal class Profiles(
             off.value = disabledNames()
         } else {
             publish(entries.map { if (it.name == name) it.copy(enabled = enabled) else it })
+        }
+    }
+
+    private val positives
+        get() = File(context.filesDir, "positive-examples")
+
+    @Synchronized
+    fun soundId(name: String): String =
+        when (name) {
+            "Knock" -> "knock"
+            "Doorbell" -> "bell"
+            else ->
+                entries.firstOrNull { it.name == name }?.id
+                    ?: throw IOException("Sound has changed.")
+        }
+
+    @Synchronized
+    fun offset(name: String): Float {
+        val id =
+            entries.firstOrNull { it.name == name }?.id
+                ?: when (name) {
+                    "Knock" -> "knock"
+                    "Doorbell" -> "bell"
+                    else -> return 0f
+                }
+        return prefs.getFloat("offset-" + id, 0f)
+    }
+
+    @Synchronized
+    fun setOffset(name: String, value: Float) {
+        require(value in setOf(-.05f, 0f, .05f))
+        prefs.edit().putFloat("offset-" + soundId(name), value).apply()
+    }
+
+    /** Publish a complete group once, even if the user taps Save again. */
+    @Synchronized
+    fun positive(
+        name: String,
+        knock: Boolean,
+        batch: String,
+        clips: List<ShortArray>,
+        create: Boolean = false,
+    ) {
+        require(
+            batch.matches(Regex("[A-Za-z0-9_-]+")) &&
+                clips.isNotEmpty() &&
+                clips.none { it.isEmpty() }
+        )
+        val existing = entries.firstOrNull { it.name.equals(name, true) }
+        val fresh = existing == null && name !in detectableSounds
+        if (
+            fresh &&
+                (!create ||
+                    name.isBlank() ||
+                    name.length > 40 ||
+                    names.value.any { it.equals(name, true) })
+        )
+            throw IOException("Choose a sound name.")
+        val id = if (fresh) UUID.randomUUID().toString() else soundId(existing?.name ?: name)
+        val parent = File(positives, id).apply { mkdirs() }
+        val target = File(parent, batch)
+        if (target.isDirectory) return
+        val stage = Files.createTempDirectory(parent.toPath(), ".saving-").toFile()
+        try {
+            clips.forEachIndexed { i, pcm ->
+                saveWav(File(stage, "example_" + (i + 1) + ".wav"), pcm)
+            }
+            Files.move(stage.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE)
+            if (fresh) publish(entries + ProfileEntry(name, id, knock, needsExamples = true))
+        } catch (e: Exception) {
+            if (fresh) parent.deleteRecursively()
+            throw e
+        } finally {
+            stage.deleteRecursively()
         }
     }
 

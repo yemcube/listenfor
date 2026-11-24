@@ -28,9 +28,14 @@ internal class PcmRing(private val capacity: Int) {
     }
 
     @Synchronized
-    fun snapshot(): ShortArray {
+    fun snapshot(limit: Int = capacity): ShortArray {
+        val size = min(this.size, limit)
         val start = (cursor - size + capacity) % capacity
-        return ShortArray(size) { samples[(start + it) % capacity] }
+        val first = min(size, capacity - start)
+        return ShortArray(size).also { out ->
+            samples.copyInto(out, 0, start, start + first)
+            samples.copyInto(out, first, 0, size - first)
+        }
     }
 }
 
@@ -105,7 +110,7 @@ internal fun acceptableExample(samples: ShortArray): Boolean =
         rms(samples) >= .0015 &&
         samples.any { abs(it.toInt()) >= 260 }
 
-internal fun wavHeader(sampleCount: Int): ByteArray =
+internal fun wavHeader(sampleCount: Int, hz: Int = RATE, channels: Int = 1): ByteArray =
     ByteBuffer.allocate(44)
         .order(ByteOrder.LITTLE_ENDIAN)
         .put("RIFF".toByteArray())
@@ -113,10 +118,10 @@ internal fun wavHeader(sampleCount: Int): ByteArray =
         .put("WAVEfmt ".toByteArray())
         .putInt(16)
         .putShort(1)
-        .putShort(1)
-        .putInt(RATE)
-        .putInt(RATE * 2)
-        .putShort(2)
+        .putShort(channels.toShort())
+        .putInt(hz)
+        .putInt(hz * channels * 2)
+        .putShort((channels * 2).toShort())
         .putShort(16)
         .put("data".toByteArray())
         .putInt(sampleCount * 2)

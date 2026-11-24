@@ -9,6 +9,11 @@ internal data class CaptureRoute(
     val source: String,
     val rate: Int,
     val silenced: Boolean?,
+    val channels: Int = 1,
+    val inputId: Int = 0,
+    val unprocessed: Boolean = false,
+    val audioMode: Int = AudioManager.MODE_NORMAL,
+    val type: Int = AudioDeviceInfo.TYPE_BUILTIN_MIC,
 )
 
 internal fun AudioDeviceInfo.description(): String {

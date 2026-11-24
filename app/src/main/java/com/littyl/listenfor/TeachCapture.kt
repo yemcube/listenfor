@@ -13,7 +13,11 @@ internal data class FoundSound(
     val bars: FloatArray,
 )
 
-internal fun locateSound(pcm: ShortArray, knock: Boolean): FoundSound {
+internal fun locateSound(
+    pcm: ShortArray,
+    knock: Boolean,
+    group: ((Int, Int) -> Unit)? = null,
+): FoundSound {
     val cell = 320
     val bars =
         FloatArray(96) { i ->
@@ -36,6 +40,8 @@ internal fun locateSound(pcm: ShortArray, knock: Boolean): FoundSound {
     var end = -100
     var weight = 0.0
     fun consider() {
+        if (weight > 0 && group != null)
+            group(max(0, (start - 5) * cell), min(pcm.size, (end + 9) * cell + 512))
         if (weight > best) {
             best = weight
             first = start

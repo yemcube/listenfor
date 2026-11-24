@@ -68,6 +68,7 @@ private class TemporalScore {
 internal class ModelDetector(
     context: Context,
     private val profiles: () -> List<PersonalSound> = { emptyList() },
+    private val offset: (String) -> Float = { 0f },
     private val sensitivity: () -> Int,
 ) : Detector {
     private val thresholds =
@@ -107,7 +108,7 @@ internal class ModelDetector(
             filled += n
             end += n
             if (filled == WINDOW) {
-                decide(personal.extend(score(), window, profiles()))
+                decide(personal.extend(score(), window, profiles(), offset))
                 window.copyInto(window, 0, HOP)
                 filled -= HOP
             }
@@ -124,7 +125,10 @@ internal class ModelDetector(
                 history[1].update(tonal, raw[5], raw[8]),
             )
         val level = sensitivity().coerceIn(0, 2)
-        val threshold = thresholds[level]
+        val threshold =
+            DoubleArray(2) {
+                (thresholds[level][it] + offset(detectableSounds[it])).coerceIn(.01, 1.0)
+            }
         val heard = buildList {
             for (k in scores.indices) {
                 val fire = alerts[k].update(end, scores[k], threshold[k])
