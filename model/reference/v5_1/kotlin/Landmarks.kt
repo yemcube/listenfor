@@ -13,11 +13,11 @@ internal object Landmarks {
         val primary: IntArray,
         val alternate: IntArray,
         val harmonic: Boolean,
-    )
+    ) : java.io.Serializable
 
-    data class Anchor(val offset: Int, val frame: Frame)
+    data class Anchor(val offset: Int, val frame: Frame) : java.io.Serializable
 
-    data class Print(val sections: List<List<Anchor>>)
+    data class Print(val sections: List<List<Anchor>>) : java.io.Serializable
 
     private val broad = intArrayOf(2, 5, 9, 16, 28, 48, 80, 128, 224)
     private val octaves = intArrayOf(4, 16, 32, 64, 128, 224)

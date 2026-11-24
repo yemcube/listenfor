@@ -12,7 +12,7 @@ internal data class Profile(
     val threshold: Double,
     val references: Signatures.Templates?,
     val landmarks: List<Landmarks.Print> = emptyList(),
-)
+) : java.io.Serializable
 
 internal data class Output(val scores: DoubleArray, val alerts: List<Long>)
 
@@ -58,14 +58,13 @@ internal class Detector(
 
     private fun landmarkScores(
         profile: Profile,
-        buffer: DoubleArray,
+        f: List<Landmarks.Frame>,
+        start: Int,
         old: Long,
     ): Map<Long, Double> {
-        val start = max(0, ((old - origin - 15712).toInt().floorDiv(2560) - 4) * 2560)
-        if (buffer.size - start < 15712) return emptyMap()
-        val f = Landmarks.frames(buffer.copyOfRange(start, buffer.size))
+        if (f.isEmpty()) return emptyMap()
         val out = mutableMapOf<Long, Double>()
-        for (h in 0..(buffer.size - start - 15712) / 2560) {
+        for (h in 0..(f.size - 48) / 8) {
             val end = origin + start + 15712 + h * 2560L
             if (end <= old) continue
             var best = 0.0
@@ -122,6 +121,10 @@ internal class Detector(
         val audio = Signatures.baseband(buffer)
         samples += pcm.size
         val outputs = mutableMapOf<String, Output>()
+        val landmarkStart = max(0, ((old - origin - 15712).toInt().floorDiv(2560) - 4) * 2560)
+        val landmarkFrames = if (profiles.values.any { it.kind == "tonal" } && samples >= 15712 &&
+            (samples - 15712).floorDiv(2560L) > (old - 15712).floorDiv(2560L))
+            Landmarks.frames(buffer.copyOfRange(landmarkStart, buffer.size)) else emptyList()
         val generic = events.filter { it.hit }.associate { it.hop to semantic(it.vector) }
         for ((key, profile) in profiles) {
             val knock = profile.kind != "tonal"
@@ -164,7 +167,7 @@ internal class Detector(
                 if (score > 0.0) values[end] = score.toFloat().toDouble()
             }
             val complete =
-                if (knock) values else fused(key, values, landmarkScores(profile, buffer, old))
+                if (knock) values else fused(key, values, landmarkScores(profile, landmarkFrames, landmarkStart, old))
             val scores = DoubleArray((front.frames - first).toInt())
             val alerts = mutableListOf<Long>()
             for ((end, value) in complete) {

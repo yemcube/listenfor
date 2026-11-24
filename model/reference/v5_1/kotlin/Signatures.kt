@@ -9,7 +9,7 @@ internal object Signatures {
 
     data class Event(val hop: Long, val hit: Boolean, val vector: DoubleArray, val power: Double)
 
-    data class Templates(val wave: List<DoubleArray>, val shape: List<DoubleArray>)
+    data class Templates(val wave: List<DoubleArray>, val shape: List<DoubleArray>) : java.io.Serializable
 
     fun extract(x: DoubleArray): List<Event> = State().push(x)
 

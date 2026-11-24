@@ -1,0 +1,11 @@
+end,route,score,soft,hard,decision
+512,front,0.6,0.6,0.8,heads-up
+512,bell,0.52,0.6,0.8,-
+12000,front,0.81,0.6,0.8,alert
+12700,bell,0.94,0.6,0.8,-
+130000,bell,0.64,0.6,0.8,heads-up
+450000,front,0.65,0.6,0.8,alert
+510000,front,0.6,0.6,0.8,heads-up
+1470000,bell,0.65,0.6,0.8,alert
+1550000,bell,0.65,0.6,0.8,heads-up
+2510001,front,0.65,0.6,0.8,heads-up

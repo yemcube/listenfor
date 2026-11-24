@@ -1,0 +1,11 @@
+kind,arm,ebr,trials,any,full
+knock,near,12,162,42,29
+knock,seat,12,162,91,73
+knock,near,30,162,66,50
+knock,seat,30,162,113,96
+tonal,near,12,516,468,440
+tonal,seat,12,516,472,451
+tonal,near,30,516,455,422
+tonal,seat,30,516,453,431
+generic,none,12,342,73,62
+generic,none,30,342,71,64

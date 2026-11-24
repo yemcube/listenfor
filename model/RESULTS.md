@@ -1,3 +1,16 @@
+# M5b · Two-tier door visits
+
+With seat enrollment at +12 dB, 91/162 taught knocks gave at least a cue and 73/162 gave a full alert. For tones the counts were 472/516 and 451/516. Generic knocks gave 73/342 and 62/342. The shared event rearm changes a few outcomes at the frozen alert cut. Worst held-out heads-up/full rates per hour were 4.72/2.62 for taught knock, 7.09/4.72 for tone and 0/1.05 for generic. The development cue limit did not transfer. [Burst counts](metrics/m52-test-bursts.csv) · [Per-profile rates](metrics/m52-test-rates.csv)
+
+| Knock visits | One burst, any / full | Two bursts, any / full | Three bursts, any / full |
+|---|---:|---:|---:|
+| Near +12 | 24.1% / 18.0% | 41.8% / 32.8% | 53.5% / 42.0% |
+| Seat +12 | 54.6% / 45.2% | 77.5% / 69.8% | 87.4% / 81.9% |
+| Near +30 | 39.6% / 30.9% | 59.0% / 48.6% | 73.1% / 62.8% |
+| Seat +30 | 68.9% / 59.3% | 88.3% / 82.9% | 95.2% / 91.9% |
+
+Each cell resamples 3,240 visits, keeping the door, path and enrollment fixed. Each burst draws a new force/pattern rendition and an 8–30 s gap. Nominal +12 jitters to 6/12/18 dB with probabilities ¼/½/¼. At the upper grid boundary nominal +30 draws +18 with probability ¼ and +30 otherwise. Times use the labelled eligible burst start and a 60-second deadline. Adding a lever bell before two knocks gave 96.8% full recall at seat +12. The simulation reuses recordings and one bell installation. False rates use separate continuous negatives over 3.810 h per enrollment (3.803 h for generic). [All visit counts](metrics/m52-test-visits.csv) · [Development comparison](metrics/m52-dev-visits.csv)
+
 # M5-r2 · Knock detection at measured room levels
 
 **Keep v5.1 experimental.** At +12 dB the selected detector heard 74/162 taught knock bursts with seat enrollment, 451/516 taught tones and 65/342 generic knocks. The worst held-out rates were 1.57, 3.94 and 1.05 false alerts/h respectively. At +30 dB, taught seat knock recall rose to 96/162. No route reached its joint recall and false-alert target. [Review handoff](../review/M5-model-r2/STATUS.md) · [Frozen design decision](../review/M5-model-r2/FREEZE.md)

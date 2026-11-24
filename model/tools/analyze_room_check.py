@@ -22,7 +22,8 @@ from reference import listener_v4 as v4
 from reference.listener_v2 import ART, WINDOW, HOP as OLD_HOP, lite, scores
 from reference.v5.frontend import FFT, HOP, RATE
 from reference.v5.detector import Detector
-from reference.v5.calibration import calibrate_stream
+from reference.v5_2.calibration import calibrate
+from reference.v5_2.tiers import cuts, events
 from reference.v5.trainer import train
 from reference.v5_1.detector import Detector as Detector51, train as train51, policy
 from reference.v5_1.cfar import Room
@@ -313,7 +314,9 @@ def analyse(b, out, room_state=None, dev_calibrate=False, room_id=None):
         pos = [w for i, w in valid if relevant(i, k) and i not in support[k]]
         neg = [w for i, w in valid if prompts[i]["kind"] in NEG]
         default = profile["threshold"] if profile else policy()["generic"]["cut"]
-        calibration[k], calibrated[k] = calibrate_stream(clock, scores51[k], pos, neg, default)
+        kind = profile["kind"] if profile else "generic"
+        soft = min(default, cuts()["routes"][kind]["soft"])
+        calibration[k], calibrated[k] = calibrate(clock, scores51[k], pos, neg, soft, default, cuts()["window_seconds"])
         identity = hashlib.sha256(
             json.dumps([room_label, capture_route, policy(), k, profile], sort_keys=True).encode()
         ).hexdigest()
@@ -437,7 +440,7 @@ def analyse(b, out, room_state=None, dev_calibrate=False, room_id=None):
             )
         )
     result = dict(
-        detector_version="5.1", calibration=calibration, room=room_info, notes=notes, prompts=rows
+        detector_version="5.2", calibration=calibration, room=room_info, notes=notes, prompts=rows
     )
     (out / "report.json").write_text(
         json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf8"
@@ -446,7 +449,7 @@ def analyse(b, out, room_state=None, dev_calibrate=False, room_id=None):
     page = [
         "<!doctype html><meta charset=utf-8><title>Room check</title><style>body{font:16px system-ui;max-width:900px;margin:2em auto}img{max-width:49%}pre{white-space:pre-wrap}</style>",
         "<h1>Room check</h1><p>Times use the detector audio clock. EBR estimates compare the strongest 60 ms in each response with median 20 ms quiet-window power, after subtracting the estimated background. A dash means the estimate is unavailable. Calibration replay uses the same labelled session.</p>",
-        "<h2>V5.1 profile calibration</h2><pre>"
+        "<h2>V5.2 spot calibration</h2><pre>"
         + esc(json.dumps(calibration, indent=2))
         + "</pre>",
         "<h2>Room background</h2><pre>" + esc(json.dumps(room_info, indent=2)) + "</pre>",
@@ -465,7 +468,7 @@ def analyse(b, out, room_state=None, dev_calibrate=False, room_id=None):
         page.append(
             "<p>"
             + esc(
-                f"{row['start_s']:.2f}–{row['end_s']:.2f} s · estimated EBR {row['ebr_est_db'] if row['ebr_est_db'] is not None else '—'} dB · v4 {row['v4']} · v5 {row['v5']} · v5.1 {row['v5_1']} · v5.1 calibration replay {row['calibrated_replay']} · prior-room replay {row['cfar_prior_replay']} · app heard {row['app']}"
+                f"{row['start_s']:.2f}–{row['end_s']:.2f} s · estimated EBR {row['ebr_est_db'] if row['ebr_est_db'] is not None else '—'} dB · v4 {row['v4']} · v5 {row['v5']} · v5.1 {row['v5_1']} · v5.2 spot replay {row['calibrated_replay']} · prior-room replay {row['cfar_prior_replay']} · app heard {row['app']}"
             )
             + "</p>"
         )
