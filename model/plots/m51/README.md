@@ -1,0 +1,26 @@
+# Recall against false alerts per hour
+
+The line is the empirical upper envelope across measured thresholds. Dots mark the frozen operating point. The sweep moves each enrollment by the same offset from its own development cut. The vertical reference is 0.2 false alerts/h. Each panel uses the worst enrollment rate on its horizontal axis. Generic has one stream. Room curves vary the requested GPD return rate and measure the subsequent suffix. Optional single mode uses its independent global cut.
+
+- adapted-mn40, bank-centered, bank-wave, burst-tree. [knock curves](knock-01.png)
+- cfar-knock, cnn-taught, fingerprint, fixed. [knock curves](knock-02.png)
+- fixed-wave, free, local, mn40. [knock curves](knock-03.png)
+- mn40-positive, optional-single, paired, relative. [knock curves](knock-04.png)
+- shape, student, student-positive, teacher. [knock curves](knock-05.png)
+- teacher-10s, tree-wave, v4, v41. [knock curves](knock-06.png)
+- v5, wave, wave-burst, wave-head. [knock curves](knock-07.png)
+- wave-shape, yamnet, yamnet-positive. [knock curves](knock-08.png)
+- adapted-mn40, bank-centered, bank-wave, cfar-tonal. [tonal curves](tonal-01.png)
+- fingerprint, fixed, fixed-wave, landmark-wave. [tonal curves](tonal-02.png)
+- local, mn40, mn40-positive, paired. [tonal curves](tonal-03.png)
+- relative, shape, student, student-positive. [tonal curves](tonal-04.png)
+- teacher, teacher-10s, v41, v5. [tonal curves](tonal-05.png)
+- wave, wave-burst, wave-shape, yamnet. [tonal curves](tonal-06.png)
+- yamnet-positive. [tonal curves](tonal-07.png)
+- adapted-mn40, burst-tree, cfar-generic, cnn-pair. [generic curves](generic-01.png)
+- cnn-tree, fingerprint, fixed, head. [generic curves](generic-02.png)
+- mn40, mn40-positive, paired, patch-burst. [generic curves](generic-03.png)
+- patch-cnn, patch-head, student, student-positive. [generic curves](generic-04.png)
+- teacher, teacher-10s, tree-fixed, tree-teacher. [generic curves](generic-05.png)
+- v41, v5, yamnet, yamnet-positive. [generic curves](generic-06.png)
+- cfar-single. [single curves](single-01.png)

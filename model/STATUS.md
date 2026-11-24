@@ -1,3 +1,7 @@
+# M5-r2 release status
+
+**Hold v5.1 from default release.** At +12 dB the development-selected detector reached 45.7% seat-taught knock recall, 87.4% seat-taught tone recall and 19.0% generic knock recall. At +30 dB it reached 59.3%, 83.5% and 20.5%. Worst false rates were 1.57, 3.94 and 1.05/h. The held-out threshold bounds show that scalar calibration cannot meet the targets with these scores. Room-tail adaptation remains opt-in. Kotlin and Python parity passed. No owner session was available. [Handoff](../review/M5-model-r2/STATUS.md) · [Comparison and DET figures](RESULTS.md) · [Implementation contract](CONTRACT.md)
+
 # M5 release status
 
 **Hold v5 for research.** On separate takes from three door series, taught knock recall at +6 dB was 0/270 for near enrollment and 0/270 for seat enrollment. Generic knock found 2/345 at +6 dB and produced 1.68 false alerts/hour. At +3 dB the tonal matcher found 50.6% near and 64.3% seat-taught. Of 84 taught enrollments, 62 met the per-profile false-alert point target on 5.36 h of negative audio. The deployed v4 default remains the appropriate baseline for comparison.

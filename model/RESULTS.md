@@ -1,3 +1,93 @@
+# M5-r2 · Knock detection at measured room levels
+
+**Keep v5.1 experimental.** At +12 dB the selected detector heard 74/162 taught knock bursts with seat enrollment, 451/516 taught tones and 65/342 generic knocks. The worst held-out rates were 1.57, 3.94 and 1.05 false alerts/h respectively. At +30 dB, taught seat knock recall rose to 96/162. No route reached its joint recall and false-alert target. [Review handoff](../review/M5-model-r2/STATUS.md) · [Frozen design decision](../review/M5-model-r2/FREEZE.md)
+
+![Held-out recall across all six EBR rows](plots/m51/held-out-recall.png)
+
+### What a distant knock measured
+
+We measured 66 attacks from five licensed recordings in three setups. Each observation uses 800 samples after an annotated attack at 16 kHz. With only the received mixture available, the estimated foreground power is the active-window power minus the median power of selected 50 ms local background windows. EBR is 10 log₁₀ of that foreground power divided by the background power. Replacing the background median with either quartile gives the sensitivity bounds in the ledger. The closer benchmark match for a burst is the union of the same attack masks. [Measurements and per-file licenses](metrics/m51-real-ebr.csv) · [Burst measurements](metrics/m51-real-burst-ebr.csv)
+
+| Receiving position | Attacks | Individual attack EBR, min / median / max | Whole-burst EBR |
+|---|---:|---|---|
+| About 10 m, as described by ragamuffin | 41 | 23.5 / 29.9 / 37.2 dB | 26.2–34.3 dB across eight bursts |
+| Opposite side of an office door, Paul Sinnett | 4 | 29.3 / 29.8 / 31.3 dB | 30.1 dB |
+| Inside the room, away from the door, three mixed takes by EFlexTheSoundDesigner | 8, 7, 6 | Medians 12.5, 12.2, 11.4 dB. Combined range 8.6–13.2 dB | 12.5, 11.6, 11.2 dB |
+
+![Attack-window and burst EBR in the five recordings](plots/m51/received-ebr.png)
+
+Use **+12 dB** for the interior mixed takes and **+30 dB** for the two clearer physical perspectives. Between-strike reverberation raises the estimated background in the mixed takes. +6 dB is below every measured attack in this sample. Five selected recordings cannot establish the level a particular person barely hears in their room. The tone rows use the same nominal contrast levels for comparison. We have no corresponding measured in-room doorbell distribution. [10 m recording](https://freesound.org/s/186517/) · [Office door](https://freesound.org/s/413742/) · [Mixed take 1](https://freesound.org/s/372230/) · [Take 2](https://freesound.org/s/372231/) · [Take 3](https://freesound.org/s/372232/)
+
+### Protocol and operating points
+
+The development bank contains **3.126 h** of household recordings and unique read speech. Test contains **3.810 h** of different recordings, including later through-wall TV, phone contact, other doors and field audio. Generic exposure is 3.803 h after excluding genuine knocks on other doors. The prior exploratory TV sessions are a separate 1.549 h stress set. File paths and constituent source IDs were audited for overlap. The receiving paths and five background types are shared simulation conditions. Some historical material appeared in M5 round 1. [Data and provenance](DATA.md) · [Per-stream exposure](metrics/m51-negative-partition.csv)
+
+Each source series uses its first three takes for enrollment. All renditions of a remaining take go to one partition. Each EBR has 750 development and 858 test waveforms. Near and seat enrollment replay the same query, including the identical enrollment condition on direct paths. These paired trials and repeated renditions are correlated. The set has three personal door series, one installed bell and 24 Visualfy alarms. The personal knock, personal tone and generic test denominators are 162, 516 and 342 per EBR and enrollment arm. Visualfy variants and losses are balanced across takes. The physical door and installed-bell takes cross every programmed loss. The evaluation-only alarm templates are ephemeral. Visualfy and through-wall TV positives do not choose the global weights, routes or phone defaults. [Grid](m51_grid.py) · [Trial ledger](../review/M5-model-r2/TRIALS.md)
+
+For each score and enrollment, maximize development recall with no more than 0.2 false alerts/h. This allows zero development false alerts. The search retains the two-second refractory interval and tests all attainable positive breakpoints above the largest negative. Rates count emitted alerts. An impact burst earns credit from its second impact to 1.9 s beyond the stimulus end; tones earn credit from onset. The default route selection averages equally over licensed profile, enrollment and realistic-EBR cells. All three routes won under either individual or transferable cuts. The decision and all cuts were committed in `dae2cd1` before the held-out replay. [Selection scores](metrics/m51-selection.csv) · [Per-enrollment results](metrics/m51-all-profile-points.csv.gz)
+
+### Comparison on the same held-out grid
+
+Cells are recall percentages. Taught columns give near/seat. The last column gives the worst observed false alerts/h over enrollment configurations for knocks, tones and generic respectively. Every row uses its own development-calibrated profile cut. All ablations, positive-only prototypes, near/seat cuts, and counts at each EBR are available in the operating-point file. [Operating points](metrics/m51-operating-points.csv) · [Per-profile counts and hours](metrics/m51-all-profile-rates.csv.gz)
+
+| System | Knock +12 | Tone +12 | Generic +12 | Knock +30 | Tone +30 | Generic +30 | Worst FA/h, K / T / G |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Original v4 impact landmarks | 2.5/1.9 | -- | -- | 1.9/2.5 | -- | -- | 1.05 / -- / -- |
+| v4.1, distinct onsets and soft gate | 1.9/1.2 | 74.8/83.9 | 6.7 | 1.2/2.5 | 66.5/76.2 | 21.9 | 1.31 / 4.20 / 2.10 |
+| Round 1 v5, recalibrated | 3.7/9.9 | 70.5/85.7 | 3.8 | 3.7/22.8 | 71.3/87.2 | 9.6 | 3.67 / 13.91 / 2.37 |
+| v5 with refitted head | 3.1/13.6 | 70.5/85.7 | 8.8 | 3.1/26.5 | 71.3/87.2 | 6.7 | 3.94 / 13.91 / 0.26 |
+| YAMNet prototypes | 0.0/0.6 | 9.7/11.4 | 0.0 | 0.6/1.2 | 10.7/9.5 | 0.0 | 1.57 / 3.67 / 1.31 |
+| M3 student prototypes | 0.0/0.0 | 1.9/1.7 | 0.0 | 0.0/0.0 | 4.8/4.5 | 0.0 | 1.05 / 6.04 / 0.00 |
+| EfficientAT MN40 prototypes | 0.0/3.1 | 18.4/25.8 | 0.0 | 0.6/4.3 | 16.5/19.2 | 0.0 | 5.25 / 17.32 / 0.00 |
+| MN40 native AudioSet logits | 0.6/0.6 | 3.5/3.5 | 0.6 | 3.1/3.1 | 7.6/7.6 | 2.3 | 1.31 / 0.79 / 1.31 |
+| MN40 tiled long-context logits | 0.6/0.6 | 3.5/3.5 | 0.9 | 8.0/8.0 | 4.5/4.5 | 8.2 | 1.05 / 0.00 / 1.05 |
+| MN40 supervised readout | 0.6/0.6 | 4.5/4.5 | 0.9 | 0.0/0.0 | 3.1/3.1 | 0.0 | 0.79 / 1.05 / 0.79 |
+| Burst tree | 7.4/12.3 | -- | 12.6 | 11.7/16.0 | -- | 19.9 | 1.31 / -- / 0.26 |
+| CNN-assisted taught knock | 13.0/40.7 | -- | -- | 30.2/65.4 | -- | -- | 1.84 / -- / -- |
+| Fixed-v5 and waveform fusion | 9.3/31.5 | 77.1/90.5 | -- | 13.6/49.4 | 78.3/91.3 | -- | 4.72 / 13.91 / -- |
+| Development bank and waveform fusion | 11.7/33.3 | 78.7/90.3 | -- | 14.2/49.4 | 80.2/91.5 | -- | 4.72 / 7.61 / -- |
+| Selected v5.1 routes | 17.9/45.7 | 85.3/87.4 | 19.0 | 30.9/59.3 | 81.8/83.5 | 20.5 | 1.57 / 3.94 / 1.05 |
+
+The v5 refit used 18,497 positive and 111,503 negative events with balanced batches. The best validation loss was 0.535 at epoch 9. A monotone score expansion alone preserves the ordering of events. The CNN-assisted route surpassed the selected taught-knock route on the +30 dB seat test cell. The fixed-v5 fusion also recovered more seat tones while producing 13.91 false alerts/h on its worst profile. Both were evaluated under the original freeze. The offline MN40 comparison included native, tiled long-context and supervised readouts. On the same audio the small enrolled detector recovered many events the teacher missed. The teacher results characterize these readouts and training data. They cannot establish a physical upper limit on detection. [Refit history](metrics/m51-fit.json) · [Teacher fit](metrics/m51-teacher-fit.json) · [Development ablations](../review/M5-model-r2/TRIALS.md)
+
+### Separating threshold transfer from score overlap
+
+![Held-out recall against worst profile false alerts per hour at +12 and +30 dB](plots/m51/selected-det.png)
+
+The dots mark the frozen decisions. Each curve sweeps the same offset around each enrollment's own development cut. At +12 dB, respecting the observed false-alert budgets on that sweep yields at most **30.9% seat knock, 57.6% seat tone and 15.2% generic**. The gallery covers every scorer and component at 0, +3, +6, +12, +18 and +30 dB, on development and test. The separate raw-threshold curves show what one transferable cut does. [All 22 curve pages](plots/m51/README.md) · [Profile-centered DET data](metrics/m51-det.csv.gz) · [Raw-threshold DET data](metrics/m51-transfer-det.csv.gz)
+
+**Threshold transfer failed, and the scores also overlap.** Only 1/9 taught knock configurations and 29/75 taught tone configurations met 0.2/h on the long test negatives using their individual development cuts. The mean rates were 0.76/h and 0.67/h. Generic produced four alerts in 3.803 h. Across taught configurations, surface taps caused 14 knock alerts and phone contact another seven. TV accounted for 73 tonal alerts. One physical incident can trigger several enrollments. Even zero observed alerts in 3.810 h has a one-sided 95% Poisson upper rate of 0.79/h under a stationary-rate assumption. [Chosen rates](metrics/m51-chosen-rates.csv) · [False-alert attribution](metrics/m51-chosen-alerts.csv)
+
+A second calculation gives each enrollment advance knowledge of its test negatives. It finds the lowest threshold that satisfies its test alert budget, then credits every crossing on positive clips even if cooldown would suppress the alert. This is an **upper bound** on recall achievable by changing scalar thresholds on those frozen scores. At +12 dB all 162 taught-knock and all 516 taught-tone trials in each arm contained a candidate. Even so, the selected scores could admit at most **11/162 near and 55/162 seat knocks**, **415/516 near and 427/516 seat tones**, and **71/342 generic knocks**. At +30 dB the respective limits were 21/162, 73/162, 409/516, 418/516 and 93/342. Here the limiting evidence is score overlap with background, especially for near-trained doors and partial tones. [Independent threshold bounds](metrics/m51-threshold-ceiling.csv) · [Diagnosis by scorer, arm and EBR](metrics/m51-diagnosis.csv)
+
+At +12 dB the seat knock upper bounds for v4.1, refitted v5, YAMNet, student and MN40 prototypes were 1.9%, 6.2%, 0.6%, 0.6% and 1.9%. Among the three offline teacher readouts, the best seat knock bound was 0.6%. Even choosing the best measured score after the fact, seat knock bounds across the six increasing EBRs were 27.8%, 32.1%, 37.0%, 43.8%, 58.0% and 66.7%. The analogous seat tone bounds were 74.4%, 79.3%, 81.8%, 87.6%, 90.7% and 92.1%. Generic bounds were 1.5%, 4.7%, 10.5%, 20.8%, 26.0% and 27.5%. None reaches the brief's target anywhere on this grid. These retrospective bounds were used only to diagnose failures.
+
+### Patterns, calibration and latency
+
+At +12 dB with seat teaching, the chosen knock route heard 15/27 matched triples, 4/27 two-hit bursts, 12/27 varied triples and 16/27 six-hit bursts. It heard 10/27 at 1.2 s spacing and 16/27 irregular bursts. Within-burst force variation yielded 9/45 hits. The 0, 18 and 35 dB loss cells gave 19/54, 27/54 and 28/54. Each cell fixes *received* EBR by scaling the bed, so the loss comparison also reflects coloration and candidate selection. Uniform gain changes across a whole burst are partly removed by that normalization. Independent generic hand-style probes heard 0/9 palm-on-open-door, 0/9 mixed fist/palm and 2/9 knuckle renditions at +12 dB. Each style description belongs to one source. [All strata](metrics/m51-test-strata.csv) · [Hand-style probe](metrics/m51-hand-style.csv)
+
+At +12 dB the seat tonal route heard 123/129 single, 127/129 double and 128/129 held renditions, but only **73/129 cut-short** renditions. At +30 dB cut-short recall fell to 55/129. The installed lever contributed 54/60 seat hits at +12 and 48/60 at +30. The remainder are alarm patterns, and the synthetic held press extends part of a recorded take. Optional single-knock mode heard 0/27 near and 6/27 seat at each realistic EBR with zero false alerts in the long test. Among the 170 detected seat knock bursts across those two EBRs, the latest alert was 97 ms after the last impact. At +12 the median alert preceded the last impact by 208 ms and the 90th percentile followed it by 92 ms. These are capture-clock delays conditional on detection. [Trial-level decisions and latency](metrics/m51-chosen-trials.csv.gz)
+
+A fresh phone enrollment uses a transferable default. At +12 dB those defaults heard 26/162 near and 57/162 seat knocks, and 385/516 near and 428/516 seat tones. At +30 dB they heard 44/162 and 84/162 knocks, and 370/516 and 409/516 tones. Worst rates were 1.05/h for knocks and 2.89/h for tones. The enrollment-specific figures above require an exact profile bound to an offline development cut. [Both policies and room-adapted recall](metrics/m51-chosen-recall.csv)
+
+### Adaptive room threshold
+
+We gave each enrollment the first 40% of every long recording as room evidence, then applied its fitted cut to the remaining 60% and to the held-out queries. All selected test profiles accumulated enough evidence for a GPD fit. Each suffix comparison uses the same samples with and without adaptation. Background evidence from different sources is pooled as a heterogeneous surrogate room. A live implementation updates after scoring each block. [Per-profile warmup and suffix counts](metrics/m51-cfar.csv)
+
+| Route | Worst suffix FA/h, global → adaptive | Seat or generic recall at +12, global → adaptive |
+|---|---:|---:|
+| Taught knock | 2.19 → 0.87 | 45.7% → 38.3% |
+| Taught tone | 4.81 → 7.00 | 87.4% → 88.0% |
+| Generic | 1.31 → 0.00 | 19.0% → 0.0% |
+
+Keep room adaptation opt-in. The nominal 0.2/h return level suppressed the generic stream and increased false alerts for several tones. On the separate previously seen TV stress set, the worst fixed profile emitted 0.65 knock alerts/h and 27.12 tonal alerts/h. [TV stress replay](metrics/m51-development-tv-audit.csv) · [Room estimator and persistence contract](CONTRACT.md)
+
+### Engineering checks
+
+Python and Kotlin agreed on every fixture alert sample and every final score, including irregular pushes, phone motion and warmed adaptive state. Maximum training-template difference was 1.05×10⁻¹⁵ and maximum tail-fit difference was 5.56×10⁻¹⁷. Three-take training took at most 58 ms in the final desktop JVM run. A separate replay matched 20 development trace comparisons exactly. On this host, one-minute replays extrapolated to 5.6 CPU s/audio h for generic, 12.2 with a taught knock and 50.6 with a taught tone added. The earlier v4 host benchmark reported 488 CPU s/h. Mid-range Android training time, battery drain and end-to-end notification latency remain unmeasured. [Contract and JVM command](CONTRACT.md) · [Fixtures](fixtures/v5_1/) · [Trace parity and timing](metrics/m51-reference-check.json)
+
+The analyzer heard both synthetic knocks and one of two synthetic tones. The one-prompt app fixture had a replay miss despite the captured app reporting a hit. On the M5a emulator bundle the generic route missed all six deliberately quiet knock prompts, and the bell had insufficient teaching support for replay. The original emulator test used injected audio. The owner directory contained no bundles at handoff. [Synthetic replay](../review/M5-model-r2/synthetic/index.html) · [App sample](../review/M5-model-r2/app-sample/index.html) · [Emulator capture](../review/M5-model-r2/app-capture/index.html)
+
 # M5 · Far-field and pattern variation
 
 **Keep v5 experimental.** At the frozen thresholds, all three taught door profiles were silent on both the +6 dB knock trials and the long negatives. Seat enrollment helped tones substantially, but the installed bell and alarm profiles still missed the recall target. These are audio-clock results on simulated paths. No owner session or physical mid-range handset was available.
