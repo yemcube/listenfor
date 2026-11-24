@@ -25,6 +25,7 @@ internal fun FieldTestScreen(
     back: () -> Unit,
     start: () -> Unit,
     selfTest: () -> Unit,
+    roomChecks: () -> Unit,
     message: String,
 ) {
     val context = LocalContext.current
@@ -81,6 +82,7 @@ internal fun FieldTestScreen(
             else "Mark what you heard. Each tap saves the last 30 seconds available.",
             titleKey = "field",
         )
+        Action("Room checks", R.drawable.ic_mic, ButtonKind.Secondary, click = roomChecks)
         Action(
             "Self-test",
             R.drawable.ic_mic,
@@ -175,6 +177,12 @@ internal fun FieldTestScreen(
                 )
             Reading("Detector", MODEL_VERSION)
             Reading("Input", route?.input ?: "Idle")
+            Reading("Channels", route?.channels?.toString() ?: "Idle")
+            Reading(
+                "Unprocessed supported",
+                route?.let { if (it.unprocessed) "Yes" else "No" } ?: "Idle",
+            )
+            Reading("Routed input type", route?.type?.toString() ?: "Idle")
             Reading("Source", route?.source ?: "Idle")
             Reading("Capture rate", route?.let { "${it.rate} Hz" } ?: "Idle")
             Reading(

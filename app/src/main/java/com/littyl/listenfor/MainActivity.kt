@@ -38,6 +38,12 @@ enum class Screen {
     Masks,
     FieldTest,
     SelfTest,
+    Hearing,
+    RoomList,
+    RoomSetup,
+    RoomLive,
+    RoomReport,
+    Profile,
 }
 
 private val Screen.depth: Int
@@ -57,6 +63,12 @@ private val Screen.depth: Int
             Screen.SelfTest,
             Screen.Notifications,
             Screen.Alert -> 3
+            Screen.Hearing,
+            Screen.Profile -> 2
+            Screen.RoomList -> 3
+            Screen.RoomSetup,
+            Screen.RoomReport -> 4
+            Screen.RoomLive -> 5
             Screen.Done -> 4
         }
 
@@ -64,6 +76,11 @@ class MainActivity : ComponentActivity() {
     private var opened by mutableStateOf("")
 
     private fun handleOpen(intent: Intent) {
+        if (intent.action == OPEN_MISS) {
+            opened = "miss-" + UUID.randomUUID()
+            intent.action = null
+            return
+        }
         if (intent.action != OPEN_ALERT) return
         val event = engine.presenter.active.value ?: return
         if (intent.data?.lastPathSegment != event.id) return
@@ -92,6 +109,12 @@ class MainActivity : ComponentActivity() {
                 android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
                     android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
             )
+    }
+
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN)
+            engine.listening.motion?.touch()
+        return super.dispatchTouchEvent(event)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -131,7 +154,9 @@ fun App(opened: String, clearOpen: () -> Unit) {
     }
     var origin by rememberSaveable { mutableStateOf(Screen.Home) }
     var missedFrom by rememberSaveable { mutableStateOf(Screen.Home) }
-    var held by rememberSaveable { mutableIntStateOf(0) }
+    var roomFolder by rememberSaveable { mutableStateOf("") }
+    var profileName by rememberSaveable { mutableStateOf("") }
+    var profileFrom by rememberSaveable { mutableStateOf(Screen.Settings) }
     var heldId by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
     var draft by rememberSaveable { mutableStateOf(UUID.randomUUID().toString()) }
@@ -173,10 +198,10 @@ fun App(opened: String, clearOpen: () -> Unit) {
     }
     fun teach() = startTeach(null)
     fun missed() {
-        missedFrom = screen
+        if (screen != Screen.Missed) missedFrom = screen
         heldId = UUID.randomUUID().toString()
         heldAt = System.currentTimeMillis()
-        held = engine.listening.holdRecent(heldId)
+        engine.listening.holdRecent(heldId)
         go(Screen.Missed)
     }
     fun resume() {
@@ -210,7 +235,12 @@ fun App(opened: String, clearOpen: () -> Unit) {
             }
             Screen.Banner,
             Screen.Alert -> resume()
-            Screen.SelfTest -> go(Screen.FieldTest)
+            Screen.SelfTest,
+            Screen.RoomList -> go(Screen.FieldTest)
+            Screen.RoomSetup,
+            Screen.RoomLive,
+            Screen.RoomReport -> go(Screen.RoomList)
+            Screen.Profile -> go(profileFrom)
             Screen.Masks,
             Screen.FieldTest -> go(Screen.Settings)
             else -> go(Screen.Home)
@@ -233,6 +263,11 @@ fun App(opened: String, clearOpen: () -> Unit) {
     val notifications =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { home() }
     LaunchedEffect(event?.id, opened) {
+        if (opened.startsWith("miss-")) {
+            missed()
+            clearOpen()
+            return@LaunchedEffect
+        }
         event?.let {
             if (opened == it.id) {
                 answer = ""
@@ -320,6 +355,18 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                     ::missed,
                                     { go(Screen.Settings) },
                                     engine::simulateKnock,
+                                    { go(Screen.Hearing) },
+                                    {
+                                        go(
+                                            if (engine.rooms.progress.value != null) Screen.RoomLive
+                                            else Screen.RoomSetup
+                                        )
+                                    },
+                                    {
+                                        profileName = it
+                                        profileFrom = Screen.Home
+                                        go(Screen.Profile)
+                                    },
                                 )
                             Screen.Welcome,
                             Screen.Microphone,
@@ -377,6 +424,11 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                         },
                                         ::teach,
                                         ::startTeach,
+                                        {
+                                            profileName = it
+                                            profileFrom = Screen.Settings
+                                            go(Screen.Profile)
+                                        },
                                         engine::simulateKnock,
                                         { go(Screen.Welcome) },
                                         { go(Screen.Masks) },
@@ -394,6 +446,7 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                     ::back,
                                     { toggle() },
                                     { if (engine.field.available) go(Screen.SelfTest) },
+                                    { go(Screen.RoomList) },
                                     message.ifEmpty { captureError },
                                 )
                             Screen.SelfTest ->
@@ -446,26 +499,42 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                         }
                                     }
                                 }
-                            Screen.Done -> SoundAdded(name) { go(Screen.Home) }
+                            Screen.Done ->
+                                SoundAdded(name, { go(Screen.Hearing) }) { go(Screen.Home) }
                             Screen.History -> HistoryScreen(records, message, ::missed)
                             Screen.Missed ->
-                                MissedSound(
-                                    names,
-                                    engine.listening.hasHeld(heldId),
-                                    held,
-                                    ::back,
-                                    { go(Screen.Home) },
-                                ) { selected ->
-                                    engine.scope.launch {
-                                        if (engine.listening.saveHeld(heldId, selected, heldAt)) {
-                                            go(Screen.History)
-                                            message = "Saved missed sound."
-                                        } else {
-                                            go(Screen.History)
-                                            message = "Could not save the held recording."
-                                        }
-                                    }
+                                MissedReview(engine, heldId, heldAt, ::back) {
+                                    go(Screen.History)
+                                    message = "Miss recorded."
                                 }
+                            Screen.Profile -> ProfileScreen(engine, profileName, ::back)
+                            Screen.Hearing ->
+                                HearingScreen(
+                                    engine,
+                                    ::back,
+                                    { toggle() },
+                                    message.ifEmpty { captureError },
+                                )
+                            Screen.RoomList ->
+                                RoomLibrary(
+                                    engine,
+                                    ::back,
+                                    { go(Screen.RoomSetup) },
+                                    {
+                                        roomFolder = it
+                                        go(Screen.RoomReport)
+                                    },
+                                    { go(Screen.RoomLive) },
+                                )
+                            Screen.RoomSetup ->
+                                RoomSetupScreen(engine, ::back) { go(Screen.RoomLive) }
+                            Screen.RoomLive ->
+                                RoomLive(engine, ::back) {
+                                    roomFolder = it
+                                    go(Screen.RoomReport)
+                                }
+                            Screen.RoomReport ->
+                                RoomReport(engine, roomFolder, ::back) { go(Screen.RoomSetup) }
                             Screen.Banner ->
                                 event?.let {
                                     Film(

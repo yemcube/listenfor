@@ -38,7 +38,7 @@ fun HistoryScreen(records: List<Entry>, message: String, missed: () -> Unit) {
                 color = p.muted,
             )
         }
-        Action("Missed one?", R.drawable.ic_plus, ButtonKind.Secondary, click = missed)
+        Action("Missed a sound", R.drawable.ic_plus, ButtonKind.Secondary, click = missed)
         if (message.isNotEmpty()) Label(message, color = p.accent)
         Column(Modifier.entrance()) {
             val rows = if (expanded) alerts else alerts.take(4)
@@ -105,70 +105,5 @@ fun HistoryScreen(records: List<Entry>, message: String, missed: () -> Unit) {
                     }
                 }
             }
-    }
-}
-
-@Composable
-fun MissedSound(
-    names: List<String>,
-    live: Boolean,
-    held: Int,
-    back: () -> Unit,
-    home: () -> Unit,
-    save: (String) -> Unit,
-) {
-    var selected by rememberSaveable { mutableStateOf(names.first()) }
-    var open by remember { mutableStateOf(false) }
-    val length = "$held second" + if (held == 1) "" else "s"
-    Page(
-        footer = {
-            if (live)
-                Action("Save last $length", R.drawable.ic_check, kind = Touch.Confirm) {
-                    save(selected)
-                }
-            else Action("Go to Home", R.drawable.ic_home, click = home)
-            Action("Cancel", style = ButtonKind.Link, click = back)
-        }
-    ) {
-        Back("History", back)
-        Title(
-            "Missed a sound?",
-            if (live)
-                "We’ve held the last $length from your phone’s microphone. Which sound did you hear?"
-            else "The last 30 seconds are available while Listen For is listening.",
-        )
-        if (live)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Label("Which sound?")
-                Box {
-                    Row(
-                        Modifier.fillMaxWidth()
-                            .background(p.panel, corner)
-                            .border(1.dp, p.line, corner)
-                            .touch { open = true }
-                            .heightIn(min = 52.dp)
-                            .padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Label(selected, mod = Modifier.weight(1f))
-                        Glyph(R.drawable.ic_down, size = 16)
-                    }
-                    DropdownMenu(open, { open = false }, containerColor = p.panel) {
-                        names.forEach { n ->
-                            Box(
-                                Modifier.fillMaxWidth()
-                                    .touch {
-                                        selected = n
-                                        open = false
-                                    }
-                                    .padding(16.dp)
-                            ) {
-                                Label(n)
-                            }
-                        }
-                    }
-                }
-            }
-        Note(R.drawable.ic_mic, "Saved audio stays on this phone.")
     }
 }

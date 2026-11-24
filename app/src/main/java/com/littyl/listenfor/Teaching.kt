@@ -122,10 +122,11 @@ fun NameSound(
 }
 
 @Composable
-fun SoundAdded(name: String, home: () -> Unit) {
+fun SoundAdded(name: String, test: () -> Unit, home: () -> Unit) {
     Page(footer = { Action("Back to Home", R.drawable.ic_home, click = home) }) {
         Back("Teach a sound", home)
         Door(Engraving.Idle, Modifier.fillMaxWidth().aspectRatio(400f / 199f).clip(corner))
+        Action("Test it from your seat", R.drawable.ic_ear, ButtonKind.Secondary, click = test)
         Title("Sound added.", "$name is saved and armed. Start listening on Home to hear alerts.")
         Column {
             Row(

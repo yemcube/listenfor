@@ -19,11 +19,19 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun Choice(s: String, desc: String, active: Boolean, choose: () -> Unit) {
+internal fun Choice(
+    s: String,
+    desc: String,
+    active: Boolean,
+    multiple: Boolean = false,
+    choose: () -> Unit,
+) {
     Row(
         Modifier.fillMaxWidth()
-            .semantics { selected = active }
-            .touch(Touch.On, Role.RadioButton, choose)
+            .semantics {
+                if (multiple) toggleableState = ToggleableState(active) else selected = active
+            }
+            .touch(Touch.On, if (multiple) Role.Checkbox else Role.RadioButton, choose)
             .heightIn(min = if (desc.isEmpty()) 48.dp else 64.dp)
             .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -82,6 +90,7 @@ fun SettingsScreen(
     enable: (String, Boolean) -> Unit,
     teach: () -> Unit,
     reteach: (String) -> Unit,
+    profile: (String) -> Unit,
     preview: () -> Unit,
     onboarding: () -> Unit,
     masks: () -> Unit,
@@ -133,14 +142,13 @@ fun SettingsScreen(
             Gap(8)
             Action("Preview an alert", R.drawable.ic_play, ButtonKind.Secondary, click = preview)
         }
-        if (unlocked)
-            Action(
-                "Field test",
-                R.drawable.ic_mic,
-                ButtonKind.Secondary,
-                titleKey = "field",
-                click = fieldTest,
-            )
+        Action(
+            "Field test",
+            R.drawable.ic_mic,
+            ButtonKind.Secondary,
+            titleKey = "field",
+            click = fieldTest,
+        )
         Column(Modifier.entrance()) {
             Group("Sounds")
             Gap(8)
@@ -169,6 +177,7 @@ fun SettingsScreen(
                         )
                     }
                 }
+                Action("$name sensitivity", style = ButtonKind.Link, full = false) { profile(name) }
                 if (name !in detectableSounds) {
                     if (context.engine.profiles.info(name)?.needsExamples == true)
                         Label("This profile needs three clear examples.", color = p.muted)
@@ -209,7 +218,7 @@ fun SettingsScreen(
             Group("Privacy")
             Gap(16)
             Label(
-                "Sound is checked on this phone. Only the field-test Export action shares saved test files. No account or internet needed.",
+                "Sound is checked on this phone. You choose when to share a recording or diagnostics. No account or internet needed.",
                 color = p.muted,
             )
             Gap(8)

@@ -87,6 +87,9 @@ fun Home(
     missed: () -> Unit,
     settings: () -> Unit,
     simulate: () -> Unit,
+    hearing: () -> Unit,
+    room: () -> Unit,
+    profile: (String) -> Unit,
 ) {
     val live = session != null
     val ratio by
@@ -101,7 +104,7 @@ fun Home(
             if (live)
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Action(
-                        "Missed one?",
+                        "Missed a sound",
                         R.drawable.ic_plus,
                         ButtonKind.Link,
                         full = false,
@@ -115,12 +118,6 @@ fun Home(
                             click = simulate,
                         )
                 }
-            Action(
-                if (live) "Stop listening" else "Start listening",
-                if (live) R.drawable.ic_stop else R.drawable.ic_play,
-                kind = if (live) Touch.Off else Touch.On,
-                click = toggle,
-            )
             Note(
                 if (live) R.drawable.ic_battery else R.drawable.ic_head,
                 if (live) "The mic uses battery while listening."
@@ -168,7 +165,15 @@ fun Home(
                 if (session != null) Elapsed(session, ink) else Label("Off", 14, ink, true)
             }
         }
+        Action(
+            if (live) "Stop listening" else "Start listening",
+            if (live) R.drawable.ic_stop else R.drawable.ic_play,
+            kind = if (live) Touch.Off else Touch.On,
+            click = toggle,
+        )
         if (message.isNotEmpty()) Label(message, color = p.accent)
+        Action("Hearing check", R.drawable.ic_ear, ButtonKind.Secondary, click = hearing)
+        Action("Train at your seat", R.drawable.ic_mic, ButtonKind.Secondary, click = room)
         Column(Modifier.entrance()) {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
@@ -190,7 +195,8 @@ fun Home(
             ) {
                 armed.forEach {
                     Row(
-                        Modifier.background(p.panel, RoundedCornerShape(8.dp))
+                        Modifier.touch { profile(it) }
+                            .background(p.panel, RoundedCornerShape(8.dp))
                             .border(1.dp, p.line, RoundedCornerShape(8.dp))
                             .heightIn(min = 48.dp)
                             .padding(horizontal = 16.dp, vertical = 8.dp),
