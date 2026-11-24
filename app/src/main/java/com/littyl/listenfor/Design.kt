@@ -6,6 +6,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -153,6 +154,7 @@ fun Action(
     kind: Touch = Touch.Tap,
     full: Boolean = true,
     titleKey: String? = null,
+    enabled: Boolean = true,
     click: () -> Unit,
 ) {
     val color =
@@ -170,7 +172,11 @@ fun Action(
             ButtonKind.Link -> m
         }
     Row(
-        m.touch(kind, click = click)
+        m.then(
+                if (enabled) Modifier.touch(kind, click = click)
+                else Modifier.semantics { disabled() }
+            )
+            .then(if (enabled) Modifier else Modifier.alpha(.55f))
             .heightIn(min = if (style == ButtonKind.Link) 48.dp else 56.dp)
             .padding(horizontal = if (full) 12.dp else 6.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),

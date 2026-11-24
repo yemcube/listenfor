@@ -110,8 +110,9 @@ private val LocalEntrance = staticCompositionLocalOf<Entrance?> { null }
 
 fun Modifier.entrance(): Modifier = composed {
     val entrance = LocalEntrance.current
-    val position = remember(entrance) { entrance?.next() ?: -1 }
-    if (Reduced.current || position < 0) return@composed this
+    val reduced = Reduced.current
+    val position = remember(entrance, reduced) { if (reduced) -1 else entrance?.next() ?: -1 }
+    if (position < 0) return@composed this
     val progress = remember { Animatable(0f) }
     LaunchedEffect(progress) {
         kotlinx.coroutines.delay(40L + 38L * position.coerceAtMost(8))

@@ -36,6 +36,7 @@ enum class Screen {
     Banner,
     Alert,
     Masks,
+    FieldTest,
 }
 
 private val Screen.depth: Int
@@ -49,6 +50,7 @@ private val Screen.depth: Int
             Screen.Microphone,
             Screen.Missed,
             Screen.Masks,
+            Screen.FieldTest,
             Screen.Banner -> 2
             Screen.Example,
             Screen.Notifications,
@@ -140,6 +142,7 @@ fun App(opened: String, clearOpen: () -> Unit) {
     var teachingGrant by rememberSaveable { mutableStateOf(false) }
     val captureError by engine.listening.error.collectAsStateWithLifecycle()
     val session by engine.listening.session.collectAsStateWithLifecycle()
+    val settingsState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     val names by engine.profiles.names.collectAsStateWithLifecycle()
     val disabled by engine.profiles.disabled.collectAsStateWithLifecycle()
     val records by engine.history.records.collectAsStateWithLifecycle(emptyList())
@@ -191,7 +194,8 @@ fun App(opened: String, clearOpen: () -> Unit) {
             }
             Screen.Banner,
             Screen.Alert -> resume()
-            Screen.Masks -> go(Screen.Settings)
+            Screen.Masks,
+            Screen.FieldTest -> go(Screen.Settings)
             else -> go(Screen.Home)
         }
     }
@@ -219,7 +223,10 @@ fun App(opened: String, clearOpen: () -> Unit) {
             } else if (it.id.startsWith("preview-") && it.id != savedEventId) {
                 savedEventId = it.id
                 answer = ""
-                go(if (engine.presenter.strongAlert && !fallbackPreview) Screen.Alert else Screen.Banner)
+                go(
+                    if (engine.presenter.strongAlert && !fallbackPreview) Screen.Alert
+                    else Screen.Banner
+                )
             }
         }
             ?: run {
@@ -321,42 +328,52 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                     },
                                 )
                             Screen.Settings ->
-                                SettingsScreen(
-                                    strong,
-                                    {
-                                        strong = it
-                                        prefs.edit().putBoolean("strong", it).apply()
-                                    },
-                                    playback,
-                                    {
-                                        playback = it
-                                        prefs.edit().putString("playback", it).apply()
-                                    },
-                                    sensitivity,
-                                    {
-                                        sensitivity = it
-                                        prefs.edit().putInt("sensitivity", it).apply()
-                                    },
-                                    names,
-                                    disabled,
-                                    { n, on ->
-                                        engine.profiles.enable(n, on)
-                                        if (
-                                            detectableSounds.all {
-                                                it in engine.profiles.disabled.value
-                                            }
-                                        )
-                                            changeSession(activity, false)
-                                    },
-                                    ::teach,
-                                    engine::simulateKnock,
-                                    { go(Screen.Welcome) },
-                                    { go(Screen.Masks) },
-                                    {
-                                        fallbackPreview = true
-                                        engine.simulateKnock()
-                                    },
-                                    message,
+                                settingsState.SaveableStateProvider("settings") {
+                                    SettingsScreen(
+                                        strong,
+                                        {
+                                            strong = it
+                                            prefs.edit().putBoolean("strong", it).apply()
+                                        },
+                                        playback,
+                                        {
+                                            playback = it
+                                            prefs.edit().putString("playback", it).apply()
+                                        },
+                                        sensitivity,
+                                        {
+                                            sensitivity = it
+                                            prefs.edit().putInt("sensitivity", it).apply()
+                                        },
+                                        names,
+                                        disabled,
+                                        { n, on ->
+                                            engine.profiles.enable(n, on)
+                                            if (
+                                                detectableSounds.all {
+                                                    it in engine.profiles.disabled.value
+                                                }
+                                            )
+                                                changeSession(activity, false)
+                                        },
+                                        ::teach,
+                                        engine::simulateKnock,
+                                        { go(Screen.Welcome) },
+                                        { go(Screen.Masks) },
+                                        { go(Screen.FieldTest) },
+                                        {
+                                            fallbackPreview = true
+                                            engine.simulateKnock()
+                                        },
+                                        message,
+                                    )
+                                }
+                            Screen.FieldTest ->
+                                FieldTestScreen(
+                                    engine,
+                                    ::back,
+                                    ::toggle,
+                                    message.ifEmpty { captureError },
                                 )
                             Screen.Teach ->
                                 NameSound(

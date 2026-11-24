@@ -84,10 +84,14 @@ fun SettingsScreen(
     preview: () -> Unit,
     onboarding: () -> Unit,
     masks: () -> Unit,
+    fieldTest: () -> Unit,
     fallback: () -> Unit,
     message: String,
 ) {
     val context = LocalContext.current
+    val prefs = context.engine.preferences
+    var unlocked by remember { mutableStateOf(context.engine.field.available) }
+    var versionTaps by remember { mutableIntStateOf(0) }
     Page {
         Title("Settings.")
         if (message.isNotEmpty()) Label(message, color = p.accent)
@@ -128,6 +132,14 @@ fun SettingsScreen(
             Gap(8)
             Action("Preview an alert", R.drawable.ic_play, ButtonKind.Secondary, click = preview)
         }
+        if (unlocked)
+            Action(
+                "Field test",
+                R.drawable.ic_mic,
+                ButtonKind.Secondary,
+                titleKey = "field",
+                click = fieldTest,
+            )
         Column(Modifier.entrance()) {
             Group("Sounds")
             Gap(8)
@@ -203,11 +215,27 @@ fun SettingsScreen(
             Group("Privacy")
             Gap(16)
             Label(
-                "Sound is checked on this phone. Examples, saved clips and your answers stay here. No account or internet needed.",
+                "Sound is checked on this phone. Only the field-test Export action shares saved test files. No account or internet needed.",
                 color = p.muted,
             )
             Gap(8)
             Label("Free and open source.", 14, p.muted)
+            val version = "Version ${BuildConfig.VERSION_NAME}"
+            if (BuildConfig.DEBUG) Label(version, 14, p.muted)
+            else
+                Action(version, style = ButtonKind.Link, full = false) {
+                    if (++versionTaps == 7) {
+                        versionTaps = 0
+                        unlocked = !unlocked
+                        prefs.edit().putBoolean("fieldTest", unlocked).apply()
+                        android.widget.Toast.makeText(
+                                context,
+                                if (unlocked) "Field test enabled" else "Field test hidden",
+                                android.widget.Toast.LENGTH_SHORT,
+                            )
+                            .show()
+                    }
+                }
         }
         Column(Modifier.entrance()) {
             Line()
