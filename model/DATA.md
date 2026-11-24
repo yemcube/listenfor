@@ -1,3 +1,35 @@
+# M3 benchmark, weights and attribution
+
+M3 trains only on the M2 training partition. Each household window belongs to a training source with an already locked CC0 or CC BY recording. Of 36,529 noisy or dry training windows, 9,414 household windows receive only soft teacher supervision. The trainer ignores their hard labels. The remaining windows include simulated room paths and noise, clean original timing, and supervised background. EfficientAT MN20 supplies all 527 temperature-softened class targets from the strongest two-second clean excerpt for each of 1,806 training recordings. Mixed-door schedules and background-only pieces of a positive scene receive hard labels alone. The external collections below supply zero weight updates, generic calibration examples or global profile thresholds. Public pretrained taggers can have undocumented overlap with public internet recordings.
+
+### Door benchmark
+
+The audit covers every M2 held-out positive. Include a recorded human knock on a door panel or an installed residential visitor bell, including a genuine mechanical buzzer, damaged bell or unusual installed chime. Exclude uncertain surfaces, foley substitutions, tool impacts, mixed actions that make the selected segment uncertain, and derivative pitch, length or distance edits. The strict programmed subset also requires every scheduled impact to originate in the audited recording. A genuine recording with hits borrowed from another source remains eligible for source-level review. Seven M2 schedules have multiple donors. Six of these otherwise pass review.
+
+| Label | Old recordings | Failed source audit | Accepted sources | Single-source curated schedules |
+|---|---:|---:|---:|---:|
+| Knock | 32 | 9 | 23 | 17 |
+| Doorbell | 46 | 23 | 23 | 23 |
+
+The ledger links each Freesound recording and stores the title, tags, uploader, reason, SHA-256 of the description, donor IDs, selected offsets and acoustic measurements. Human-readable source descriptions remain in the original metadata cache. Crest factor and dominant-bin power fraction describe the selected signal. Separate pretrained MN20 and DyMN10 scans score two-second source segments at one-second strides including the end. The ledger flags agreement below 0.10 and records the best segment and rank for each. These flags prompt review. They never disqualify a documented installation by score. This preserves difficult mechanical bells. The independent-source claim depends on uploader descriptions, and the review does not establish the identity of every physical door by listening or field inspection. [Audit decisions](m3-door-audit.csv) · [Audit implementation](m3_audit.py)
+
+### External research evaluation
+
+* Karol J. Piczak's **ESC-50** contributes the four complete categories door_wood_knock, footsteps, clock_tick and mouse_click, 40 excerpts each. The collection license is CC BY-NC 3.0. The published attribution file resolves recording IDs, original creators and individual licenses. The independent slice removes training/validation recording IDs, training/validation uploaders and unresolved uploaders. It retains 14 knocks, 14 footsteps, 25 clocks and 22 mouse clicks. The remainder is marked separately. Lettered excerpts from one Freesound source can share a performance. [Publisher and attribution](https://github.com/karolpiczak/ESC-50/tree/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6)
+* Javier Naranjo-Alcazar, Sergi Perez-Castanos, Pedro Zuccarello, Maximo Cobos and Jose J. Lopez's **Visualfy** release is CC BY 4.0. The archive contains 960 pattern recordings and 400 unwanted recordings. The pattern IDs identify repeatable alarms and do not map each ID to a visitor bell. M3 reports them as an auxiliary identity task. For each of 24 IDs, enroll the first one or three sorted takes and query takes 4–40 for both conditions. The unwanted categories form ten independent negative streams. All audio stays in the evaluation cache. [Publisher and license](https://zenodo.org/records/3689288) · [Authors' description of classes](https://arxiv.org/abs/2002.11561)
+* **AID** provides additional anechoic household interferers. Use the RHODE_NT1 microphone only, excluding unidentified “misc” sounds, so three microphones on one excitation do not triple the denominator. The Zenodo record lists CC BY 4.0, while the archive's LICENSE specifies CC BY-NC-SA 4.0. Apply the more restrictive archive terms for this noncommercial research comparison. Redistribute no audio or derived recordings. [AID publisher record](https://zenodo.org/records/6974033)
+* CHiME-Home, DEMAND and the frozen household reels retain the M2 roles and attributions below. The global false-alert benchmark uses the identical 5.33 hours across releases. External short-clip exposure is reported separately. [External members and hashes](m3-external.csv) · [Stream results](metrics/m3-external-events.csv)
+
+### Tagger and release rights
+
+| Model | Terms and use |
+|---|---|
+| EfficientAT MN10, DyMN10 and MN20 | Florian Schmid's official GitHub project and release assets, repository MIT license. No separate checkpoint license is stated. M3 probes all three, and distills MN20 outputs into the student. Retain the MIT notice. [Official release](https://github.com/fschmid56/EfficientAT/releases/tag/v0.0.1) · [License](artifacts/LICENSE-EFFICIENTAT.txt) |
+| PANNs CNN14 and MobileNetV2 | Qiuqiang Kong and coauthors, CC BY 4.0 on the Zenodo weights. Original 32 kHz / 64 mel frontend for zero-shot probing. V3 also includes the previously adapted MobileNetV1. [Weight license](https://zenodo.org/records/3987831) · [Attribution](artifacts/NOTICE.txt) |
+| Google YAMNet | Apache 2.0 classification LiteRT model. Use the embedded 521-class label map. [Official model](https://www.kaggle.com/models/google/yamnet/tfLite/classification-tflite/1) · [License](artifacts/LICENSE-YAMNET.txt) |
+
+Personal door tests use the 12 separate lever-bell recordings in the same 1890 house and the four numbered door-knock WAVs by mark646. The latter are a same-door proxy from one recording series. Physical device identity is inferred from the series. No edited pitch variants, donated hits or copies of a query waveform enter its enrollment. The feedback experiment treats alerts in separate validation negative streams as simulated wrong-alert responses. No owner response or owner recording enters these figures.
+
 # M2 audio, model rights and attribution
 
 M2 joins on Freesound recording ID before assigning any role. A deterministic uploader partition applies across collections and roles. The lab checks case-folded uploader names, recording IDs and byte hashes across all three splits. Every hit donor, background and room response comes from the same split as the event. An identified remix of a recording in the collection was excluded. Similar takes and undocumented derivatives are still possible.
