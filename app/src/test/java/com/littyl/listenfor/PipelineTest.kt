@@ -8,11 +8,25 @@ import org.junit.Test
 
 class PipelineTest {
     @Test
+    fun rearmRequiresThreeConsecutiveStrictlyQuietHopsAndInclusiveCooldown() {
+        val state = AlertState()
+        assertTrue(state.update(16000, 1f, 1.0))
+        for (end in listOf(19000L, 22000L)) assertFalse(state.update(end, 0f, 1.0))
+        assertFalse(state.update(25000, .4f, 1.0))
+        for (end in listOf(28000L, 31000L)) assertFalse(state.update(end, 0f, 1.0))
+        assertFalse(state.update(48000, 1f, 1.0))
+        for (end in listOf(51000L, 54000L, 57000L)) assertFalse(state.update(end, 0f, 1.0))
+        assertTrue(state.update(60000, 1f, 1.0))
+        for (end in listOf(63000L, 66000L, 69000L)) assertFalse(state.update(end, 0f, 1.0))
+        assertFalse(state.update(91999, 1f, 1.0))
+        assertTrue(state.update(92000, 1f, 1.0))
+    }
+
+    @Test
     fun marksFreezeMatchingSamplesAndFramesAcrossWraps() {
         val window = CaptureWindow(Session(0, 1000))
         val route = CaptureRoute("mic", "VOICE_RECOGNITION", 48000, false)
-        fun row(end: Long) =
-            TraceRow(end, 1000, "Knock", .6f, .65f, 2, true, "candidate", 1, true, null)
+        fun row(end: Long) = TraceRow(end, 1000, "Knock", .6f, .65, .8f, "candidate", 1, true, null)
         assertNull(window.mark("real-knock", route, 1))
         window.append(shortArrayOf(7, 8), listOf(row(1), row(2)))
         val first = window.mark("real-knock", route, 1)!!
@@ -27,27 +41,26 @@ class PipelineTest {
 
     @Test
     fun journalUsesFinalClassScoresAndRetainsGatedCandidatesAndCooldown() {
-        val thresholds = floatArrayOf(.65f, .8f)
+        val thresholds = doubleArrayOf(.65, .8)
         val frame =
             Decision(
                 32000,
-                floatArrayOf(.99f, .99f),
-                Evidence(listOf(2, 50), false, .8f),
-                listOf(Detection("Knock", 20000, 30000, 2, .82f, false)),
+                FloatArray(10).apply { this[1] = .8f },
+                listOf(Detection("Knock", .82f, false)),
                 floatArrayOf(.82f, .71f),
                 thresholds,
                 1,
             )
         val rows = frame.trace(1000, emptySet(), emptyList())
-        assertEquals(listOf("cooldown", "candidate"), rows.map { it.kind })
-        assertFalse(rows[1].gate)
+        assertEquals(listOf("suppressed", "candidate"), rows.map { it.kind })
+        assertEquals(0f, rows[1].physicalScore, 0f)
         assertEquals(3000L, rows[1].timeMs)
         assertEquals("disarmed", frame.trace(1000, setOf("Knock"), emptyList())[0].kind)
         val event = SoundEvent("Knock", 2, id = "1")
         val hit = frame.trace(1000, emptySet(), listOf(event))[0]
         assertEquals("alert", hit.kind)
         assertEquals("1", hit.eventId)
-        assertEquals(2, hit.impacts)
+        assertEquals(.8f, hit.physicalScore, 0f)
         assertEquals(
             "below",
             frame
@@ -119,31 +132,22 @@ class PipelineTest {
     }
 
     @Test
-    fun continuousEvidenceUpdatesOneIdentityAndRearmsAfterSilence() {
+    fun continuationsShareIdentityUntilTheDetectorEmitsAgain() {
         val episodes = Episodes(1000)
         val received = mutableListOf<SoundEvent>()
         fun frame(end: Long, present: Boolean, fire: Boolean = false) {
-            val hits =
-                if (present) listOf(Detection("Knock", end - 1000, end, 2, .9f, fire))
-                else emptyList()
+            val hits = if (present) listOf(Detection("Knock", .9f, fire)) else emptyList()
             episodes.advance(
-                Decision(
-                    end,
-                    floatArrayOf(),
-                    Evidence(emptyList(), false, 0f),
-                    hits,
-                    floatArrayOf(),
-                    floatArrayOf(),
-                    1,
-                ),
+                Decision(end, floatArrayOf(), hits, floatArrayOf(), doubleArrayOf(), 1),
                 { true },
                 received::add,
             )
         }
         frame(20000, true, true)
-        for (i in 1..10) frame(20000L + i * HOP, true, i == 9)
-        frame(80000, false)
-        frame(100000, true, true)
+        for (i in 1..10) frame(20000L + i * HOP, true, false)
+        // Three quiet hops rearm v2 before the one-second UI episode timeout.
+        for (i in 11..13) frame(20000L + i * HOP, false)
+        frame(20000L + 14 * HOP, true, true)
         assertEquals(2, received.count { !it.update })
         assertEquals(1, received.count { !it.stillHearing })
         assertEquals(2, received.distinctBy { it.id }.size)

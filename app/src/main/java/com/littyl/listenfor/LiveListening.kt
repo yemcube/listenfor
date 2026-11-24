@@ -19,7 +19,11 @@ internal class Episodes(private val wallStart: Long) {
 
     fun advance(frame: Decision, enabled: (String) -> Boolean, send: (SoundEvent) -> Unit) {
         for ((name, heard) in open.toMap()) {
-            if (frame.end - heard.end >= RATE || !enabled(name)) {
+            if (
+                frame.end - heard.end >= RATE ||
+                    !enabled(name) ||
+                    frame.heard.any { it.name == name && it.fire }
+            ) {
                 send(heard.event.copy(stillHearing = false, update = true))
                 open.remove(name)
             }
@@ -28,18 +32,17 @@ internal class Episodes(private val wallStart: Long) {
             if (!enabled(hit.name)) continue
             val previous = open[hit.name]?.event
             if (previous == null && !hit.fire) continue
-            val latest = wallStart + hit.last * 1000 / RATE
+            val latest = wallStart + frame.end * 1000 / RATE
             val event =
                 previous?.copy(
                     lastAt = max(previous.lastAt, latest),
-                    count = max(previous.count, hit.count),
                     confidence = max(previous.confidence, hit.confidence),
                     update = true,
                 )
                     ?: SoundEvent(
                         hit.name,
-                        hit.count,
-                        wallStart + hit.first * 1000 / RATE,
+                        if (hit.name == "Knock") 0 else 1,
+                        latest,
                         lastAt = latest,
                         confidence = hit.confidence,
                     )
@@ -121,6 +124,8 @@ class LiveListening internal constructor(private val app: ListenFor) :
                                     app.scope.launch {
                                         if (token == generation) {
                                             app.field.recent.value = emptyList()
+                                            lastPosted = null
+                                            lastLatencyMs.value = null
                                             ring = samples
                                             current.value = started
                                         }
@@ -138,7 +143,7 @@ class LiveListening internal constructor(private val app: ListenFor) :
                                         if (!event.update)
                                             Log.i(
                                                 "ListenForEvent",
-                                                "${event.name} sample=${frame.end} elapsedMs=${SystemClock.elapsedRealtime()-elapsed} firstMs=${event.at - (current.value?.wallStart ?: event.at)} confidence=${event.confidence}",
+                                                "${event.name} sample=${frame.end} elapsedMs=${SystemClock.elapsedRealtime()-elapsed} decisionMs=${event.at - (current.value?.wallStart ?: event.at)} confidence=${event.confidence}",
                                             )
                                         app.scope.launch {
                                             if (token == generation) stream.emit(event)

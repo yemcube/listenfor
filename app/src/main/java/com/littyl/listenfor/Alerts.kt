@@ -24,7 +24,12 @@ private val SoundEvent.headline: String
 private val SoundEvent.evidence: String
     get() =
         when (name) {
-            "Knock" -> if (count == 1) "1 knock" else "$count knocks"
+            "Knock" ->
+                when (count) {
+                    0 -> "Knock series"
+                    1 -> "1 knock"
+                    else -> "$count knocks"
+                }
             else -> if (count == 1) name else "$name × $count"
         }
 private val SoundEvent.rejectLabel: String

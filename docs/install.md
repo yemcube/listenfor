@@ -1,6 +1,6 @@
 # Install Listen For on your Android phone
 
-Use the debug APK at [app/build/outputs/apk/debug/app-debug.apk](../app/build/outputs/apk/debug/app-debug.apk). It runs on Android 8.0 or newer and opens Field test under Settings. It uses the standard Android debug signing key and the package name `com.littyl.listenfor`. Installing it over an earlier build signed by the same key keeps your settings and saved audio.
+Use the debug APK at [app/build/outputs/apk/debug/app-debug.apk](../app/build/outputs/apk/debug/app-debug.apk). Version 0.3.1 (3) includes the experimental v2 detector. Check **Settings → Field test → Diagnostics → Detector** for `CONTRACT v2 / listener-v2.tflite`. It runs on Android 8.0 or newer and opens Field test under Settings. It uses the standard Android debug signing key and the package name `com.littyl.listenfor`. Installing it over an earlier build signed by the same key keeps your settings and saved audio.
 
 ## Copy the APK to the phone
 

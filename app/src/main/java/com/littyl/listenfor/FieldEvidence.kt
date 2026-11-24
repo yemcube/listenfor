@@ -29,9 +29,8 @@ internal data class TraceRow(
     val timeMs: Long,
     val name: String,
     val confidence: Float,
-    val threshold: Float,
-    val impacts: Int,
-    val gate: Boolean,
+    val threshold: Double,
+    val physicalScore: Float,
     val kind: String,
     val sensitivity: Int,
     val armed: Boolean,
@@ -43,9 +42,8 @@ internal data class TraceRow(
             .put("timeMs", timeMs)
             .put("class", name)
             .put("confidence", confidence.toDouble())
-            .put("threshold", threshold.toDouble())
-            .put("impactCount", impacts)
-            .put("gatePassed", gate)
+            .put("threshold", threshold)
+            .put("physicalScore", physicalScore.toDouble())
             .put("kind", kind)
             .put("armed", armed)
             .put("sensitivity", sensitivityNames[sensitivity])
@@ -67,7 +65,7 @@ internal fun Decision.trace(
                 event != null && !event.update -> "alert"
                 event != null -> "continuing"
                 hit != null && name in disabled -> "disarmed"
-                hit != null -> "cooldown"
+                hit != null -> "suppressed"
                 scores[i] >= thresholds[i] - CANDIDATE_MARGIN -> "candidate"
                 else -> "below"
             }
@@ -77,8 +75,7 @@ internal fun Decision.trace(
             name,
             scores[i],
             thresholds[i],
-            if (knock) evidence.rises.size else 0,
-            if (knock) evidence.rises.isNotEmpty() else evidence.tonal,
+            if (knock) raw[1] else raw[3] * minOf(1f, 1.5f * raw[2]),
             kind,
             sensitivity,
             name !in disabled,
@@ -95,8 +92,7 @@ internal fun Decision.trace(
                     event.name,
                     event.confidence,
                     thresholds[i],
-                    if (i == 0) event.count else 0,
-                    false,
+                    if (i == 0) raw[1] else raw[3] * minOf(1f, 1.5f * raw[2]),
                     "ended",
                     sensitivity,
                     event.name !in disabled,
@@ -157,7 +153,7 @@ internal class FieldEvidence(private val app: ListenFor) {
     private val archiveLock = Any()
     private val modelHash by lazy {
         val digest = MessageDigest.getInstance("SHA-256")
-        app.assets.open("detector/context.tflite").use { input ->
+        app.assets.open("detector/$MODEL_FILE").use { input ->
             val buf = ByteArray(65536)
             while (true) {
                 val n = input.read(buf)
@@ -189,7 +185,7 @@ internal class FieldEvidence(private val app: ListenFor) {
                 saveWav(File(stage, "$id.wav"), clip.pcm)
                 val json =
                     JSONObject()
-                        .put("schemaVersion", 1)
+                        .put("schemaVersion", 2)
                         .put("label", clip.label)
                         .put("markedAtMs", clip.at)
                         .put("sessionStartMs", clip.sessionStart)
@@ -199,7 +195,7 @@ internal class FieldEvidence(private val app: ListenFor) {
                         .put("sensitivity", sensitivityNames[clip.sensitivity])
                         .put("appVersion", BuildConfig.VERSION_NAME)
                         .put("appVersionCode", BuildConfig.VERSION_CODE)
-                        .put("modelVersion", "CONTRACT v1 / context.tflite")
+                        .put("modelVersion", MODEL_VERSION)
                         .put("modelSha256", modelHash)
                         .put("phoneModel", "${Build.MANUFACTURER} ${Build.MODEL}")
                         .put("micSource", clip.route.source)
@@ -212,9 +208,9 @@ internal class FieldEvidence(private val app: ListenFor) {
                                 JSONObject()
                                     .put("id", event.id)
                                     .put("class", event.name)
-                                    .put("onsetMs", event.at)
+                                    .put("decisionMs", event.at)
                                     .put("confidence", event.confidence.toDouble())
-                                    .put("count", event.count)
+                                    .put("count", event.count.takeIf { it > 0 } ?: JSONObject.NULL)
                             } ?: JSONObject.NULL,
                         )
                         .put("trace", JSONArray(clip.trace.map { it.json() }))

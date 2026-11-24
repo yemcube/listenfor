@@ -123,7 +123,7 @@ internal fun FieldTestScreen(app: ListenFor, back: () -> Unit, start: () -> Unit
             for (row in recent.take(4)) {
                 val score = String.format(Locale.getDefault(), "%.3f", row.confidence)
                 Label("${clock.format(Date(row.timeMs))} · ${row.name} · ${row.kind}", bold = true)
-                Label("$score confidence · ${row.impacts} impacts", 14, p.muted)
+                Label("$score confidence", 14, p.muted)
             }
             if (recent.size > 4) Label("Export includes the full log.", 14, p.muted)
         }
@@ -153,6 +153,7 @@ internal fun FieldTestScreen(app: ListenFor, back: () -> Unit, start: () -> Unit
                     14,
                     p.muted,
                 )
+            Reading("Detector", MODEL_VERSION)
             Reading("Input", route?.input ?: "Idle")
             Reading("Source", route?.source ?: "Idle")
             Reading("Capture rate", route?.let { "${it.rate} Hz" } ?: "Idle")
@@ -162,7 +163,7 @@ internal fun FieldTestScreen(app: ListenFor, back: () -> Unit, start: () -> Unit
             )
             Reading("Audio mode", mode)
             Reading("Media output", output)
-            Reading("Last alert latency", latency?.let { "$it ms" } ?: "No alert yet")
+            Reading("Decision to notification", latency?.let { "$it ms" } ?: "No alert yet")
         }
     }
 }

@@ -4,31 +4,26 @@ import android.content.Context
 import java.io.Closeable
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import kotlin.math.*
+import kotlin.math.min
+import kotlin.math.sqrt
 import org.json.JSONObject
 import org.tensorflow.lite.Interpreter
 
 internal const val RATE = 16_000
-internal const val WINDOW = 15_600
-internal const val HOP = 3_840
+internal const val WINDOW = 15_712
+internal const val HOP = 2_560
 internal const val COOLDOWN = 32_000
+internal const val MODEL_FILE = "listener-v2.tflite"
+internal const val MODEL_VERSION = "CONTRACT v2 / $MODEL_FILE"
 
-internal data class Detection(
-    val name: String,
-    val first: Long,
-    val last: Long,
-    val count: Int,
-    val confidence: Float,
-    val fire: Boolean,
-)
+internal data class Detection(val name: String, val confidence: Float, val fire: Boolean)
 
 internal data class Decision(
     val end: Long,
-    val semantic: FloatArray,
-    val evidence: Evidence,
+    val raw: FloatArray,
     val heard: List<Detection>,
     val scores: FloatArray,
-    val thresholds: FloatArray,
+    val thresholds: DoubleArray,
     val sensitivity: Int,
 )
 
@@ -36,12 +31,52 @@ internal interface Detector : Closeable {
     fun feed(pcm: ShortArray, length: Int, decide: (Decision) -> Unit)
 }
 
+internal class AlertState {
+    private var quiet = 10
+    private var lastAlert = -COOLDOWN.toLong()
+
+    fun update(end: Long, score: Float, threshold: Double): Boolean {
+        if (score < .4 * threshold) {
+            quiet = min(quiet + 1, 10)
+        } else if (quiet >= 3 && score >= threshold && end - lastAlert >= COOLDOWN) {
+            lastAlert = end
+            quiet = 0
+            return true
+        } else if (quiet < 3) {
+            quiet = 0
+        }
+        return false
+    }
+}
+
+/** The v2 settings select temporal group verification for both classes. */
+private class TemporalScore {
+    private val past = FloatArray(12)
+
+    fun update(physical: Float, mobile: Float, verifier: Float): Float {
+        val group = Math.cbrt((physical * mobile * verifier).toDouble()).toFloat()
+        val recent = sqrt(group * maxOf(past[10], past[11]))
+        val background = maxOf(past[0], past[1], past[2], past[3], past[4])
+        past.copyInto(past, 0, 1)
+        past[11] = group
+        return recent * (1f - .85f * background)
+    }
+}
+
 /** Each instance owns one uninterrupted stream. The interpreter stays on the capture worker. */
 internal class ModelDetector(context: Context, private val sensitivity: () -> Int) : Detector {
-    private fun floats(n: Int) = ByteBuffer.allocateDirect(n * 4).order(ByteOrder.nativeOrder())
-
+    private val thresholds =
+        context.assets.open("detector/settings-v2.json").bufferedReader().use {
+            val settings = JSONObject(it.readText())
+            val modes = settings.getJSONArray("modes")
+            require(modes.length() == 2 && (0..1).all { k -> modes.getString(k) == "temporal" })
+            sensitivityNames.map { name ->
+                val row = settings.getJSONArray(name)
+                DoubleArray(2) { k -> row.getDouble(k) }
+            }
+        }
     private val model =
-        context.assets.open("detector/context.tflite").use {
+        context.assets.open("detector/$MODEL_FILE").use {
             val bytes = it.readBytes()
             ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).apply {
                 put(bytes)
@@ -49,31 +84,15 @@ internal class ModelDetector(context: Context, private val sensitivity: () -> In
             }
         }
     private val net = Interpreter(model, Interpreter.Options().setNumThreads(1).setUseXNNPACK(true))
-    private val thresholds =
-        context.assets.open("detector/settings.json").bufferedReader().use {
-            val settings = JSONObject(it.readText())
-            listOf("Low", "Balanced", "High").map { name ->
-                val row = settings.getJSONArray(name)
-                FloatArray(2) { row.getDouble(it).toFloat() }
-            }
-        }
     private val window = FloatArray(WINDOW)
-    private val waveform = floats(WINDOW)
-    private val background = floats(1024)
-    private val contextScores = floats(3)
-    private val singleScores = floats(3)
-    private val embedding = floats(1024)
-    private val outputs = mapOf<Int, Any>(0 to contextScores, 1 to embedding, 2 to singleScores)
-    private val embeddings = Array(5) { FloatArray(1024) }
-    private val knockHistory = FloatArray(5)
-    private val previous = FloatArray(2)
-    private val lastFire = LongArray(2) { -COOLDOWN.toLong() }
-    private val gates = EvidenceGates()
+    private val outputs = arrayOf(FloatArray(10))
+    private val history = Array(2) { TemporalScore() }
+    private val alerts = Array(2) { AlertState() }
     private var filled = 0
     private var end = 0L
-    private var first = true
 
     override fun feed(pcm: ShortArray, length: Int, decide: (Decision) -> Unit) {
+        require(length in 0..pcm.size)
         var pos = 0
         while (pos < length) {
             val n = min(length - pos, WINDOW - filled)
@@ -89,74 +108,25 @@ internal class ModelDetector(context: Context, private val sensitivity: () -> In
         }
     }
 
-    private fun invoke() {
-        contextScores.clear()
-        embedding.clear()
-        singleScores.clear()
-        net.runForMultipleInputsOutputs(arrayOf(waveform, background), outputs)
-        embedding.rewind()
-    }
-
     private fun score(): Decision {
-        val gain = min(256f, .65f / max(1e-8f, window.maxOf { abs(it) }))
-        for (i in window.indices) waveform.putFloat(i * 4, window[i] * gain)
-        if (first) {
-            invoke()
-            for (row in embeddings) embedding.asFloatBuffer().get(row)
-        }
-        for (i in 0 until 1024) {
-            background.putFloat(
-                i * 4,
-                (embeddings[0][i] + embeddings[1][i] + embeddings[2][i]) / 3f,
-            )
-        }
-        invoke()
-        val oldest = embeddings[0]
-        embeddings.copyInto(embeddings, 0, 1)
-        embedding.asFloatBuffer().get(oldest)
-        embeddings[4] = oldest
-        val semantic =
-            floatArrayOf(
-                contextScores.getFloat(0).pow(.67f) * singleScores.getFloat(0).pow(.33f),
-                singleScores.getFloat(4),
-            )
+        net.run(window, outputs)
+        val raw = outputs[0].copyOf()
+        val tonal = raw[3] * min(1f, 1.5f * raw[2])
         val scores =
-            FloatArray(2) { if (first) semantic[it] else .8f * semantic[it] + .2f * previous[it] }
-        semantic.copyInto(previous)
-        val evidence = gates.evaluate(window)
-        if (first) knockHistory.fill(scores[0])
-        val prior = min(knockHistory[0], knockHistory[2])
-        knockHistory.copyInto(knockHistory, 0, 1)
-        knockHistory[4] = scores[0]
-        scores[0] *= (1f - prior) * evidence.pair
-        first = false
+            floatArrayOf(
+                history[0].update(raw[1], raw[4], raw[7]),
+                history[1].update(tonal, raw[5], raw[8]),
+            )
         val level = sensitivity().coerceIn(0, 2)
         val threshold = thresholds[level]
         val heard = buildList {
-            for (k in 0..1) {
-                val knock = k == 0
-                if (
-                    scores[k] < threshold[k] ||
-                        (if (knock) evidence.rises.isEmpty() else !evidence.tonal)
-                )
-                    continue
-                val fire = end - lastFire[k] >= COOLDOWN
-                if (fire) lastFire[k] = end
-                add(
-                    Detection(
-                        if (knock) "Knock" else "Doorbell",
-                        end - WINDOW +
-                            (if (knock) evidence.rises.first() * 160 else evidence.bellStart),
-                        end - WINDOW +
-                            (if (knock) evidence.rises.last() * 160 else evidence.bellEnd),
-                        if (knock) evidence.rises.size else 1,
-                        scores[k],
-                        fire,
-                    )
-                )
+            for (k in scores.indices) {
+                val fire = alerts[k].update(end, scores[k], threshold[k])
+                if (scores[k] >= threshold[k])
+                    add(Detection(if (k == 0) "Knock" else "Doorbell", scores[k], fire))
             }
         }
-        return Decision(end, semantic, evidence, heard, scores, threshold, level)
+        return Decision(end, raw, heard, scores, threshold, level)
     }
 
     override fun close() = net.close()
