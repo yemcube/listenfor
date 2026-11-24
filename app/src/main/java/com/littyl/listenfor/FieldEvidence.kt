@@ -57,7 +57,7 @@ internal fun Decision.trace(
 ): List<TraceRow> =
     scores.indices.map { i ->
         val knock = i == 0
-        val name = if (knock) "Knock" else "Doorbell"
+        val name = labels[i]
         val hit = heard.find { it.name == name }
         val event = events.find { it.name == name && it.stillHearing }
         val kind =
@@ -75,7 +75,7 @@ internal fun Decision.trace(
             name,
             scores[i],
             thresholds[i],
-            if (knock) raw[1] else raw[3] * minOf(1f, 1.5f * raw[2]),
+            if (i > 1) scores[i] else if (knock) raw[1] else raw[3] * minOf(1f, 1.5f * raw[2]),
             kind,
             sensitivity,
             name !in disabled,
@@ -85,14 +85,15 @@ internal fun Decision.trace(
         events
             .filter { !it.stillHearing }
             .map { event ->
-                val i = if (event.name == "Knock") 0 else 1
+                val i = labels.indexOf(event.name)
                 TraceRow(
                     end,
                     start + end * 1000 / RATE,
                     event.name,
                     event.confidence,
-                    thresholds[i],
-                    if (i == 0) raw[1] else raw[3] * minOf(1f, 1.5f * raw[2]),
+                    thresholds.getOrElse(i) { TONAL_CUT },
+                    if (i !in 0..1) event.confidence
+                    else if (i == 0) raw[1] else raw[3] * minOf(1f, 1.5f * raw[2]),
                     "ended",
                     sensitivity,
                     event.name !in disabled,
@@ -222,8 +223,96 @@ internal class FieldEvidence(private val app: ListenFor) {
                         StandardCopyOption.ATOMIC_MOVE,
                     )
                 }
+                if (clip.label == "wrong-alert") {
+                    val alert = clip.lastAlert
+                    val hit =
+                        clip.trace.lastOrNull { it.kind == "alert" && it.eventId == alert?.id }
+                    if (alert != null && hit != null && hit.name !in detectableSounds) {
+                        val end = (hit.end - (clip.end - clip.pcm.size)).toInt()
+                        if (end in WINDOW..clip.pcm.size)
+                            app.profiles.negative(
+                                hit.name,
+                                alert.id,
+                                clip.pcm.copyOfRange(end - WINDOW, end),
+                            )
+                    }
+                }
             } finally {
                 stage.deleteRecursively()
+            }
+        }
+
+    suspend fun diagnostics(): Intent =
+        withContext(Dispatchers.IO) {
+            val now = System.currentTimeMillis()
+            val since = now - 2 * 60 * 60 * 1000
+            val logs =
+                synchronized(archiveLock) {
+                    root
+                        .listFiles()
+                        .orEmpty()
+                        .filter { it.name.endsWith(".jsonl") && it.lastModified() >= since }
+                        .associateWith { it.length() }
+                }
+            val file = newFieldArchive(app, "listen-for-diagnostics-")
+            try {
+                ZipOutputStream(file.outputStream().buffered()).use { zip ->
+                    fun entry(path: String, data: String) {
+                        zip.putNextEntry(ZipEntry(path))
+                        zip.write(data.toByteArray())
+                        zip.closeEntry()
+                    }
+                    val device =
+                        JSONObject()
+                            .put("manufacturer", Build.MANUFACTURER)
+                            .put("model", Build.MODEL)
+                            .put("androidApi", Build.VERSION.SDK_INT)
+                            .put("appVersion", BuildConfig.VERSION_NAME)
+                            .put("modelSha256", modelHash)
+                            .put("personalContract", 4)
+                            .put("fromMs", since)
+                            .put("throughMs", now)
+                            .put("captureRate", app.listening.route.value?.rate)
+                            .put("input", app.listening.route.value?.input)
+                    entry("device.json", device.toString(2))
+                    zip.putNextEntry(ZipEntry("detector.jsonl"))
+                    for ((source, length) in logs) {
+                        var read = 0L
+                        source.bufferedReader().useLines { lines ->
+                            for (line in lines) {
+                                val bytes = (line + "\n").toByteArray()
+                                read += bytes.size
+                                if (read > length) break
+                                if (JSONObject(line).getLong("timeMs") in since..now)
+                                    zip.write(bytes)
+                            }
+                        }
+                    }
+                    zip.closeEntry()
+                    val metadata = JSONArray()
+                    app.profiles.visitExamples { profile, dir ->
+                        metadata.put(
+                            JSONObject()
+                                .put("name", profile.name)
+                                .put("id", profile.folder)
+                                .put("kind", if (profile.knock) "knock" else "tonal")
+                                .put("enabled", profile.name !in app.profiles.disabled.value)
+                                .put("negativeExamples", profile.wrong.size)
+                        )
+                        for (i in 1..3) {
+                            val wav = File(dir, "$i.wav")
+                            if (!wav.isFile) continue
+                            zip.putNextEntry(ZipEntry("examples/${profile.folder}/$i.wav"))
+                            wav.inputStream().use { it.copyTo(zip) }
+                            zip.closeEntry()
+                        }
+                    }
+                    entry("profiles.json", metadata.toString(2))
+                }
+                shareArchive(app, file, "Share diagnostics")
+            } catch (e: Exception) {
+                file.delete()
+                throw e
             }
         }
 

@@ -140,21 +140,28 @@ internal fun FieldTestScreen(
             }
             if (recent.size > 4) Label("Export includes the full log.", 14, p.muted)
         }
-        Action("Export", R.drawable.ic_arrow, ButtonKind.Secondary, enabled = !busy) {
-            scope.launch {
-                field.busy.value = true
-                try {
-                    val chooser = field.export()
-                    context.startActivity(chooser)
-                    field.notice.value = ""
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: IOException) {
-                    field.notice.value = e.localizedMessage ?: "Could not create the zip."
-                } catch (_: android.content.ActivityNotFoundException) {
-                    field.notice.value = "Android sharing is unavailable."
-                } finally {
-                    field.busy.value = false
+        for (diagnostics in listOf(true, false)) {
+            Action(
+                if (diagnostics) "Share diagnostics" else "Export field clips",
+                R.drawable.ic_arrow,
+                ButtonKind.Secondary,
+                enabled = !busy,
+            ) {
+                scope.launch {
+                    field.busy.value = true
+                    try {
+                        val chooser = if (diagnostics) field.diagnostics() else field.export()
+                        context.startActivity(chooser)
+                        field.notice.value = ""
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: IOException) {
+                        field.notice.value = e.localizedMessage ?: "Could not create the zip."
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        field.notice.value = "Android sharing is unavailable."
+                    } finally {
+                        field.busy.value = false
+                    }
                 }
             }
         }
