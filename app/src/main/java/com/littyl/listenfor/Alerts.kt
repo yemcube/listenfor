@@ -13,11 +13,32 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
+
+private val SoundEvent.headline: String
+    get() =
+        when (name) {
+            "Knock" -> "Someone’s knocking"
+            "Doorbell" -> "Your doorbell rang"
+            else -> name
+        }
+private val SoundEvent.evidence: String
+    get() =
+        when (name) {
+            "Knock" -> if (count == 1) "1 knock" else "$count knocks"
+            else -> if (count == 1) name else "$name × $count"
+        }
+private val SoundEvent.rejectLabel: String
+    get() = if (name == "Knock") "Not a knock" else "False alert"
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Film(playback: String, open: () -> Unit, wrong: () -> Unit, resume: () -> Unit) {
+fun Film(
+    event: SoundEvent,
+    playback: String,
+    open: () -> Unit,
+    wrong: () -> Unit,
+    resume: () -> Unit,
+) {
     val card = if (p.dark) hex(0x282A2E) else hex(0xFBFBFD)
     val ink = if (p.dark) hex(0xF5F5F7) else hex(0x191B20)
     Box(Modifier.fillMaxSize()) {
@@ -67,9 +88,10 @@ fun Film(playback: String, open: () -> Unit, wrong: () -> Unit, resume: () -> Un
                 Column(
                     Modifier.fillMaxWidth().touch(click = open).padding(start = 28.dp, top = 8.dp)
                 ) {
-                    Label("Someone’s knocking", 17, ink, true)
+                    Label(event.headline, 17, ink, true)
                     Label(
-                        "3 knocks · " +
+                        event.evidence +
+                            " · " +
                             when (playback) {
                                 "Vibrate only" -> "vibration only"
                                 "Lower volume + chime" -> "volume lowered"
@@ -80,17 +102,17 @@ fun Film(playback: String, open: () -> Unit, wrong: () -> Unit, resume: () -> Un
                     )
                 }
                 FlowRow(Modifier.padding(start = 20.dp)) {
-                    listOf("Open" to open, "Not a knock" to wrong, "Resume" to resume).forEach {
-                        (s, click) ->
-                        Box(
-                            Modifier.touch(click = click)
-                                .heightIn(min = 48.dp)
-                                .padding(horizontal = 8.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Label(s, 14, p.accent, true)
+                    listOf("Open" to open, event.rejectLabel to wrong, "Resume" to resume)
+                        .forEach { (s, click) ->
+                            Box(
+                                Modifier.touch(click = click)
+                                    .heightIn(min = 48.dp)
+                                    .padding(horizontal = 8.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Label(s, 14, p.accent, true)
+                            }
                         }
-                    }
                 }
             }
         }
@@ -117,12 +139,6 @@ fun Alert(
     feedback: (String) -> Unit,
     resume: () -> Unit,
 ) {
-    val age = System.currentTimeMillis() - event.at
-    var hearing by remember(event.id) { mutableStateOf(age < 18000) }
-    LaunchedEffect(event.id) {
-        delay((18000 - age).coerceAtLeast(0))
-        hearing = false
-    }
     val pulse = remember(event.id) { Animatable(1f) }
     val reduce = Reduced.current
     LaunchedEffect(event.id, strong, reduce) {
@@ -138,10 +154,15 @@ fun Alert(
         Page(
             gap = 16,
             footer = {
-                Action("Yes, that’s my door", R.drawable.ic_check, kind = Touch.Confirm) {
+                Action(
+                    if (event.name in listOf("Knock", "Doorbell")) "Yes, that’s my door"
+                    else "Yes, that’s right",
+                    R.drawable.ic_check,
+                    kind = Touch.Confirm,
+                ) {
                     feedback("Yes")
                 }
-                Action("Not a knock", R.drawable.ic_no, ButtonKind.Secondary, Touch.Reject) {
+                Action(event.rejectLabel, R.drawable.ic_no, ButtonKind.Secondary, Touch.Reject) {
                     feedback("No")
                 }
                 Action("Resume", R.drawable.ic_play, ButtonKind.Link, click = resume)
@@ -173,19 +194,24 @@ fun Alert(
                         Glyph(if (strong) R.drawable.ic_vibe else R.drawable.ic_bell, ink, 16)
                         Label(if (strong) "Strong alert" else "Gentle alert", 14, ink, true)
                     }
-                    Label("Someone’s\nknocking.", if (largeType) 36 else 56, ink, serif = true)
+                    Label(
+                        if (event.name == "Knock") "Someone’s\nknocking." else event.headline,
+                        if (largeType) 36 else 56,
+                        ink,
+                        serif = true,
+                    )
                     if (!largeType) Gap(0)
                 }
             }
             Column(Modifier.fillMaxWidth().background(p.bg)) {
                 if (largeType)
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Evidence("Heard", "${event.count} knocks")
+                        Evidence("Heard", event.evidence)
                         Evidence("Just now", eventTime(event.at))
                     }
                 else
                     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                        Box(Modifier.weight(1f)) { Evidence("Heard", "${event.count} knocks") }
+                        Box(Modifier.weight(1f)) { Evidence("Heard", event.evidence) }
                         Box(Modifier.width(1.dp).height(54.dp).background(p.line))
                         Box(Modifier.weight(1f).padding(start = 24.dp)) {
                             Evidence("Just now", eventTime(event.at))
@@ -202,15 +228,20 @@ fun Alert(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Glyph(
-                    if (answer.isEmpty()) R.drawable.ic_knock else R.drawable.ic_check,
+                    if (answer.isEmpty()) soundIcon(event.name) else R.drawable.ic_check,
                     p.accent,
                     20,
                 )
                 Label(
                     when (answer) {
-                        "Yes" -> "Marked as your door"
+                        "Yes" ->
+                            if (event.name in listOf("Knock", "Doorbell")) "Marked as your door"
+                            else "Marked correct"
                         "No" -> "Marked as a false alert"
-                        else -> if (hearing) "Still hearing it…" else "Knocking has stopped"
+                        else ->
+                            if (event.stillHearing) "Still hearing it…"
+                            else if (event.name == "Knock") "Knocking has stopped"
+                            else "The sound has stopped"
                     },
                     16,
                     p.accent,

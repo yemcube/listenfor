@@ -24,7 +24,8 @@ interface ListeningController {
 
     fun stop()
 
-    fun holdRecentSeconds(): Int
+    /** Freeze the recent window under this ID so a later history insert can label it. */
+    fun holdRecent(clipId: String): Int
 }
 
 data class SoundEvent(
@@ -32,6 +33,7 @@ data class SoundEvent(
     val count: Int,
     val at: Long = System.currentTimeMillis(),
     val id: String = UUID.randomUUID().toString(),
+    val stillHearing: Boolean = true,
 )
 
 interface SoundEventSource {
@@ -54,7 +56,7 @@ enum class SampleQuality {
 }
 
 interface ExampleRecorder {
-    suspend fun record(example: Int, attempt: Int): SampleQuality
+    suspend fun record(profile: String, example: Int, attempt: Int): SampleQuality
 
     fun finish()
 }
@@ -95,7 +97,7 @@ class SimulatedListening : ListeningController {
         }
     }
 
-    override fun holdRecentSeconds() =
+    override fun holdRecent(clipId: String) =
         current.value?.let {
             ((SystemClock.elapsedRealtime() - it.elapsedStart) / 1000).toInt().coerceIn(0, 30)
         } ?: 0
@@ -118,15 +120,23 @@ class SimulatedSource : SoundEventSource {
     }
 }
 
-class SimulatedPresenter : AlertPresenter {
+class SimulatedPresenter(private val scope: CoroutineScope) : AlertPresenter {
     private val pending = MutableStateFlow<SoundEvent?>(null)
+    private var timeout: Job? = null
     override val active = pending.asStateFlow()
 
     override fun present(event: SoundEvent) {
+        timeout?.cancel()
         pending.value = event
+        timeout =
+            scope.launch {
+                delay(18_000)
+                pending.update { if (it?.id == event.id) it.copy(stillHearing = false) else it }
+            }
     }
 
     override fun dismiss() {
+        timeout?.cancel()
         pending.value = null
     }
 }
@@ -134,7 +144,7 @@ class SimulatedPresenter : AlertPresenter {
 class SimulatedRecorder : ExampleRecorder {
     private var recording: CompletableDeferred<Unit>? = null
 
-    override suspend fun record(example: Int, attempt: Int): SampleQuality {
+    override suspend fun record(profile: String, example: Int, attempt: Int): SampleQuality {
         val end = CompletableDeferred<Unit>()
         recording = end
         try {
@@ -234,7 +244,7 @@ class ListenFor : Application() {
     val listening: ListeningController = SimulatedListening()
     private val simulation = SimulatedSource()
     val source: SoundEventSource = simulation
-    val presenter: AlertPresenter = SimulatedPresenter()
+    val presenter: AlertPresenter = SimulatedPresenter(scope)
     val recorder: ExampleRecorder = SimulatedRecorder()
     val history: HistoryRepository by lazy { LocalHistory(this) }
     val profiles: SoundProfileStore by lazy { Profiles(this) }

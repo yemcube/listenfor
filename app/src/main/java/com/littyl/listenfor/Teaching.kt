@@ -105,7 +105,7 @@ fun Example(
     val view = LocalView.current
     LaunchedEffect(tries, quality) {
         if (quality == SampleQuality.Recording) {
-            quality = recorder.record(number, tries)
+            quality = recorder.record(name, number, tries)
             view.performHapticFeedback(
                 (if (quality == SampleQuality.Quiet) Touch.Reject else Touch.Confirm).pattern()
             )

@@ -78,6 +78,7 @@ fun App() {
     var origin by rememberSaveable { mutableStateOf(Screen.Home) }
     var missedFrom by rememberSaveable { mutableStateOf(Screen.Home) }
     var held by rememberSaveable { mutableIntStateOf(0) }
+    var heldId by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
     var example by rememberSaveable { mutableIntStateOf(1) }
     var answer by rememberSaveable { mutableStateOf("") }
@@ -105,7 +106,8 @@ fun App() {
     }
     fun missed() {
         missedFrom = screen
-        held = engine.listening.holdRecentSeconds()
+        heldId = UUID.randomUUID().toString()
+        held = engine.listening.holdRecent(heldId)
         go(Screen.Missed)
     }
     fun resume() {
@@ -312,7 +314,7 @@ fun App() {
                             ) { selected ->
                                 val row =
                                     Entry(
-                                        UUID.randomUUID().toString(),
+                                        heldId,
                                         selected,
                                         System.currentTimeMillis(),
                                         "Missed",
@@ -323,15 +325,18 @@ fun App() {
                                 message = "Saved missed sound."
                             }
                         Screen.Banner ->
-                            Film(
-                                playback,
-                                { go(Screen.Alert) },
-                                {
-                                    feedback("No")
-                                    resume()
-                                },
-                                ::resume,
-                            )
+                            event?.let {
+                                Film(
+                                    it,
+                                    playback,
+                                    { go(Screen.Alert) },
+                                    {
+                                        feedback("No")
+                                        resume()
+                                    },
+                                    ::resume,
+                                )
+                            }
                         Screen.Alert ->
                             event?.let { Alert(it, strong, playback, answer, ::feedback, ::resume) }
                         Screen.Masks -> Masks(::back)
