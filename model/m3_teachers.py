@@ -1,4 +1,5 @@
 """Frozen teacher probes on independent event crops and clean-source distillation targets."""
+
 import contextlib
 import csv
 import importlib.util
@@ -21,18 +22,27 @@ from m2_scenes import sources, read
 
 RATE = 16000
 N = 32000
-COLUMNS = {"Knock": 359, "Doorbell": 355, "Ding-dong": 356, "Door": 354,
-           "Tap": 360, "Wood": 437, "Chime": 205, "Buzzer": 398, "Ding": 483}
+COLUMNS = {
+    "Knock": 359,
+    "Doorbell": 355,
+    "Ding-dong": 356,
+    "Door": 354,
+    "Tap": 360,
+    "Wood": 437,
+    "Chime": 205,
+    "Buzzer": 398,
+    "Ding": 483,
+}
 TEACHERS = ("mn20_as", "mn10_as", "dymn10_as", "MobileNetV2", "Cnn14")
 
 
 def crop(x, start):
     start = max(0, min(int(start), max(0, len(x) - N)))
-    return np.pad(x[start:start + N], (0, max(0, N - len(x)))), start
+    return np.pad(x[start : start + N], (0, max(0, N - len(x)))), start
 
 
 def excerpt(x):
-    energy = np.add.reduceat(x ** 2, np.arange(0, len(x), 800))
+    energy = np.add.reduceat(x**2, np.arange(0, len(x), 800))
     return crop(x, energy.argmax() * 800 - N // 2)
 
 
@@ -45,8 +55,11 @@ def load(name):
         from models.dymn.model import get_model as dy
         from models.preprocess import AugmentMelSTFT
         from helpers.utils import NAME_TO_WIDTH
+
         with open(os.devnull, "w") as sink, contextlib.redirect_stdout(sink):
-            net = (dy if name.startswith("dy") else mn)(width_mult=NAME_TO_WIDTH(name), pretrained_name=name)
+            net = (dy if name.startswith("dy") else mn)(
+                width_mult=NAME_TO_WIDTH(name), pretrained_name=name
+            )
             mel = AugmentMelSTFT().eval().to(DEVICE)
         os.chdir(ROOT)
         net.eval().to(DEVICE)
@@ -57,7 +70,11 @@ def load(name):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     net = getattr(module, name)(32000, 1024, 320, 64, 50, 14000, 527)
-    net.load_state_dict(torch.load(next(LAB.glob(name + "_mAP*.pth")), weights_only=True, map_location="cpu")["model"])
+    net.load_state_dict(
+        torch.load(next(LAB.glob(name + "_mAP*.pth")), weights_only=True, map_location="cpu")[
+            "model"
+        ]
+    )
     net.eval().to(DEVICE)
     return lambda x: net(x)["clipwise_output"]
 
@@ -80,7 +97,13 @@ def clips(name):
         if r["condition"] in {"close", "snr"}:
             x, sr = sf.read(ROOT / "data" / r["path"], dtype="float32")
             y, start = crop(x, r["start"] - RATE // 5)
-            yield ("test", r["id"], r["kind"], "dry" if r["condition"] == "close" else str(r["snr"]), start), y
+            yield (
+                "test",
+                r["id"],
+                r["kind"],
+                "dry" if r["condition"] == "close" else str(r["snr"]),
+                start,
+            ), y
 
 
 @torch.inference_mode()
@@ -88,8 +111,10 @@ def run(name, tile10=False):
     tag = name + ("-10s" if tile10 else "")
     if name == "YAMNet":
         import zipfile
+
         sys.path.append(str(ROOT / ".venv/Lib/site-packages"))
         from ai_edge_litert.interpreter import Interpreter
+
         path = ROOT / "data/sources/yamnet.tflite"
         interpreter = Interpreter(model_path=str(path), num_threads=1)
         interpreter.allocate_tensors()
@@ -97,7 +122,7 @@ def run(name, tile10=False):
         output_id = interpreter.get_output_details()[0]["index"]
         with zipfile.ZipFile(path) as z:
             names = z.read("yamnet_label_list.txt").decode().splitlines()
-        indices = {key:names.index(key) for key in COLUMNS}
+        indices = {key: names.index(key) for key in COLUMNS}
     else:
         net = load(name)
     rows, vectors, ids = [], [], []
@@ -108,8 +133,8 @@ def run(name, tile10=False):
             out = []
             for x in batch:
                 predictions = []
-                for s in (0, 7800, 15600, N-15600):
-                    interpreter.set_tensor(input_id, x[s:s+15600])
+                for s in (0, 7800, 15600, N - 15600):
+                    interpreter.set_tensor(input_id, x[s : s + 15600])
                     interpreter.invoke()
                     predictions.append(interpreter.get_tensor(output_id)[0])
                 out.append(np.max(predictions, axis=0))
@@ -117,7 +142,7 @@ def run(name, tile10=False):
             x = torch.from_numpy(np.stack(batch)).to(DEVICE)
             x = torchaudio.functional.resample(x, 16000, 32000)
             if tile10:
-                x = x.repeat(1,5)
+                x = x.repeat(1, 5)
             out = net(x).cpu().numpy()
         assert np.isfinite(out).all()
         for key, p in zip(keys, out):
@@ -127,10 +152,24 @@ def run(name, tile10=False):
                 vectors.append(p)
             else:
                 cols = indices if name == "YAMNet" else COLUMNS
-                target = p[cols["Knock"]] if kind == "knock" else max(p[cols["Doorbell"]], p[cols["Ding-dong"]])
-                rows.append(dict(model=tag, split=split, id=id_, kind=kind, condition=cond,
-                                 start16k=start, score=float(target), rank=1 + int((p > target).sum()),
-                                 **{c:float(p[i]) for c, i in cols.items()}))
+                target = (
+                    p[cols["Knock"]]
+                    if kind == "knock"
+                    else max(p[cols["Doorbell"]], p[cols["Ding-dong"]])
+                )
+                rows.append(
+                    dict(
+                        model=tag,
+                        split=split,
+                        id=id_,
+                        kind=kind,
+                        condition=cond,
+                        start16k=start,
+                        score=float(target),
+                        rank=1 + int((p > target).sum()),
+                        **{c: float(p[i]) for c, i in cols.items()},
+                    )
+                )
         keys.clear()
         batch.clear()
 
@@ -154,5 +193,4 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 if __name__ == "__main__":
     torch.set_num_threads(3)
     for teacher in [n for n in sys.argv[1:] if n != "--tile10"] or TEACHERS:
-        run(teacher,tile10="--tile10" in sys.argv)
-
+        run(teacher, tile10="--tile10" in sys.argv)

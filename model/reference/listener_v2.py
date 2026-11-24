@@ -176,6 +176,13 @@ def score_block(x, bank, nets):
 
 
 def scores(raw, mode, k):
+    if mode == "semantic temporal":
+        return history_score(raw[:, 4 + k])
+    if mode == "temporal without physical":
+        return history_score(np.sqrt(raw[:, 4 + k] * raw[:, 7 + k]))
+    if mode == "temporal without group":
+        physical = raw[:, 1] if k == 0 else raw[:, 3] * np.minimum(1, 1.5 * raw[:, 2])
+        return history_score(np.sqrt(physical * raw[:, 4 + k]))
     # Columns: impact, impact pair, tonal support, tonal classifier, PANN knock/bell/other.
     if k == 0:
         combined = np.sqrt(raw[:, 1] * raw[:, 4])

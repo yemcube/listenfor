@@ -42,8 +42,7 @@ def scalar_stats(v, mask):
     return n, mean, tf.sqrt(var)
 
 
-def main():
-    mobile = mobile_network()
+def build_graph(mobile, personal=False):
     weights = {
         k: dict(np.load(ROOT / f"data/m2/{k}-weights.npz")) for k in ("impact", "tonal", "group")
     }
@@ -196,15 +195,27 @@ def main():
             ),
             weights["group"],
         )
-        return tf.concat(
+        semantic = mobile(frame[None])
+        if personal:
+            semantic, embedding = semantic
+        raw = tf.concat(
             [
                 tf.reshape(tf.stack([single, best, sustained, bell]), [1, 4]),
-                mobile(frame[None]),
+                semantic,
                 group,
             ],
             1,
         )
 
+        if personal:
+            return raw, embedding
+        return raw
+
+    return forward
+
+
+def main():
+    forward = build_graph(mobile_network())
     conv = tf.lite.TFLiteConverter.from_concrete_functions([forward.get_concrete_function()])
     (ART / "listener-v2.tflite").write_bytes(compress_weights(conv.convert()))
 

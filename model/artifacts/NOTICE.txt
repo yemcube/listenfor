@@ -12,3 +12,10 @@ Changes include a 16 kHz front end, final block and dense-layer fine-tuning,
 a replacement classifier, and local impact, tonal and event-verification heads.
 For distribution retain this notice, LICENSE-PANNS.txt, DATA.md and all four
 sources*.csv attribution ledgers. CHiME-Home and DEMAND are evaluation only.
+
+Listen For v3 retains the adapted PANNs MobileNetV1 and the M2 acoustic heads.
+Its additional student learns from clean EfficientAT MN20 AudioSet predictions
+on permitted training sources. EfficientAT is copyright (c) 2022 Florian Schmid.
+https://github.com/fschmid56/EfficientAT
+Retain LICENSE-EFFICIENTAT.txt, LICENSE-PANNS.txt and the source credits above.
+Visualfy, ESC-50 and AID are research evaluation material only.

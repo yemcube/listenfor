@@ -142,14 +142,21 @@ class Decisions:
         return found
 
 
-def detect(path, sensitivity="Balanced", version=1):
+def detect(path, sensitivity="Balanced", version=1, profile=None):
+    if version == 3:
+        from reference.listener_v3 import detect as detect_v3
+
+        yield from detect_v3(path, sensitivity, profile)
+        return
+    if profile is not None:
+        raise ValueError("Profiles require contract v3")
     if version == 2:
         from reference.listener_v2 import detect as detect_v2
 
         yield from detect_v2(path, sensitivity)
         return
     if version != 1:
-        raise ValueError("Expected contract version 1 or 2")
+        raise ValueError("Expected contract version 1, 2 or 3")
     thresholds = json.loads((ROOT / "artifacts/settings.json").read_text())[sensitivity]
     deployment = json.loads((ROOT / "artifacts/deployment.json").read_text())
     scorer = Scorer(deployment["model"], ROOT / "artifacts" / deployment["file"])
@@ -174,7 +181,22 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("wav")
     parser.add_argument("--sensitivity", choices=("Low", "Balanced", "High"), default="Balanced")
-    parser.add_argument("--version", type=int, choices=(1, 2), default=1)
+    parser.add_argument("--version", type=int, choices=(1, 2, 3), default=1)
+    parser.add_argument("--profile", type=Path)
+    parser.add_argument("--feedback", choices=("teach", "yes", "no", "missed"))
+    parser.add_argument("--label", choices=("knock", "doorbell"))
+    parser.add_argument("--sample", type=int, help="Exclusive alert end in the provided WAV")
+    parser.add_argument("--feedback-id", help="Idempotency key for this profile update")
     opt = parser.parse_args()
-    for event in detect(opt.wav, opt.sensitivity, opt.version):
-        print(json.dumps(event))
+    if opt.feedback:
+        if opt.version != 3 or not opt.profile or not opt.label:
+            parser.error("Feedback requires --version 3, --profile and --label")
+        from reference.listener_v3 import Network, example, load_profile, pcm, profile_writer, save_profile, update
+        embedding = example(Network(), pcm(opt.wav), opt.sample)
+        with profile_writer(opt.profile):
+            profile = load_profile(opt.profile)
+            update(profile, opt.label, opt.feedback, embedding, opt.feedback_id)
+            save_profile(opt.profile, profile)
+    else:
+        for event in detect(opt.wav, opt.sensitivity, opt.version, opt.profile):
+            print(json.dumps(event))

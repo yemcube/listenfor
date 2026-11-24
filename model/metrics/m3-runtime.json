@@ -1,0 +1,21 @@
+{
+  "bytes": 9376948,
+  "sha256": "5a88e3c26c29a114e6be51833ef0ad82ae4f8c760a02b501d133e38c2232389c",
+  "runtime_samples": 400,
+  "median_ms": 17.8969,
+  "p95_ms": 29.234299999999973,
+  "mean_thread_cpu_ms": 16.71875,
+  "windows": 84,
+  "parity_max_score": 0.0007814764976501465,
+  "parity_max_embedding": 4.5064836740493774e-05,
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "threads": 1,
+  "compact": {
+    "bytes": 745720,
+    "sha256": "91050e9c90a42b2d456efccc4402529a6f127d2a321b97b35a04c484c738af25",
+    "runtime_samples": 400,
+    "median_ms": 4.19125,
+    "p95_ms": 11.669649999999985,
+    "mean_thread_cpu_ms": 4.8046875
+  }
+}

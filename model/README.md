@@ -2,6 +2,49 @@
 
 The Android candidate, its thresholds and its input/output contract are in [artifacts](artifacts) and [CONTRACT.md](CONTRACT.md). Start with [STATUS.md](STATUS.md) for the release decision and [RESULTS.md](RESULTS.md) for all held-out results. [DATA.md](DATA.md) and [sources.csv](sources.csv) carry the recording provenance and attribution.
 
+## Reproduce milestone 3
+
+Start in this directory with the M2 audio, scene indexes, feature heads and validation cache from the workflow below. Run the scientific evaluation in the pinned model venv. Use a second CPython 3.11 environment with PyTorch 2.5.1, torchvision 0.20.1 and torchaudio 2.5.1 for offline teacher inference and student training. The measured CUDA build was cu124. The optional second environment and all third-party source and audio live under the ignored data directory.
+
+~~~powershell
+$py = (Resolve-Path .venv/Scripts/python.exe).Path
+New-Item -Force -ItemType Directory data/m3,data/tmp,data/pip | Out-Null
+$env:TEMP = (Resolve-Path data/tmp).Path
+$env:TMP = $env:TEMP
+$env:PIP_CACHE_DIR = (Resolve-Path data/pip).Path
+$env:OPENBLAS_NUM_THREADS = '1'
+$env:OMP_NUM_THREADS = '2'
+py -3.11 -m venv data/m3/torch-env
+$gpu = (Resolve-Path data/m3/torch-env/Scripts/python.exe).Path
+& $gpu -m pip install torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cu124
+& $gpu -m pip install numpy==1.26.4 scipy==1.13.1 soundfile requests torchlibrosa==0.1.0 librosa==0.10.2.post1 numba==0.61.2
+git clone https://github.com/fschmid56/EfficientAT data/m3/EfficientAT
+git -C data/m3/EfficientAT checkout a425fdce92572e602a1d5634799bd9f1f2efa806
+git clone https://github.com/qiuqiangkong/audioset_tagging_cnn data/m3/PANNs
+git -C data/m3/PANNs checkout d2f4b8c18eab44737fcc0de1248ae21eb43f6aa4
+& $py m3_acquire.py
+& $gpu m3_teachers.py mn20_as mn10_as dymn10_as MobileNetV2 Cnn14 YAMNet
+& $gpu m3_teachers.py --tile10 mn10_as dymn10_as mn20_as MobileNetV2 Cnn14
+& $py m3_audit.py
+& $py m3_student.py prepare
+& $gpu m3_student.py fit
+& $py m3_export.py --compact
+& $py m3_evaluate.py val --compact
+& $py m3_evaluate.py test --compact
+& $py m3_select.py
+& $py m3_export.py
+& $py m3_evaluate.py val
+& $py m3_evaluate.py test
+& $py m3_evaluate.py ablations
+& $py m3_personal.py
+& $py m3_external.py
+& $py m3_external.py --baselines
+& $py m3_verify.py
+& $py m3_report.py
+~~~
+
+The compact graph lives in the research cache. The final export writes the hybrid v3 artifact. Each inclusive operating point is frozen from validation before the test pass. The evaluator resumes complete inference shards keyed by the graph digest. Set M3_WORKERS to limit the number of separate single-thread interpreters. The personal and external evaluations consume frozen settings. Inspect data/real/ separately for newly arrived owner recordings before interpreting public test results. [Profile commands and fixture](CONTRACT.md) · [M3 source audit](m3-door-audit.csv) · [Trial-level results](metrics/m3-test.csv)
+
 ## Reproduce milestone 2
 
 The v2 waveform model, reference and evaluation are independent of the app. The M1 contract and reproducibility instructions follow below. Use 64-bit CPython 3.11 and the pinned lab dependencies. In the commands below `$py` points to the model venv. Initialize writable caches under this directory with the M1 setup block. The one additional training dependency is PyTorch 2.5.1. The measured run used the CUDA 12.4 build with an RTX 4060 Ti. CPU training is supported.

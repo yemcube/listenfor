@@ -1,3 +1,44 @@
+# Android streaming contract v3
+
+Use v3 explicitly for the experimental generic detector and per-home Teach profiles. The complete v2 contract follows below and is also archived byte-for-byte. [V3 LiteRT graph](artifacts/listener-v3.tflite) · [Frozen operating points](artifacts/settings-v3.json) · [V2 contract](CONTRACT-v2.md)
+
+### Capture and inference
+
+Use 16 kHz mono normalized PCM, dividing signed PCM16 samples by 32768. At startup wait for 15,712 samples. Invoke once per 2,560 subsequent samples. Use the exclusive end sample for alert timestamps. Reset history, cooldown and rearm on a capture gap or route change. Keep the saved per-home profile across restarts.
+
+| Ordinal | Type and shape | Contents |
+|---|---|---|
+| Input 0 | float32 [15712] | Oldest to newest PCM |
+| Output 0 | float32 [1,10] | Single impact, paired impact, tonal support, tonal classifier, generic knock/bell/other, group knock/bell/other |
+| Output 1 | float32 [1,128] | Unit embedding for this exact window |
+
+The two semantic networks each produce a three-way softmax. V3 averages their probabilities. The graph computes the impact, tonal and group outputs using the M2 acoustic stages. The embedding combines the student's 64-dimensional pre-activation representation with its 64-band peak spectrum. Center and normalize the spectrum, suppress its half for a spectral range below 0.01 dB, concatenate with 0.65 times the normalized learned representation, then normalize the concatenation. Clients consume the exported embedding directly.
+
+For each label compute the generic decision score G with the mode in the v3 settings and the equations in the v2 score table below. The additional ablation “semantic temporal” applies the same 13-hop history calculation directly to the generic class probability. Read generic threshold T for the requested sensitivity from the v3 settings. Profile matching and generic detection share one cooldown and one quiet counter per label.
+
+### Teach and feedback
+
+A new home stores schema version 3 and independent state for knock and doorbell. Each label has an ordered queue of up to three Teach vectors, one optional confirmed vector, a queue of up to five wrong-alert vectors and an integer offset initially zero. Preserve vector order. Use float32 dot products and Euclidean normalization. Reject nonfinite vectors or norms below 0.000001.
+
+* **Teach** records one unit embedding per take, appending to the Teach queue and evicting the oldest beyond three.
+* **Yes** adds confirmed evidence. Initialize the confirmed vector to the event vector Z, or replace it with unit(0.8 × previous + 0.2 × Z). Reduce a positive offset by one.
+* **No / That alert was wrong** appends Z to the wrong-alert queue, evicts the oldest beyond five, and increments the offset up to +4.
+* **Missed** applies the same confirmed-vector update as Yes and decrements the offset down to −4.
+
+For a Yes or No at a known alert, select the exact 15,712 samples ending at that alert. When only a tagged clip is available, including a Teach or Missed example, divide it into successive 800-sample cells, include the final partial cell, and choose the earliest maximum of summed squared PCM. Center the window at 800 × cell index + 400. Clamp the start to [0, max(0, clip length − 15712)]. Right-pad a short clip with zeroes. Reject empty clips and clips with peak absolute amplitude below 0.00001. Store only the unit embedding. Serialize updates per home and replace the profile atomically. An optional unique feedback ID makes retries idempotent within a FIFO of the last 64 applied IDs, shared across labels.
+
+For each hop let δ = 0.01 × offset. Generic evidence is G / max(0.000001, T + δ). With no Teach or confirmed vector use this value directly. Otherwise form P as the unit sum of all Teach vectors and the optional confirmed vector, each receiving one vote. For the current embedding E compute S = dot(E, P). If wrong-alert vectors exist, subtract max(0, max over wrong vectors W of dot(E, W) − 0.80). The personal evidence is max(0, S − 0.76) / max(0.000001, 0.95 + δ − 0.76). The final score is the larger of personal and generic evidence. It represents a threshold ratio and can exceed one. Apply the v2 alert state machine with inclusive threshold 1.0, strict quiet threshold 0.4 and a two-second per-label cooldown.
+
+### Reference and conformance
+
+~~~powershell
+& .venv/Scripts/python -I reference/stream_detect.py teaching.wav --version 3 --profile home.json --feedback teach --label doorbell
+& .venv/Scripts/python -I reference/stream_detect.py session.wav --version 3 --profile home.json
+& .venv/Scripts/python -I reference/stream_detect.py session.wav --version 3 --profile home.json --feedback no --label doorbell --sample 128352 --feedback-id alert-17
+~~~
+
+The existing reference default is v1. A v3 invocation without a profile runs the generic detector. The fixture checks raw outputs, embeddings, event timestamps, a positive prototype match and suppression by a wrong-alert example. Compare CPU values with absolute tolerance 0.005 and compare alert samples exactly on the fixture. The runtime ledger records numerical parity, single-thread timings and the release SHA-256. [Reference](reference/listener_v3.py) · [Fixture WAV](reference/conformance-v2-alerts.wav) · [V3 expectations](reference/conformance-v3.json) · [Runtime](metrics/m3-runtime.json)
+
 # Android streaming contract v2
 
 The M2 detector takes a single window of mono PCM and returns ten scores. The flatbuffer contains the spectral analysis, short-impact classifier, rhythm and tonal features, group verifier and fine-tuned PANNs MobileNetV1. The host owns the rolling window, short score history and per-label notification state. Use the graph and settings from the same release. [M2 waveform model](artifacts/listener-v2.tflite) · [M2 settings](artifacts/settings-v2.json) · [Reference decisions](reference/listener_v2.py)
