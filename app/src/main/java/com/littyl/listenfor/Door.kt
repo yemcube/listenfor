@@ -6,6 +6,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
@@ -81,7 +82,7 @@ fun Door(kind: Engraving, modifier: Modifier = Modifier.fillMaxWidth().aspectRat
         }
     val moving = kind == Engraving.Live && !Reduced.current
     val pulse = phase(moving, 4800)
-    Canvas(modifier) {
+    Canvas(modifier.clipToBounds()) {
         val (field, arch, leaf, light) = colors.map { it.value }
         drawRect(field)
         withTransform({

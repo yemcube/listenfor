@@ -85,6 +85,7 @@ fun App() {
     var message by rememberSaveable { mutableStateOf("") }
     var startAfterGrant by rememberSaveable { mutableStateOf(false) }
     var savedEventId by rememberSaveable { mutableStateOf("") }
+    var fallbackPreview by rememberSaveable { mutableStateOf(false) }
     val session by engine.listening.session.collectAsStateWithLifecycle()
     val names by engine.profiles.names.collectAsStateWithLifecycle()
     val disabled by engine.profiles.disabled.collectAsStateWithLifecycle()
@@ -111,6 +112,7 @@ fun App() {
         go(Screen.Missed)
     }
     fun resume() {
+        fallbackPreview = false
         engine.presenter.dismiss()
         go(Screen.Home)
     }
@@ -151,7 +153,7 @@ fun App() {
             if (it.id != savedEventId) {
                 savedEventId = it.id
                 answer = ""
-                go(if (strong) Screen.Alert else Screen.Banner)
+                go(if (strong && !fallbackPreview) Screen.Alert else Screen.Banner)
             }
         } ?: run { if (screen == Screen.Alert || screen == Screen.Banner) go(Screen.Home) }
     }
@@ -186,165 +188,181 @@ fun App() {
         }
     }
     CompositionLocalProvider(PaperTheme provides if (dark) Dark else Light) {
-        Column(
-            Modifier.fillMaxSize()
-                .background(
-                    if (screen == Screen.Banner) androidx.compose.ui.graphics.Color.Black else p.bg
-                )
-                .windowInsetsPadding(
-                    if (screen == Screen.Banner) WindowInsets.navigationBars
-                    else WindowInsets.safeDrawing
-                )
-                .imePadding()
-        ) {
-            if (screen != Screen.Banner)
-                Header {
-                    dark = !dark
-                    prefs.edit().putBoolean("dark", dark).apply()
-                }
-            Box(Modifier.weight(1f).then(backGesture)) {
-                MovingPage(
-                    screen,
-                    depth = { it.depth },
-                    alert = { it == Screen.Alert || it == Screen.Banner },
-                ) { page ->
-                    when (page) {
-                        Screen.Home ->
-                            Home(
-                                session,
-                                engine.listening.roomLevel,
-                                names.filterNot { it in disabled },
-                                strong,
-                                message,
-                                ::toggle,
-                                ::teach,
-                                ::missed,
-                                { go(Screen.Settings) },
-                                engine::simulateKnock,
-                            )
-                        Screen.Welcome,
-                        Screen.Microphone,
-                        Screen.Notifications ->
-                            Onboard(
-                                page,
-                                ::back,
-                                {
-                                    when (page) {
-                                        Screen.Welcome -> go(Screen.Microphone)
-                                        Screen.Microphone ->
-                                            mic.launch(Manifest.permission.RECORD_AUDIO)
-                                        else ->
-                                            if (Build.VERSION.SDK_INT >= 33)
-                                                notifications.launch(
-                                                    Manifest.permission.POST_NOTIFICATIONS
-                                                )
-                                            else home()
-                                    }
-                                },
-                                {
-                                    if (page == Screen.Microphone) go(Screen.Notifications)
-                                    else home()
-                                },
-                            )
-                        Screen.Settings ->
-                            SettingsScreen(
-                                strong,
-                                {
-                                    strong = it
-                                    prefs.edit().putBoolean("strong", it).apply()
-                                },
-                                playback,
-                                {
-                                    playback = it
-                                    prefs.edit().putString("playback", it).apply()
-                                },
-                                sensitivity,
-                                {
-                                    sensitivity = it
-                                    prefs.edit().putInt("sensitivity", it).apply()
-                                },
-                                names,
-                                disabled,
-                                { n, on ->
-                                    engine.profiles.enable(n, on)
-                                    if (
-                                        engine.profiles.names.value.all {
-                                            it in engine.profiles.disabled.value
+        Box(Modifier.fillMaxSize().background(p.bg).then(backGesture)) {
+            MovingPage(
+                screen,
+                depth = { it.depth },
+                alert = { it == Screen.Alert || it == Screen.Banner },
+            ) { page ->
+                Column(
+                    Modifier.fillMaxSize()
+                        .background(
+                            if (page == Screen.Banner) androidx.compose.ui.graphics.Color.Black
+                            else p.bg
+                        )
+                        .windowInsetsPadding(
+                            if (page == Screen.Banner) WindowInsets.navigationBars
+                            else WindowInsets.safeDrawing
+                        )
+                        .imePadding()
+                ) {
+                    if (page != Screen.Banner)
+                        Header {
+                            dark = !dark
+                            prefs.edit().putBoolean("dark", dark).apply()
+                        }
+                    Box(Modifier.weight(1f)) {
+                        when (page) {
+                            Screen.Home ->
+                                Home(
+                                    session,
+                                    engine.listening.roomLevel,
+                                    names.filterNot { it in disabled },
+                                    strong,
+                                    message,
+                                    ::toggle,
+                                    ::teach,
+                                    ::missed,
+                                    { go(Screen.Settings) },
+                                    engine::simulateKnock,
+                                )
+                            Screen.Welcome,
+                            Screen.Microphone,
+                            Screen.Notifications ->
+                                Onboard(
+                                    page,
+                                    ::back,
+                                    {
+                                        when (page) {
+                                            Screen.Welcome -> go(Screen.Microphone)
+                                            Screen.Microphone ->
+                                                mic.launch(Manifest.permission.RECORD_AUDIO)
+                                            else ->
+                                                if (Build.VERSION.SDK_INT >= 33)
+                                                    notifications.launch(
+                                                        Manifest.permission.POST_NOTIFICATIONS
+                                                    )
+                                                else home()
                                         }
-                                    )
-                                        changeSession(activity, false)
-                                },
-                                ::teach,
-                                engine::simulateKnock,
-                                { go(Screen.Welcome) },
-                                { go(Screen.Masks) },
-                                message,
-                            )
-                        Screen.Teach ->
-                            NameSound(
-                                name,
-                                { name = it },
-                                names,
-                                ::back,
-                                {
-                                    name = name.trim()
-                                    example = 1
-                                    go(Screen.Example)
-                                },
-                            )
-                        Screen.Example ->
-                            key(example) {
-                                Example(name, example, engine.recorder, ::back) {
-                                    if (example < 3) example++
-                                    else {
-                                        engine.profiles.save(name)
-                                        go(Screen.Done)
+                                    },
+                                    {
+                                        if (page == Screen.Microphone) go(Screen.Notifications)
+                                        else home()
+                                    },
+                                )
+                            Screen.Settings ->
+                                SettingsScreen(
+                                    strong,
+                                    {
+                                        strong = it
+                                        prefs.edit().putBoolean("strong", it).apply()
+                                    },
+                                    playback,
+                                    {
+                                        playback = it
+                                        prefs.edit().putString("playback", it).apply()
+                                    },
+                                    sensitivity,
+                                    {
+                                        sensitivity = it
+                                        prefs.edit().putInt("sensitivity", it).apply()
+                                    },
+                                    names,
+                                    disabled,
+                                    { n, on ->
+                                        engine.profiles.enable(n, on)
+                                        if (
+                                            engine.profiles.names.value.all {
+                                                it in engine.profiles.disabled.value
+                                            }
+                                        )
+                                            changeSession(activity, false)
+                                    },
+                                    ::teach,
+                                    engine::simulateKnock,
+                                    { go(Screen.Welcome) },
+                                    { go(Screen.Masks) },
+                                    {
+                                        fallbackPreview = true
+                                        engine.simulateKnock()
+                                    },
+                                    message,
+                                )
+                            Screen.Teach ->
+                                NameSound(
+                                    name,
+                                    { name = it },
+                                    names,
+                                    ::back,
+                                    {
+                                        name = name.trim()
+                                        example = 1
+                                        go(Screen.Example)
+                                    },
+                                )
+                            Screen.Example ->
+                                key(example) {
+                                    Example(name, example, engine.recorder, ::back) {
+                                        if (example < 3) example++
+                                        else {
+                                            engine.profiles.save(name)
+                                            go(Screen.Done)
+                                        }
                                     }
                                 }
-                            }
-                        Screen.Done -> SoundAdded(name) { go(Screen.Home) }
-                        Screen.History -> HistoryScreen(records, message, ::missed)
-                        Screen.Missed ->
-                            MissedSound(
-                                names,
-                                session != null,
-                                held,
-                                ::back,
-                                { go(Screen.Home) },
-                            ) { selected ->
-                                val row =
-                                    Entry(
-                                        heldId,
-                                        selected,
-                                        System.currentTimeMillis(),
-                                        "Missed",
-                                        held,
+                            Screen.Done -> SoundAdded(name) { go(Screen.Home) }
+                            Screen.History -> HistoryScreen(records, message, ::missed)
+                            Screen.Missed ->
+                                MissedSound(
+                                    names,
+                                    session != null,
+                                    held,
+                                    ::back,
+                                    { go(Screen.Home) },
+                                ) { selected ->
+                                    val row =
+                                        Entry(
+                                            heldId,
+                                            selected,
+                                            System.currentTimeMillis(),
+                                            "Missed",
+                                            held,
+                                        )
+                                    engine.scope.launch { engine.history.insert(row) }
+                                    go(Screen.History)
+                                    message = "Saved missed sound."
+                                }
+                            Screen.Banner ->
+                                event?.let {
+                                    Film(
+                                        it,
+                                        playback,
+                                        { go(Screen.Alert) },
+                                        {
+                                            feedback("No")
+                                            resume()
+                                        },
+                                        ::resume,
                                     )
-                                engine.scope.launch { engine.history.insert(row) }
-                                go(Screen.History)
-                                message = "Saved missed sound."
-                            }
-                        Screen.Banner ->
-                            event?.let {
-                                Film(
-                                    it,
-                                    playback,
-                                    { go(Screen.Alert) },
-                                    {
-                                        feedback("No")
-                                        resume()
-                                    },
-                                    ::resume,
-                                )
-                            }
-                        Screen.Alert ->
-                            event?.let { Alert(it, strong, playback, answer, ::feedback, ::resume) }
-                        Screen.Masks -> Masks(::back)
+                                }
+                            Screen.Alert ->
+                                event?.let {
+                                    Alert(
+                                        it,
+                                        strong || fallbackPreview,
+                                        playback,
+                                        answer,
+                                        ::feedback,
+                                        ::resume,
+                                    )
+                                }
+                            Screen.Masks -> Masks(::back)
+                        }
                     }
+                    if (page in listOf(Screen.Home, Screen.History, Screen.Settings))
+                        Navigation(page, ::go)
                 }
             }
-            if (screen in listOf(Screen.Home, Screen.History, Screen.Settings))
-                Navigation(screen, ::go)
         }
     }
 }

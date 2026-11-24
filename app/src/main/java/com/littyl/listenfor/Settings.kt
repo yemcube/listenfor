@@ -84,6 +84,7 @@ fun SettingsScreen(
     preview: () -> Unit,
     onboarding: () -> Unit,
     masks: () -> Unit,
+    fallback: () -> Unit,
     message: String,
 ) {
     val context = LocalContext.current
@@ -204,6 +205,13 @@ fun SettingsScreen(
                 click = onboarding,
             )
             Disclosure("Android previews") {
+                Action(
+                    "Strong notification fallback",
+                    R.drawable.ic_bell,
+                    ButtonKind.Link,
+                    full = false,
+                    click = fallback,
+                )
                 Action(
                     "Launcher icon",
                     R.drawable.ic_arrow,

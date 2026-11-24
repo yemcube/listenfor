@@ -154,18 +154,28 @@ fun Alert(
         Page(
             gap = 16,
             footer = {
-                Action(
-                    if (event.name in listOf("Knock", "Doorbell")) "Yes, that’s my door"
-                    else "Yes, that’s right",
-                    R.drawable.ic_check,
-                    kind = Touch.Confirm,
+                Column(
+                    Modifier.fillMaxWidth().background(p.bg),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    feedback("Yes")
+                    Action(
+                        if (event.name in listOf("Knock", "Doorbell")) "Yes, that’s my door"
+                        else "Yes, that’s right",
+                        R.drawable.ic_check,
+                        kind = Touch.Confirm,
+                    ) {
+                        feedback("Yes")
+                    }
+                    Action(
+                        event.rejectLabel,
+                        R.drawable.ic_no,
+                        ButtonKind.Secondary,
+                        Touch.Reject,
+                    ) {
+                        feedback("No")
+                    }
+                    Action("Resume", R.drawable.ic_play, ButtonKind.Link, click = resume)
                 }
-                Action(event.rejectLabel, R.drawable.ic_no, ButtonKind.Secondary, Touch.Reject) {
-                    feedback("No")
-                }
-                Action("Resume", R.drawable.ic_play, ButtonKind.Link, click = resume)
             },
         ) {
             Column(Modifier.fillMaxWidth().clip(corner).background(plate)) {
