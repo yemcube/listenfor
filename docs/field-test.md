@@ -27,3 +27,19 @@ A session JSONL file records alerts, continuations, episode ends, disabled class
 Diagnostics measures elapsed time from the exclusive end of the decision window to the app’s first notification post. Android controls when a banner becomes visible. On Android 8 and 9, the system does not report whether capture is silenced. If listening has stopped, the card identifies the last microphone session. Media output follows Android’s selected media route.
 
 During field testing, the rolling audio stays in memory until you mark a clip. The app stores test files privately. Export includes all completed field-test files through the time you tap, gives the chosen app temporary read access to the zip and leaves the originals on the phone.
+
+## Train at your seat
+
+Open **Train at your seat** on Home. Leave the phone where you watch. Choose the sound, spot and distance. The phone microphone records the room. The instructions use your media headphones. If you choose the speaker, the app turns up the media volume for the steps, gives you extra time and restores the previous volume at the end if you left it alone.
+
+Follow the countdown. Tap **I’m back** when you reach the phone. **Pause** leaves a gap out of the saved check. Resume repeats that step. **Stop and keep** opens the partial report. The ongoing notification also has a Stop action.
+
+Open a step in the report to see its waveform and play what happened. Tap **I didn’t do this one** if you skipped it. The overall count includes completed knock and bell windows. **Use these to improve** saves your positive response windows with the sound, including misses. Build 6 keeps these examples for the next detector update.
+
+Your checks are under **Settings → Field test → Room checks**. **Share Room check** opens Android’s share sheet with the native microphone recording, detector audio, timed steps, results and motion data. A check can include conversations in the room. **Share diagnostics** includes check summaries. It includes the three original Teach recordings for each completed taught profile. The Room check recordings stay in the selected Room check export.
+
+## Catch a miss
+
+While listening, tap **Missed a sound** on Home, in History or in the listening notification. The app freezes up to three minutes from memory. Play a candidate, select each sound you meant, choose its profile and tap **Save selected sounds**. You can also name a new sound. Teach it three examples to arm it with the current detector. **None of these** records the time of the miss and saves no audio.
+
+Open **Hearing check** on Home or **Test it from your seat** after Teach. Start listening and knock. The loudness meter shows the room level and estimated noise floor. The dots show recent activity. Each sound has a score bar and an alert line. To move the line for one sound, tap its name on Home or open its sensitivity in Settings.

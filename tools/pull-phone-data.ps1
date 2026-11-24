@@ -32,5 +32,10 @@ function Copy-AdbOutput([string[]] $Arguments, [string] $Name) {
     } finally { $process.Dispose() }
 }
 Copy-AdbOutput @('exec-out','run-as',$package,'tar','-cf','-','.') 'app-private.tar'
+# Offer Room checks as a separate read-only archive as well as the full backup.
+& $Adb @selector shell run-as $package test -d files/room-checks
+if ($LASTEXITCODE -eq 0) {
+    Copy-AdbOutput @('exec-out','run-as',$package,'tar','-cf','-','-C','files/room-checks','.') 'room-checks.tar'
+}
 Copy-AdbOutput @('logcat','-b','all','-d','-v','threadtime') 'logcat.txt'
 Write-Output $destination

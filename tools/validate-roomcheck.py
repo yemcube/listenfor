@@ -58,8 +58,13 @@ def validate(path):
     for i,row in enumerate(data["sensors"]):
         require(row["t_s"] == i/100 and math.isfinite(row["accel_mag_max"]), "sensor time or magnitude")
     hops = data["detector"]
+    # Pausing removes audio while the ongoing listening detector retains its hop phase.
+    boundaries = {p["window_end_s"] for p in data["prompts"] if p["user_flag"] == "skipped"}
     for i,row in enumerate(hops):
-        require(row["t_s"]<=duration and (not i or abs(row["t_s"]-hops[i-1]["t_s"]-.16)<1e-6), "detector clock")
+        now = row["t_s"]
+        prev = hops[i-1]["t_s"] if i else 0
+        crosses_pause = any(prev <= edge <= now for edge in boundaries)
+        require(prev <= now <= duration and (not i or crosses_pause or abs(now-prev-.16)<1e-6), "detector clock")
         require(set(row["scores"]) == set(row["thresholds"]) and set(row["alerts"]) <= set(row["scores"]), "detector keys")
     ids = [r["id"] for r in data["prompts"]]
     require(len(ids)==len(set(ids)) and ids==[r["id"] for r in data["result"]], "prompt/result pairing")
@@ -75,6 +80,14 @@ def validate(path):
         actual={(v["t_s"],v["id"]) for v in r["alerts"]}
         expected={(h["t_s"],n) for h in required for n in h["alerts"]}
         require(expected <= actual and actual <= {(h["t_s"],n) for h in hops if c<=h["t_s"]<=d for n in h["alerts"]}, "result alerts")
+        for key in {k for h in required for k in h["scores"]}:
+            lower = max(h["scores"].get(key,0) for h in required)
+            upper = max((h["scores"].get(key,0) for h in hops if c <= h["t_s"] <= d),default=0)
+            value = r["max_score"].get(key,-1)
+            require(lower-1e-6 <= value <= upper+1e-6, "window peak for "+key)
+        kinds = {"knock":"knock","bell":"bell", **{p["id"]: ("knock" if p["kind"]=="knock" else "bell") for p in data["manifest"]["profiles"]}}
+        target = {n for n in selected if kinds.get(n) == p["kind"]}
+        require(r["heard"] == any(n in target for _,n in actual), "heard does not match selected sound")
     return f"{duration:.2f} s, {len(ids)} prompts, {len(hops)} detector hops, {len(data['sensors'])} sensor rows"
 
 
