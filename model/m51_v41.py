@@ -6,7 +6,7 @@ import numpy as np
 from numba import njit
 
 from m2_evaluate import cached
-from m51_grid import enrollment, RATE
+from m51_grid import enrollment, RATE, CACHE, negatives
 from m51_traces import run, profiles_for
 from m5_diagnose import generic_v4
 from reference import listener_v4 as v4
@@ -57,6 +57,8 @@ def evaluate(m,x):
     n=max(0,1+(len(x)-WINDOW)//HOP)
     if m["negative"] and m["source"] in oldneg():
         g=oldneg()[m["source"]]
+    elif m.get("role")=="read-speech":
+        g=np.load(CACHE/(m["source"].replace("\\","/").split("/")[-1]+".v2.npy"))
     elif m.get("kind")=="tonal":
         g=np.zeros(n)
     else:
@@ -79,5 +81,14 @@ def evaluate(m,x):
 
 
 if __name__=="__main__":
+    if sys.argv[1]=="dev-speech":
+        from concurrent.futures import ThreadPoolExecutor
+        from m2_evaluate import inference
+        from pathlib import Path
+        def cache_gate(r):
+            p=CACHE/(Path(r["path"]).name+".v2.npy")
+            if not p.exists():np.save(p,scores(inference(r),"temporal",0))
+        with ThreadPoolExecutor(5) as workers:
+            list(workers.map(cache_gate,[r for r in negatives("dev") if r["role"]=="read-speech"]))
     run(sys.argv[1],"v41",evaluate)
 

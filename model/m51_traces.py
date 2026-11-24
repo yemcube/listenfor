@@ -51,11 +51,22 @@ class Store:
 
 
 def scenes(split):
+    if split.endswith("-single"):
+        for i,(m,x) in enumerate(queries(split[:-7],(0,3,6,12,18,30),single_only=True)):
+            yield i,dict(negative=False,**m),x
+        return
+    if split=="dev-speech":
+        for i,r in enumerate(negatives("dev")):
+            if r["role"]=="read-speech":
+                x,_=sf.read(DATA/r["path"])
+                yield -1001-i,dict(negative=True,source=r["path"],role=r["role"],n=len(x)),x
+        return
     if split.endswith("-30"):
         for i,(m,x) in enumerate(queries(split[:-3], (30,))):
             yield i,dict(negative=False,**m),x
         return
-    for i,r in enumerate(negatives(split)):
+    for i,r in enumerate(negatives(split, include_speech=False)):
+        if r["role"]=="read-speech":continue
         x,sr=sf.read(DATA/r["path"])
         assert sr==RATE and x.ndim==1
         yield -i-1,dict(negative=True,source=r["path"],role=r["role"],n=len(x)),x

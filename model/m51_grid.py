@@ -24,13 +24,15 @@ def enrollment(name, loss):
     return takes, train(takes, kind), [v4.template(x, kind == "knock") for x in takes]
 
 
-def negatives(split):
+def negatives(split, include_speech=True):
     src = "val" if split == "dev" else "test"
     rows = [r for r in json.loads((DATA/f"m2/{src}.json").read_text())
             if r["role"] in ("reel", "extra", "field")]
-    for r in json.loads((DATA/"m2/tv.json").read_text()):
-        if (r["id"].split("_")[2] <= "220110") == (split == "dev"):
-            rows.append(r)
+    if split == "dev" and include_speech:
+        rows.extend(json.loads((CACHE/"speech.json").read_text()))
+    elif split == "test":
+        rows.extend(r for r in json.loads((DATA/"m2/tv.json").read_text())
+                    if r["id"].split("_")[2] > "220110")
     if split == "test":
         for name, ids in (("other-doors",["151088","151889","413270","318614","389798","419089"]),
                           ("keys-chair",["146335","151892"]),
@@ -52,18 +54,19 @@ def negatives(split):
     return rows
 
 
-def queries(split, ebrs=GRID):
+def queries(split, ebrs=GRID, single_only=False):
     # A held-out take belongs to one partition across every rendition and enrollment.
     # The 4-take mark646 series has only one query, reserved for final test.
     groups = series()
     used = {k for _,ks in groups.values() for k in ks}
     extra = [k for k in audited_knocks() if k not in used]
     for i,(name,(kind,keys)) in enumerate([*groups.items(), ("generic-only",("knock",extra))]):
+        if single_only and (kind!="knock" or name=="generic-only"):continue
         for q,key in enumerate(keys if name == "generic-only" else keys[3:]):
             if ("test" if q%2 == 0 else "dev") != split:
                 continue
             if kind == "knock":
-                variants = ["matched","2","3","4","5","6"]
+                variants = ["1"] if single_only else ["matched","2","3","4","5","6"]
             elif name == "lever":
                 variants = ["single","double","held","cut"]
             else:
@@ -88,7 +91,7 @@ def queries(split, ebrs=GRID):
                         x = mix(st,kind,loss,ebr,bed,seed,164887+i%2)
                         meta = dict(name=name,kind=kind,source=key,variant=variant,loss=loss,ebr=ebr,
                                     gap=gap,force=force,bed=bed,n=len(x),
-                                    start=int(st[1][1 if kind=="knock" else 0]),
+                                    start=int(st[1][1 if kind=="knock" and not single_only else 0]),
                                     end=min(len(x),int(st[2]+1.9*RATE)))
                         yield meta,x
 
