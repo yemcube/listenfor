@@ -8,68 +8,65 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ConformanceTest {
-    @Test
-    fun balancedMatchesReferenceAtEveryHop() {
+    @Test fun originalFixture() = checkFixture("conformance")
+
+    @Test fun positiveFixture() = checkFixture("conformance-v2-alerts")
+
+    private fun checkFixture(name: String) {
         val test = InstrumentationRegistry.getInstrumentation()
         val assets = test.context.assets
-        val frames =
-            JSONObject(assets.open("conformance.json").bufferedReader().use { it.readText() })
-                .getJSONArray("frames")
-        val wav = assets.open("conformance.wav").use { it.readBytes() }
+        val trace = JSONObject(assets.open("$name.json").bufferedReader().use { it.readText() })
+        val frames = trace.getJSONArray("frames")
+        val wav = assets.open("$name.wav").use { it.readBytes() }
+        // Both reference fixtures have a canonical 44-byte PCM16 WAV header.
         val pcm =
             ByteBuffer.wrap(wav, 44, wav.size - 44).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
-        val buffer = ShortArray(701)
-        var index = 0
-        ModelDetector(test.targetContext) { 1 }
-            .use { detector ->
-                while (pcm.hasRemaining()) {
-                    val count = minOf(pcm.remaining(), buffer.size)
-                    pcm.get(buffer, 0, count)
-                    detector.feed(buffer, count) { decision ->
-                        val row = frames.getJSONObject(index++)
-                        val tag = "hop $index ending at ${decision.end}"
-                        assertEquals(tag, row.getLong("end"), decision.end)
-                        for (k in 0..1) {
-                            assertEquals(
-                                "$tag semantic $k",
-                                row.getJSONArray("semantic").getDouble(k),
-                                decision.semantic[k].toDouble(),
-                                .015,
-                            )
-                        }
-                        assertEquals(
-                            "$tag knock gate",
-                            row.getJSONArray("gate").getBoolean(0),
-                            decision.evidence.rises.isNotEmpty(),
-                        )
-                        assertEquals(
-                            "$tag bell gate",
-                            row.getJSONArray("gate").getBoolean(1),
-                            decision.evidence.tonal,
-                        )
-                        assertEquals(
-                            "$tag pair",
-                            row.getDouble("pair"),
-                            decision.evidence.pair.toDouble(),
-                            .00002,
-                        )
-                        val events = row.getJSONArray("events")
-                        val fired = decision.heard.filter { it.fire }
-                        assertEquals(tag, events.length(), fired.size)
-                        fired.forEachIndexed { i, hit ->
-                            val expected = events.getJSONObject(i)
-                            assertEquals(tag, expected.getString("label"), hit.name.lowercase())
-                            assertEquals(tag, expected.getLong("sample"), decision.end)
-                            assertEquals(
-                                tag,
-                                expected.getDouble("score"),
-                                hit.confidence.toDouble(),
-                                .015,
-                            )
+        val chunks = intArrayOf(1, 701, WINDOW + HOP + 13, 79, 2560, 4111)
+        val buffer = ShortArray(chunks.max())
+        for ((level, sensitivity) in sensitivityNames.withIndex()) {
+            val events = trace.getJSONObject("events").getJSONArray(sensitivity)
+            var chunk = 0
+            var frame = 0
+            var fired = 0
+            pcm.rewind()
+            ModelDetector(test.targetContext) { level }
+                .use { detector ->
+                    while (pcm.hasRemaining()) {
+                        val count = minOf(chunks[chunk++ % chunks.size], pcm.remaining())
+                        pcm.get(buffer, 0, count)
+                        detector.feed(buffer, count) { decision ->
+                            val row = frames.getJSONObject(frame++)
+                            val tag = "$name $sensitivity at ${decision.end}"
+                            assertEquals(tag, row.getLong("end"), decision.end)
+                            for ((key, actual) in
+                                listOf("raw" to decision.raw, "scores" to decision.scores)) {
+                                val expected = row.getJSONArray(key)
+                                assertEquals(tag, expected.length(), actual.size)
+                                for (i in actual.indices) {
+                                    assertEquals(
+                                        "$tag $key[$i]",
+                                        expected.getDouble(i),
+                                        actual[i].toDouble(),
+                                        .001,
+                                    )
+                                }
+                            }
+                            for (hit in decision.heard.filter { it.fire }) {
+                                val event = events.getJSONObject(fired++)
+                                assertEquals(tag, event.getString("label"), hit.name.lowercase())
+                                assertEquals(tag, event.getLong("sample"), decision.end)
+                                assertEquals(
+                                    tag,
+                                    event.getDouble("score"),
+                                    hit.confidence.toDouble(),
+                                    .001,
+                                )
+                            }
                         }
                     }
                 }
-            }
-        assertEquals(frames.length(), index)
+            assertEquals(frames.length(), frame)
+            assertEquals(events.length(), fired)
+        }
     }
 }
