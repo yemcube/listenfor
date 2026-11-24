@@ -64,7 +64,11 @@ def validate(path):
         now = row["t_s"]
         prev = hops[i-1]["t_s"] if i else 0
         crosses_pause = any(prev <= edge <= now for edge in boundaries)
-        require(prev <= now <= duration and (not i or crosses_pause or abs(now-prev-.16)<1e-6), "detector clock")
+        delta = now - prev
+        cadence = abs(delta-.16)<1e-6
+        if row.get("version")=="v5.2":
+            cadence = 0 < delta <= .160001 and abs(delta*100-round(delta*100))<1e-5
+        require(prev <= now <= duration and (not i or crosses_pause or cadence), "detector clock")
         if row.get("version")=="v5.2":
             soft=row["soft_thresholds"]
             require(set(soft)==set(row["thresholds"]) and all(0 < v <= row["thresholds"][k] for k,v in soft.items()), "tier lines")

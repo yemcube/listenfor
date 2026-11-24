@@ -18,7 +18,7 @@ android {
         getByName("test").kotlin.srcDir("src/sharedTest/java")
         getByName("androidTest").kotlin.srcDir("src/sharedTest/java")
         getByName("test").resources.srcDir("../model/fixtures/v5_2")
-        getByName("androidTest").assets.srcDir("../model/fixtures/v5_2")
+        getByName("androidTest").assets.srcDirs("../model/fixtures/v5_2", "../model/fixtures/v5_1")
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

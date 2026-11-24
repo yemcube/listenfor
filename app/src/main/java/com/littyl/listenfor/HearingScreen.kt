@@ -113,7 +113,7 @@ internal fun DropChoice(
 }
 
 @Composable
-private fun LevelBar(value: Float, mark: Float, label: String, soft: Float = mark) {
+internal fun LevelBar(value: Float, mark: Float, label: String, soft: Float = mark) {
     val ink = p.accent
     val track = p.panel
     val line = p.fg

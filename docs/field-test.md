@@ -2,7 +2,7 @@
 
 In 0.6.0 the Hearing check shows a short heads-up line and a tall full-alert line. Field test lists the score and both cutoffs. A quiet tick means the phone heard a possible door sound. A second separate cue within one minute raises a full alert. Tap **Play what it heard** in the quiet notification to hear the previous five seconds. History keeps the answer. Feedback can train the profile while that event’s audio is still in memory.
 
-Open a saved Room check and tap **Re-score with v5.2** to inspect the current profiles against its recorded audio and motion. **Tune to this spot** tries both cuts against the labelled responses and confusers. Open a step for its peak score and before/after verdicts. The original 0.5.0 results stay available. A room with overlapping door and background scores keeps the previous settings.
+Open a saved Room check and tap **Re-score with v5.2** to inspect the current profiles against its recorded audio and motion. **Tune to this spot** tries both cuts against the labelled responses and confusers. Open a step for its peak score and before/after verdicts. The original 0.5.0 results stay available. A room with overlapping door and background scores keeps the previous settings. To try longer-term room adaptation, tap the version seven times in Settings and open Advanced listening. The setting starts off.
 
 
 

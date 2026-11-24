@@ -259,7 +259,8 @@ internal fun RoomReport(app: ListenFor, folder: String, back: () -> Unit, again:
     Page {
         Back("Room checks", back)
         Title(
-            "Heard ${positive.count { results[it.getString("id")]?.optBoolean("heard")==true }} of ${positive.size}",
+            (if (scored != null) "Originally heard " else "Heard ") +
+                "${positive.count { results[it.getString("id")]?.optBoolean("heard")==true }} of ${positive.size}",
             manifest.getJSONObject("spot").getString("label") +
                 " · " +
                 manifest.getDouble("duration_s").toInt() +
@@ -346,6 +347,12 @@ internal fun RoomReport(app: ListenFor, folder: String, back: () -> Unit, again:
                     result.optJSONObject("lines")?.let { lines ->
                         for (k in lines.keys()) {
                             val cuts = lines.getJSONArray(k)
+                            LevelBar(
+                                result.getJSONObject("max_score").getDouble(k).toFloat(),
+                                cuts.getDouble(1).toFloat(),
+                                "Recorded score and alert levels",
+                                cuts.getDouble(0).toFloat(),
+                            )
                             Label(
                                 "%s · Peak %.3f · Heads-up %.3f · Alert %.3f"
                                     .format(
@@ -361,6 +368,12 @@ internal fun RoomReport(app: ListenFor, folder: String, back: () -> Unit, again:
                         for (n in report.keys()) {
                             val r = report.getJSONObject(n)
                             val i = prompts.indexOf(prompt)
+                            LevelBar(
+                                r.getJSONArray("peaks").getDouble(i).toFloat(),
+                                r.getDouble("alert").toFloat(),
+                                "Replayed score and alert levels",
+                                r.getDouble("soft").toFloat(),
+                            )
                             Label(
                                 "%s · %.3f · %s → %s"
                                     .format(

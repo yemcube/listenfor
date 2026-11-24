@@ -138,6 +138,12 @@ internal fun FieldTestScreen(
                 Label("Waiting for a detection or near-threshold candidate.", 14, p.muted)
             val clock = remember { DateFormat.getTimeInstance(DateFormat.MEDIUM) }
             for (row in recent.take(4)) {
+                LevelBar(
+                    row.confidence,
+                    row.threshold.toFloat(),
+                    row.name + " score and alert levels",
+                    row.soft.toFloat(),
+                )
                 val score = String.format(Locale.getDefault(), "%.3f", row.confidence)
                 Label("${clock.format(Date(row.timeMs))} · ${row.name} · ${row.kind}", bold = true)
                 Label(

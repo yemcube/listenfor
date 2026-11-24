@@ -81,86 +81,93 @@ internal class DoorProfiles(private val app: ListenFor) {
             for ((i, name) in names.withIndex()) {
                 val entry = app.profiles.info(name)
                 val id = app.profiles.soundId(name)
-                val dir = File(app.filesDir, "examples/" + (entry?.folder ?: id))
-                val base = (1..3).map { File(dir, "$it.wav") }.filter { it.isFile }
-                fun recordings(parent: String) =
-                    File(app.filesDir, "$parent/$id")
-                        .walkTopDown()
-                        .filter {
-                            it.isFile &&
-                                it.extension == "wav" &&
-                                !it.parentFile!!.name.startsWith(".")
-                        }
-                        .sortedWith(compareBy<File> { it.lastModified() }.thenBy { it.path })
-                        .toList()
-                val takes = base + recordings("positive-examples").takeLast(12 - base.size)
-                val negatives =
-                    entry?.wrong.orEmpty().map { File(dir, it) } +
-                        recordings("negative-examples").takeLast(5)
-                val knock = entry?.knock ?: (name == "Knock")
-                val kind =
-                    when {
-                        takes.size < 3 && name == "Knock" -> "generic"
-                        takes.size < 3 -> continue
-                        knock && app.preferences.getBoolean("single-$id", false) -> "single"
-                        knock -> "knock"
-                        else -> "tonal"
-                    }
-                val digest = MessageDigest.getInstance("SHA-256")
-                digest.update(("5.2/" + kind).toByteArray())
-                for (f in takes + negatives) {
-                    digest.update(f.relativeTo(app.filesDir).path.toByteArray())
-                    digest.update(MessageDigest.getInstance("SHA-256").digest(f.readBytes()))
-                }
-                val identity = digest.digest().joinToString("") { "%02x".format(it) }
-                val stored =
-                    current[name]?.takeIf { it.fingerprint == identity }
+                val previous =
+                    current[name]
                         ?: runCatching {
                                 ObjectInputStream(file(id).openRead().buffered()).use {
                                     it.readObject() as DoorProfile
                                 }
                             }
                             .getOrNull()
-                            ?.takeIf { it.version == "5.2" && it.fingerprint == identity }
-                if (stored != null) {
-                    result[name] = stored
-                    continue
-                }
-                progress.value = "Updating your sounds… ${i+1} of ${names.size}"
-                val spec = policy.getJSONObject(kind)
-                val hard = spec.getDouble("cut")
-                val model = spec.getString("model")
-                val p =
-                    if (kind == "generic") Profile(kind, model, hard, null)
-                    else
-                        try {
-                            Trainer.train(
-                                takes.map(::normalizedWav),
-                                if (knock) "knock" else "tonal",
-                                model,
-                                hard,
-                            )
-                        } catch (_: IllegalArgumentException) {
-                            continue
+                            ?.takeIf { it.version == "5.2" }
+                try {
+                    val dir = File(app.filesDir, "examples/" + (entry?.folder ?: id))
+                    val base = (1..3).map { File(dir, "$it.wav") }.filter { it.isFile }
+                    fun recordings(parent: String) =
+                        File(app.filesDir, "$parent/$id")
+                            .walkTopDown()
+                            .filter {
+                                it.isFile &&
+                                    it.extension == "wav" &&
+                                    !it.parentFile!!.name.startsWith(".")
+                            }
+                            .sortedWith(compareBy<File> { it.lastModified() }.thenBy { it.path })
+                            .toList()
+                    val takes = base + recordings("positive-examples").takeLast(12 - base.size)
+                    val negatives =
+                        entry?.wrong.orEmpty().map { File(dir, it) } +
+                            recordings("negative-examples").takeLast(5)
+                    val knock = entry?.knock ?: (name == "Knock")
+                    val kind =
+                        when {
+                            takes.size < 3 && name == "Knock" -> "generic"
+                            takes.size < 3 -> continue
+                            knock && app.preferences.getBoolean("single-$id", false) -> "single"
+                            knock -> "knock"
+                            else -> "tonal"
                         }
-                var floor = 0.0
-                for (f in negatives) {
-                    val detector = listenfor.v51.Detector(mapOf(name to p), layers)
-                    val peak =
-                        detector.push(normalizedWav(f)).getValue(name).scores.maxOrNull() ?: 0.0
-                    floor = maxOf(floor, Math.nextUp(peak.toFloat()).toDouble())
+                    val digest = MessageDigest.getInstance("SHA-256")
+                    digest.update(("5.2/" + kind).toByteArray())
+                    for (f in takes + negatives) {
+                        digest.update(f.relativeTo(app.filesDir).path.toByteArray())
+                        digest.update(MessageDigest.getInstance("SHA-256").digest(f.readBytes()))
+                    }
+                    val identity = digest.digest().joinToString("") { "%02x".format(it) }
+                    val stored = previous?.takeIf { it.fingerprint == identity }
+                    if (stored != null) {
+                        result[name] = stored
+                        if (entry?.needsExamples == true) app.profiles.ready(name)
+                        continue
+                    }
+                    progress.value = "Updating your sounds… ${i+1} of ${names.size}"
+                    val spec = policy.getJSONObject(kind)
+                    val hard = spec.getDouble("cut")
+                    val model = spec.getString("model")
+                    val p =
+                        if (kind == "generic") Profile(kind, model, hard, null)
+                        else
+                            try {
+                                Trainer.train(
+                                    takes.map(::normalizedWav),
+                                    if (knock) "knock" else "tonal",
+                                    model,
+                                    hard,
+                                )
+                            } catch (e: IllegalArgumentException) {
+                                throw IOException("Examples need a clearer sound", e)
+                            }
+                    var floor = 0.0
+                    for (f in negatives) {
+                        val detector = listenfor.v51.Detector(mapOf(name to p), layers)
+                        val peak =
+                            detector.push(normalizedWav(f)).getValue(name).scores.maxOrNull() ?: 0.0
+                        floor = maxOf(floor, Math.nextUp(peak.toFloat()).toDouble())
+                    }
+                    val soft =
+                        tiers.getJSONObject("routes").optJSONObject(kind)?.getDouble("soft") ?: hard
+                    val trained =
+                        DoorProfile(
+                            identity,
+                            p.copy(threshold = maxOf(hard, floor)),
+                            maxOf(soft, floor),
+                        )
+                    save(id, trained)
+                    result[name] = trained
+                    if (entry?.needsExamples == true) app.profiles.ready(name)
+                } catch (e: IOException) {
+                    android.util.Log.w("DoorProfiles", "Could not update a saved sound", e)
+                    if (previous != null) result[name] = previous
                 }
-                val soft =
-                    tiers.getJSONObject("routes").optJSONObject(kind)?.getDouble("soft") ?: hard
-                val trained =
-                    DoorProfile(
-                        identity,
-                        p.copy(threshold = maxOf(hard, floor)),
-                        maxOf(soft, floor),
-                    )
-                save(id, trained)
-                result[name] = trained
-                if (entry?.needsExamples == true) app.profiles.ready(name)
             }
             val activeIds = names.map(app.profiles::soundId).toSet()
             root
