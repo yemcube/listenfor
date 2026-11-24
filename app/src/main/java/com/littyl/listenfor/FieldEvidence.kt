@@ -151,7 +151,7 @@ internal class FieldEvidence(private val app: ListenFor) {
     val notice = MutableStateFlow("")
     private val root = File(app.filesDir, "field-test")
     private val archiveLock = Any()
-    private val modelHash by lazy {
+    val modelHash by lazy {
         val digest = MessageDigest.getInstance("SHA-256")
         app.assets.open("detector/$MODEL_FILE").use { input ->
             val buf = ByteArray(65536)
@@ -244,11 +244,7 @@ internal class FieldEvidence(private val app: ListenFor) {
                 }
             if (entries.isEmpty())
                 throw IOException("No field-test files yet. Mark a sound while listening.")
-            val dir = File(app.cacheDir, "field-exports").apply { mkdirs() }
-            dir.listFiles()
-                ?.filter { it.lastModified() < System.currentTimeMillis() - 86400000L }
-                ?.forEach { it.delete() }
-            val file = File.createTempFile("listen-for-${System.currentTimeMillis()}-", ".zip", dir)
+            val file = newFieldArchive(app, "listen-for-${System.currentTimeMillis()}-")
             try {
                 ZipOutputStream(file.outputStream().buffered()).use { zip ->
                     val buffer = ByteArray(65536)
@@ -276,15 +272,27 @@ internal class FieldEvidence(private val app: ListenFor) {
                 file.delete()
                 throw e
             }
-            val uri = FileProvider.getUriForFile(app, "${app.packageName}.fieldexport", file)
-            Intent.createChooser(
-                Intent(Intent.ACTION_SEND).apply {
-                    type = "application/zip"
-                    putExtra(Intent.EXTRA_STREAM, uri)
-                    clipData = ClipData.newRawUri("Field test", uri)
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                },
-                "Export field test",
-            )
+            shareArchive(app, file, "Export field test")
         }
+}
+
+internal fun newFieldArchive(app: ListenFor, prefix: String): File {
+    val dir = File(app.cacheDir, "field-exports").apply { mkdirs() }
+    dir.listFiles()
+        ?.filter { it.lastModified() < System.currentTimeMillis() - 86400000L }
+        ?.forEach { it.delete() }
+    return File.createTempFile(prefix, ".zip", dir)
+}
+
+internal fun shareArchive(app: ListenFor, file: File, title: String): Intent {
+    val uri = FileProvider.getUriForFile(app, "${app.packageName}.fieldexport", file)
+    return Intent.createChooser(
+        Intent(Intent.ACTION_SEND).apply {
+            type = "application/zip"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            clipData = ClipData.newRawUri("Field test", uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        },
+        title,
+    )
 }

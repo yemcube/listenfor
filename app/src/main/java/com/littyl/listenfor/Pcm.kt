@@ -105,12 +105,11 @@ internal fun acceptableExample(samples: ShortArray): Boolean =
         rms(samples) >= .0015 &&
         samples.any { abs(it.toInt()) >= 260 }
 
-internal fun saveWav(file: File, pcm: ShortArray) {
-    file.parentFile!!.mkdirs()
-    val data = ByteBuffer.allocate(44 + pcm.size * 2).order(ByteOrder.LITTLE_ENDIAN)
-    data
+internal fun wavHeader(sampleCount: Int): ByteArray =
+    ByteBuffer.allocate(44)
+        .order(ByteOrder.LITTLE_ENDIAN)
         .put("RIFF".toByteArray())
-        .putInt(36 + pcm.size * 2)
+        .putInt(36 + sampleCount * 2)
         .put("WAVEfmt ".toByteArray())
         .putInt(16)
         .putShort(1)
@@ -120,7 +119,13 @@ internal fun saveWav(file: File, pcm: ShortArray) {
         .putShort(2)
         .putShort(16)
         .put("data".toByteArray())
-        .putInt(pcm.size * 2)
+        .putInt(sampleCount * 2)
+        .array()
+
+internal fun saveWav(file: File, pcm: ShortArray) {
+    file.parentFile!!.mkdirs()
+    val data = ByteBuffer.allocate(44 + pcm.size * 2).order(ByteOrder.LITTLE_ENDIAN)
+    data.put(wavHeader(pcm.size))
     data.asShortBuffer().put(pcm)
     val temp = File.createTempFile("pcm", ".tmp", file.parentFile)
     try {

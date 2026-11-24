@@ -126,6 +126,12 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
         manager.notify(ALERT_ID, notification)
         if (!event.update && !event.id.startsWith("preview-")) {
             app.listening.session.value?.let { session ->
+                app.selfTest.posted(
+                    event,
+                    manager.areNotificationsEnabled() &&
+                        manager.getNotificationChannel(notification.channelId)?.importance !=
+                            NotificationManager.IMPORTANCE_NONE,
+                )
                 app.listening.lastPosted = event
                 app.listening.lastLatencyMs.value =
                     (SystemClock.elapsedRealtime() -

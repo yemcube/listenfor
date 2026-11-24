@@ -24,11 +24,17 @@ fun channels(context: Context) {
     )
 }
 
-fun changeSession(context: Context, start: Boolean) {
+private const val SELF_TEST = "com.littyl.listenfor.SELF_TEST"
+
+fun changeSession(context: Context, start: Boolean, selfTest: Boolean = false) {
     if (start) {
         if (detectableSounds.all { it in context.engine.profiles.disabled.value }) return
         try {
-            context.startForegroundService(Intent(context, SessionService::class.java))
+            context.startForegroundService(
+                Intent(context, SessionService::class.java).apply {
+                    if (selfTest && context.engine.field.available) action = SELF_TEST
+                }
+            )
         } catch (_: IllegalStateException) {
             context.engine.listening.fail("Open Listen For to start the phone microphone.")
         } catch (_: SecurityException) {
@@ -41,6 +47,8 @@ fun changeSession(context: Context, start: Boolean) {
 }
 
 class SessionService : Service() {
+    private var deadline: Job? = null
+
     override fun onBind(intent: Intent?) = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -48,6 +56,10 @@ class SessionService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        val selfTest = intent?.action == SELF_TEST && engine.field.available
+        val recording =
+            selfTest ||
+                engine.selfTest.phase.value in setOf(TestPhase.Starting, TestPhase.Recording)
         val open =
             PendingIntent.getActivity(
                 this,
@@ -66,9 +78,12 @@ class SessionService : Service() {
             Notification.Builder(this, CHANNEL_SESSION)
                 .setSmallIcon(R.drawable.mark)
                 .setColor(0xFF204BEB.toInt())
-                .setContentTitle("Listening")
+                .setContentTitle(if (recording) "Recording self-test" else "Listening")
                 .setContentText("Phone microphone")
-                .setWhen(engine.listening.session.value?.wallStart ?: System.currentTimeMillis())
+                .setWhen(
+                    if (selfTest) System.currentTimeMillis()
+                    else engine.listening.session.value?.wallStart ?: System.currentTimeMillis()
+                )
                 .setUsesChronometer(true)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setOnlyAlertOnce(true)
@@ -88,6 +103,15 @@ class SessionService : Service() {
                     android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
                 )
             else startForeground(SESSION_ID, notification)
+            if (selfTest && engine.selfTest.phase.value == TestPhase.Idle) {
+                engine.selfTest.request()
+                deadline =
+                    engine.scope.launch {
+                        delay(SELF_TEST_SECONDS * 1000L)
+                        engine.listening.limitReached()
+                        stopSelf()
+                    }
+            }
             engine.listening.start()
         } catch (_: SecurityException) {
             engine.listening.fail("Allow microphone access and start from the visible app.")
@@ -97,6 +121,7 @@ class SessionService : Service() {
     }
 
     override fun onDestroy() {
+        deadline?.cancel()
         engine.listening.stop()
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()

@@ -104,11 +104,15 @@ class LiveListening internal constructor(private val app: ListenFor) :
 
     override fun start() {
         if (worker?.isActive == true) return
+        timeLimit = false
         val token = ++generation
         route.value = null
         error.value = ""
         worker =
             app.scope.launch(Dispatchers.IO) {
+                var writer: TestRecording? = null
+                var offset = 0L
+                var stopReason = "manual"
                 try {
                     ModelDetector(app) { app.preferences.getInt("sensitivity", 1) }
                         .use { detector ->
@@ -133,6 +137,17 @@ class LiveListening internal constructor(private val app: ListenFor) :
                                 },
                                 audit = { if (token == generation) route.value = it },
                             ) { pcm ->
+                                if (token != generation) return@read false
+                                if (
+                                    writer == null && app.selfTest.phase.value == TestPhase.Starting
+                                ) {
+                                    writer =
+                                        app.selfTest.open(
+                                            samples.session,
+                                            offset,
+                                            checkNotNull(route.value),
+                                        )
+                                }
                                 val rows = mutableListOf<TraceRow>()
                                 roomLevel.value = meterLevel(pcm)
                                 detector.feed(pcm, pcm.size) { frame ->
@@ -153,15 +168,30 @@ class LiveListening internal constructor(private val app: ListenFor) :
                                         frame.trace(samples.session.wallStart, disabled, events)
                                     )
                                 }
+                                val withinLimit =
+                                    writer?.let { test ->
+                                        test.auditOutput { selectedMediaOutput(app) }
+                                        test.append(pcm, rows) &&
+                                            SystemClock.elapsedRealtime() - test.elapsedStart <
+                                                SELF_TEST_SECONDS * 1000L
+                                    } ?: true
+                                offset += pcm.size
                                 samples.append(pcm, rows)
                                 if (rows.isNotEmpty() && token == generation && app.field.available)
                                     app.field.log(samples.session.wallStart, rows)
-                                token == generation
+                                if (!withinLimit) {
+                                    stopReason = "20-minute limit reached."
+                                    app.scope.launch {
+                                        if (token == generation) changeSession(app, false)
+                                    }
+                                }
+                                withinLimit && token == generation
                             }
                         }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
+                    stopReason = e.localizedMessage ?: "Capture interrupted."
                     withContext(Dispatchers.Main) {
                         if (token == generation) {
                             val reason =
@@ -170,6 +200,13 @@ class LiveListening internal constructor(private val app: ListenFor) :
                             fail(reason)
                             app.stopService(Intent(app, SessionService::class.java))
                         }
+                    }
+                } finally {
+                    writer?.let {
+                        app.selfTest.finish(
+                            it,
+                            if (timeLimit) "20-minute limit reached." else stopReason,
+                        )
                     }
                 }
             }
@@ -181,8 +218,15 @@ class LiveListening internal constructor(private val app: ListenFor) :
         android.widget.Toast.makeText(app, reason, android.widget.Toast.LENGTH_LONG).show()
     }
 
+    @Volatile private var timeLimit = false
+
+    internal fun limitReached() {
+        timeLimit = true
+    }
+
     override fun stop() {
         generation++
+        app.selfTest.stopping()
         worker?.cancel()
         worker = null
         current.value = null
