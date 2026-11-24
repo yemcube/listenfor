@@ -241,7 +241,7 @@ fun SettingsScreen(
                         prefs.edit().putBoolean("fieldTest", unlocked).apply()
                         android.widget.Toast.makeText(
                                 context,
-                                if (unlocked) "Field test enabled" else "Field test hidden",
+                                if (unlocked) "Extra field tools enabled" else "Extra field tools hidden",
                                 android.widget.Toast.LENGTH_SHORT,
                             )
                             .show()

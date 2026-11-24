@@ -78,11 +78,13 @@ internal fun FieldTestScreen(
         Back("Settings", back)
         Title(
             "Field test",
-            if (session == null) "Start listening to mark a sound."
+            if (!field.available) "Review recordings from your seat."
+            else if (session == null) "Start listening to mark a sound."
             else "Mark what you heard. Each tap saves the last 30 seconds available.",
             titleKey = "field",
         )
         Action("Room checks", R.drawable.ic_mic, ButtonKind.Secondary, click = roomChecks)
+        if (!field.available) return@Page
         Action(
             "Self-test",
             R.drawable.ic_mic,
