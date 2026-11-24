@@ -313,12 +313,13 @@
           },
           "thresholds": {
             "type": "object",
-            "additionalProperties": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 1
-            }
+            "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1.000001 }
           },
+          "soft_thresholds": {
+            "type": "object",
+            "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1.000001 }
+          },
+          "heads_up": { "type": "array", "items": { "type": "string" } },
           "alerts": {
             "type": "array",
             "items": {

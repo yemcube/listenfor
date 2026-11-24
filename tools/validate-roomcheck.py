@@ -65,6 +65,10 @@ def validate(path):
         prev = hops[i-1]["t_s"] if i else 0
         crosses_pause = any(prev <= edge <= now for edge in boundaries)
         require(prev <= now <= duration and (not i or crosses_pause or abs(now-prev-.16)<1e-6), "detector clock")
+        if row.get("version")=="v5.2":
+            soft=row["soft_thresholds"]
+            require(set(soft)==set(row["thresholds"]) and all(0 < v <= row["thresholds"][k] for k,v in soft.items()), "tier lines")
+            require(set(row["heads_up"]) <= set(soft), "heads-up keys")
         require(set(row["scores"]) == set(row["thresholds"]) and set(row["alerts"]) <= set(row["scores"]), "detector keys")
     ids = [r["id"] for r in data["prompts"]]
     require(len(ids)==len(set(ids)) and ids==[r["id"] for r in data["result"]], "prompt/result pairing")

@@ -23,7 +23,7 @@ from reference.listener_v2 import ART, WINDOW, HOP as OLD_HOP, lite, scores
 from reference.v5.frontend import FFT, HOP, RATE
 from reference.v5.detector import Detector
 from reference.v5_2.calibration import calibrate
-from reference.v5_2.tiers import cuts, events
+from reference.v5_2.tiers import DoorEvents, cuts
 from reference.v5.trainer import train
 from reference.v5_1.detector import Detector as Detector51, train as train51, policy
 from reference.v5_1.cfar import Room
@@ -351,6 +351,25 @@ def analyse(b, out, room_state=None, dev_calibrate=False, room_id=None):
             global_cut=default,
         )
 
+    def joint(tuned):
+        state = DoorEvents(cuts()["window_seconds"])
+        result = []
+        for i, end in enumerate(clock):
+            choices = []
+            for k, s in scores51.items():
+                c = calibration[k]
+                low, high = (c["soft"], c["threshold"]) if tuned else (c["before_soft"], c["before_alert"])
+                if s[i] >= low:
+                    choices.append((s[i] >= high, profiles51[k] is not None, k))
+            if choices:
+                hard, _, k = max(choices)
+                tier = state.cross(int(end), hard)
+                if tier:
+                    result.append(dict(end=int(end), profile=k, tier=tier))
+        return result
+
+    original_tiers, tuned_tiers = joint(False), joint(True)
+
     def fired(d, a, z):
         return [k for k, ts in d.items() if any(a <= t < z for t in ts)]
 
@@ -435,6 +454,8 @@ def analyse(b, out, room_state=None, dev_calibrate=False, room_id=None):
                 v4_alerts=old_hit,
                 v5_alerts=hit,
                 v5_1_alerts=hit51,
+                tiers_before=[r for r in original_tiers if a <= r['end'] < z],
+                tiers_after=[r for r in tuned_tiers if a <= r['end'] < z],
                 peaks={k: v[i] for k, v in peaks.items()},
                 image=tag,
             )
@@ -472,6 +493,8 @@ def analyse(b, out, room_state=None, dev_calibrate=False, room_id=None):
             )
             + "</p>"
         )
+        page.append("<p>Door cues before / after spot calibration: " + esc(row["tiers_before"])
+                    + " / " + esc(row["tiers_after"]) + "</p>")
         page.append("<p>EBR reference · " + esc(row["ebr_reference"]) + "</p>")
         if row["kind"] == "knock":
             page.append(
