@@ -25,6 +25,7 @@ internal data class Decision(
     val scores: FloatArray,
     val thresholds: DoubleArray,
     val sensitivity: Int,
+    val labels: List<String> = detectableSounds,
 )
 
 internal interface Detector : Closeable {
@@ -64,7 +65,11 @@ private class TemporalScore {
 }
 
 /** Each instance owns one uninterrupted stream. The interpreter stays on the capture worker. */
-internal class ModelDetector(context: Context, private val sensitivity: () -> Int) : Detector {
+internal class ModelDetector(
+    context: Context,
+    private val profiles: () -> List<PersonalSound> = { emptyList() },
+    private val sensitivity: () -> Int,
+) : Detector {
     private val thresholds =
         context.assets.open("detector/settings-v2.json").bufferedReader().use {
             val settings = JSONObject(it.readText())
@@ -84,6 +89,7 @@ internal class ModelDetector(context: Context, private val sensitivity: () -> In
             }
         }
     private val net = Interpreter(model, Interpreter.Options().setNumThreads(1).setUseXNNPACK(true))
+    private val personal = PersonalDetector()
     private val window = FloatArray(WINDOW)
     private val outputs = arrayOf(FloatArray(10))
     private val history = Array(2) { TemporalScore() }
@@ -101,7 +107,7 @@ internal class ModelDetector(context: Context, private val sensitivity: () -> In
             filled += n
             end += n
             if (filled == WINDOW) {
-                decide(score())
+                decide(personal.extend(score(), window, profiles()))
                 window.copyInto(window, 0, HOP)
                 filled -= HOP
             }
