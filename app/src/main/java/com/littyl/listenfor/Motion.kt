@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
+
 package com.littyl.listenfor
 
 import android.database.ContentObserver
@@ -10,13 +12,17 @@ import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
@@ -76,25 +82,98 @@ fun Touch.pattern(): Int =
         Touch.Reject -> if (Build.VERSION.SDK_INT >= 30) H.REJECT else H.LONG_PRESS
     }
 
+private data class TitleScopes(val shared: SharedTransitionScope, val page: AnimatedVisibilityScope)
+
+private val LocalTitles = staticCompositionLocalOf<TitleScopes?> { null }
+
+fun Modifier.sharedTitle(key: String?): Modifier = composed {
+    val scopes = LocalTitles.current
+    if (scopes == null || key == null || Reduced.current) return@composed this
+    with(scopes.shared) {
+        this@composed.sharedBounds(
+            rememberSharedContentState("title:$key"),
+            scopes.page,
+            boundsTransform = { _, _ -> Motion.smooth() },
+            resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds(),
+        )
+    }
+}
+
+private class Entrance {
+    private val born = android.os.SystemClock.uptimeMillis()
+    private var count = 0
+
+    fun next() = if (android.os.SystemClock.uptimeMillis() - born > 450) -1 else count++
+}
+
+private val LocalEntrance = staticCompositionLocalOf<Entrance?> { null }
+
+fun Modifier.entrance(): Modifier = composed {
+    val entrance = LocalEntrance.current
+    val position = remember(entrance) { entrance?.next() ?: -1 }
+    if (Reduced.current || position < 0) return@composed this
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(progress) {
+        kotlinx.coroutines.delay(40L + 38L * position.coerceAtMost(8))
+        progress.animateTo(1f, Motion.smooth())
+    }
+    graphicsLayer {
+        alpha = progress.value
+        translationY = (1f - progress.value) * 18.dp.toPx()
+    }
+}
+
+// Observe down before a scroll container decides whether the gesture is a tap.
+fun Modifier.pressFeedback(): Modifier = composed {
+    var down by remember { mutableStateOf(false) }
+    val reduced = Reduced.current
+    val ink = p.fg.copy(alpha = .09f)
+    val scale =
+        animateFloatAsState(
+            if (down && !reduced) .965f else 1f,
+            if (reduced) snap() else Motion.quick(),
+            label = "press",
+        )
+    pointerInput(Unit) {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                down = true
+                try {
+                    do {
+                        val event = awaitPointerEvent(PointerEventPass.Final)
+                    } while (
+                        event.changes.any { it.pressed } &&
+                            event.changes.none {
+                                it.isConsumed && it.position != it.previousPosition
+                            }
+                    )
+                } finally {
+                    down = false
+                }
+            }
+        }
+        .graphicsLayer {
+            scaleX = scale.value
+            scaleY = scale.value
+        }
+        .drawWithContent {
+            drawContent()
+            if (down) drawRect(ink)
+        }
+}
+
 fun Modifier.touch(kind: Touch = Touch.Tap, role: Role = Role.Button, click: () -> Unit): Modifier =
     composed {
         val interaction = remember { MutableInteractionSource() }
-        val pressed by interaction.collectIsPressedAsState()
         val view = LocalView.current
-        val scale =
-            animateFloatAsState(
-                if (pressed && !Reduced.current) .965f else 1f,
-                Motion.quick(),
-                label = "press",
-            )
-        graphicsLayer {
-                scaleX = scale.value
-                scaleY = scale.value
-            }
-            .clickable(interactionSource = interaction, indication = ripple(), role = role) {
-                view.performHapticFeedback(kind.pattern())
-                click()
-            }
+        pressFeedback().clickable(
+            interactionSource = interaction,
+            indication = ripple(),
+            role = role,
+        ) {
+            view.performHapticFeedback(kind.pattern())
+            click()
+        }
     }
 
 @Composable
@@ -132,24 +211,32 @@ fun <T> MovingPage(
 ) {
     val reduced = Reduced.current
     val edge = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
-    AnimatedContent(
-        value,
-        transitionSpec = {
-            if (reduced) EnterTransition.None togetherWith ExitTransition.None
-            else {
-                val direction = if (depth(targetState) >= depth(initialState)) edge else -edge
-                val entrance =
-                    if (alert(targetState))
-                        scaleIn(Motion.lively(), .94f) +
-                            slideInVertically(Motion.lively()) { it / 16 }
-                    else slideInHorizontally(Motion.smooth()) { direction * it / 8 }
-                (entrance + fadeIn(tween(180))) togetherWith
-                    (fadeOut(tween(110)) +
-                        slideOutHorizontally(Motion.smooth()) { -direction * it / 16 })
+    SharedTransitionLayout {
+        val shared = this
+        AnimatedContent(
+            value,
+            transitionSpec = {
+                if (reduced) EnterTransition.None togetherWith ExitTransition.None
+                else {
+                    val direction = if (depth(targetState) >= depth(initialState)) edge else -edge
+                    val entrance =
+                        if (alert(targetState))
+                            scaleIn(Motion.lively(), .94f) +
+                                slideInVertically(Motion.lively()) { it / 16 }
+                        else slideInHorizontally(Motion.smooth()) { direction * it / 8 }
+                    (entrance + fadeIn(tween(180))) togetherWith
+                        (fadeOut(tween(110)) +
+                            slideOutHorizontally(Motion.smooth()) { -direction * it / 16 })
+                }
+            },
+            label = "screen",
+        ) {
+            CompositionLocalProvider(
+                LocalTitles provides TitleScopes(shared, this),
+                LocalEntrance provides remember { Entrance() },
+            ) {
+                content(it)
             }
-        },
-        label = "screen",
-    ) {
-        content(it)
+        }
     }
 }

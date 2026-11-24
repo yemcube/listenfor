@@ -104,13 +104,13 @@ fun Glyph(id: Int, tint: Color = p.fg, size: Int = 23, desc: String? = null) {
 }
 
 @Composable
-fun Title(s: String, subtitle: String = "", size: Int = 48) {
+fun Title(s: String, subtitle: String = "", size: Int = 48, titleKey: String? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Label(
             s,
             if (largeType && size > 48) 45 else size,
             serif = true,
-            mod = Modifier.semantics { heading() },
+            mod = Modifier.sharedTitle(titleKey).semantics { heading() },
         )
         if (subtitle.isNotEmpty()) Label(subtitle, color = p.muted)
     }
@@ -123,7 +123,7 @@ fun Title(s: String, subtitle: String = "", size: Int = 48) {
 @Composable
 fun Panel(content: @Composable ColumnScope.() -> Unit) =
     Column(
-        Modifier.fillMaxWidth().background(p.panel, corner).padding(24.dp),
+        Modifier.entrance().fillMaxWidth().background(p.panel, corner).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         content = content,
     )
@@ -152,6 +152,7 @@ fun Action(
     style: ButtonKind = ButtonKind.Primary,
     kind: Touch = Touch.Tap,
     full: Boolean = true,
+    titleKey: String? = null,
     click: () -> Unit,
 ) {
     val color =
@@ -176,7 +177,14 @@ fun Action(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) Glyph(icon, color, if (style == ButtonKind.Link) 19 else 23)
-        Label(s, if (style == ButtonKind.Link) 16 else 17, color, true, center = true)
+        Label(
+            s,
+            if (style == ButtonKind.Link) 16 else 17,
+            color,
+            true,
+            mod = Modifier.sharedTitle(titleKey),
+            center = true,
+        )
     }
 }
 
@@ -197,14 +205,14 @@ fun Note(icon: Int, s: String, centered: Boolean = false) {
 }
 
 @Composable
-fun Back(s: String, click: () -> Unit) {
+fun Back(s: String, click: () -> Unit, titleKey: String? = null) {
     Row(
         Modifier.heightIn(min = 48.dp).touch(click = click),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Glyph(R.drawable.ic_back, desc = "Back")
-        Label(s, 14, p.muted)
+        Label(s, 14, p.muted, mod = Modifier.sharedTitle(titleKey))
     }
 }
 
@@ -228,7 +236,7 @@ fun Page(
             )
             if (footer != null)
                 Column(
-                    Modifier.fillMaxWidth().padding(top = gap.dp),
+                    Modifier.entrance().fillMaxWidth().padding(top = gap.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     content = footer,
                 )

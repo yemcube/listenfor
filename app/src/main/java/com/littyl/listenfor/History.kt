@@ -40,7 +40,7 @@ fun HistoryScreen(records: List<Entry>, message: String, missed: () -> Unit) {
         }
         Action("Missed one?", R.drawable.ic_plus, ButtonKind.Secondary, click = missed)
         if (message.isNotEmpty()) Label(message, color = p.accent)
-        Column {
+        Column(Modifier.entrance()) {
             val rows = if (expanded) alerts else alerts.take(4)
             for ((date, entries) in rows.groupBy { day(it.at) }) {
                 Gap(12)

@@ -135,7 +135,12 @@ fun Home(
             else "Start before your movie or music.",
             56,
         )
-        Column(Modifier.fillMaxWidth().clip(corner).background(if (live) p.accent else p.panel)) {
+        Column(
+            Modifier.entrance()
+                .fillMaxWidth()
+                .clip(corner)
+                .background(if (live) p.accent else p.panel)
+        ) {
             Door(
                 if (live) Engraving.Live else Engraving.Idle,
                 if (largeType) Modifier.fillMaxWidth().height(96.dp)
@@ -164,7 +169,7 @@ fun Home(
             }
         }
         if (message.isNotEmpty()) Label(message, color = p.accent)
-        Column {
+        Column(Modifier.entrance()) {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
                     Label(if (live) "Listening for" else "Listen for", 20, bold = true)
@@ -174,6 +179,7 @@ fun Home(
                     R.drawable.ic_plus,
                     ButtonKind.Link,
                     full = false,
+                    titleKey = "teach",
                     click = teach,
                 )
             }
@@ -198,7 +204,7 @@ fun Home(
                 if (armed.isEmpty()) Label("Turn on a sound in Settings.", color = p.muted)
             }
         }
-        Column {
+        Column(Modifier.entrance()) {
             Line()
             FlowRow(
                 Modifier.fillMaxWidth().touch(click = settings).heightIn(min = 54.dp),

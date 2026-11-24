@@ -1,6 +1,9 @@
 package com.littyl.listenfor
 
 import androidx.compose.foundation.*
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
@@ -50,11 +53,20 @@ fun NameSound(
             }
         }
     ) {
-        Back("Teach a sound", back)
+        Back("Teach a sound", back, "teach")
         if (message.isNotEmpty()) Label(message, color = p.accent)
         Title("Name your sound.", "Choose a name you’ll recognize when it appears in an alert.")
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Label("Sound name")
+            val interaction = remember { MutableInteractionSource() }
+            val focused by interaction.collectIsFocusedAsState()
+            val view = LocalView.current
+            LaunchedEffect(interaction) {
+                interaction.interactions.collect {
+                    if (it is PressInteraction.Release)
+                        view.performHapticFeedback(Touch.Tap.pattern())
+                }
+            }
             BasicTextField(
                 name,
                 {
@@ -63,14 +75,21 @@ fun NameSound(
                         error = ""
                     }
                 },
+                interactionSource = interaction,
                 singleLine = true,
                 textStyle = TextStyle(color = p.fg, fontFamily = Sans, fontSize = 16.sp),
                 cursorBrush = SolidColor(p.accent),
                 modifier =
                     Modifier.fillMaxWidth()
+                        .clip(corner)
+                        .pressFeedback()
                         .semantics { contentDescription = "Sound name" }
                         .background(p.panel, corner)
-                        .border(1.dp, p.line, corner)
+                        .border(
+                            if (focused) 2.dp else 1.dp,
+                            if (focused) p.accent else p.line,
+                            corner,
+                        )
                         .heightIn(min = 52.dp)
                         .padding(horizontal = 14.dp, vertical = 13.dp),
                 decorationBox = { inner ->
@@ -118,7 +137,7 @@ fun Example(
         if (quality == SampleQuality.Recording) {
             quality = recorder.record(name, number, tries)
             view.performHapticFeedback(
-                (if (quality == SampleQuality.Quiet) Touch.Reject else Touch.Confirm).pattern()
+                (if (quality == SampleQuality.Good) Touch.Confirm else Touch.Reject).pattern()
             )
         }
     }
@@ -163,7 +182,7 @@ fun Example(
             }
         }
     ) {
-        Back("Teach a sound", back)
+        Back("Teach a sound", back, "teach")
         Title("Example $number of 3", name)
         if (saveError.isNotEmpty()) Label(saveError, color = p.accent)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

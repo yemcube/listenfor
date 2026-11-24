@@ -105,7 +105,10 @@ fun Film(
                     listOf("Open" to open, event.rejectLabel to wrong, "Resume" to resume)
                         .forEach { (s, click) ->
                             Box(
-                                Modifier.touch(click = click)
+                                Modifier.touch(
+                                        if (s == event.rejectLabel) Touch.Reject else Touch.Tap,
+                                        click = click,
+                                    )
                                     .heightIn(min = 48.dp)
                                     .padding(horizontal = 8.dp),
                                 contentAlignment = Alignment.Center,

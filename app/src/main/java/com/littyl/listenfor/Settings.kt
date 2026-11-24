@@ -91,7 +91,7 @@ fun SettingsScreen(
     Page {
         Title("Settings.")
         if (message.isNotEmpty()) Label(message, color = p.accent)
-        Column {
+        Column(Modifier.entrance()) {
             Group("Alerts")
             Gap(16)
             Label("Alert strength", bold = true)
@@ -128,7 +128,7 @@ fun SettingsScreen(
             Gap(8)
             Action("Preview an alert", R.drawable.ic_play, ButtonKind.Secondary, click = preview)
         }
-        Column {
+        Column(Modifier.entrance()) {
             Group("Sounds")
             Gap(8)
             names.forEach { name ->
@@ -176,6 +176,7 @@ fun SettingsScreen(
                 R.drawable.ic_plus,
                 ButtonKind.Link,
                 full = false,
+                titleKey = "teach",
                 click = teach,
             )
             Gap(8)
@@ -186,7 +187,7 @@ fun SettingsScreen(
                 }
             }
         }
-        Column {
+        Column(Modifier.entrance()) {
             Group("Battery")
             Gap(16)
             Label("The microphone uses battery until you stop listening.", color = p.muted)
@@ -198,7 +199,7 @@ fun SettingsScreen(
                 )
             }
         }
-        Column {
+        Column(Modifier.entrance()) {
             Group("Privacy")
             Gap(16)
             Label(
@@ -208,7 +209,7 @@ fun SettingsScreen(
             Gap(8)
             Label("Free and open source.", 14, p.muted)
         }
-        Column {
+        Column(Modifier.entrance()) {
             Line()
             Action(
                 "Getting started",
@@ -230,6 +231,7 @@ fun SettingsScreen(
                     R.drawable.ic_arrow,
                     ButtonKind.Link,
                     full = false,
+                    titleKey = "masks",
                     click = masks,
                 )
                 if (Build.VERSION.SDK_INT >= 33)
@@ -272,7 +274,7 @@ fun Masks(back: () -> Unit) {
             }
         }
     ) {
-        Back("Launcher icon", back)
+        Back("Launcher icon", back, "masks")
         Title("The door mark.")
         Box(
             Modifier.fillMaxWidth().background(p.panel, corner).padding(32.dp),
