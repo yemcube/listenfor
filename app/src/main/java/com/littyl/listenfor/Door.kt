@@ -139,10 +139,13 @@ fun Meter(large: Boolean, quality: SampleQuality, ink: Color, level: () -> Float
                     .toFloat()
             val h =
                 when (quality) {
+                        SampleQuality.Unavailable,
                         SampleQuality.Ready -> 3f
                         SampleQuality.Quiet -> base * .18f
                         SampleQuality.Recording ->
-                            base * (.775f + .225f * cos((phase.value * 2 * PI + i * .21)).toFloat())
+                            base *
+                                level() *
+                                (.775f + .225f * cos((phase.value * 2 * PI + i * .21)).toFloat())
                         SampleQuality.Good -> base * level().coerceIn(0f, 1f)
                     }
                     .dp

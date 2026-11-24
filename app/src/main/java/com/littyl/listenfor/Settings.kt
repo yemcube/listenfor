@@ -132,6 +132,19 @@ fun SettingsScreen(
             Group("Sounds")
             Gap(8)
             names.forEach { name ->
+                if (name !in detectableSounds) {
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Glyph(soundIcon(name), p.muted)
+                        Label(name, bold = true, mod = Modifier.weight(1f))
+                        Label("Personal matching pending", 14, p.muted)
+                    }
+                    Line()
+                    return@forEach
+                }
                 val on = name !in off
                 Row(
                     Modifier.fillMaxWidth()

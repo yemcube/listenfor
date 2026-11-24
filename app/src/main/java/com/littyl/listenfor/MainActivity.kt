@@ -1,6 +1,7 @@
 package com.littyl.listenfor
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -56,15 +57,64 @@ private val Screen.depth: Int
         }
 
 class MainActivity : ComponentActivity() {
+    private var opened by mutableStateOf("")
+
+    private fun handleOpen(intent: Intent) {
+        if (intent.action != OPEN_ALERT) return
+        val event = engine.presenter.active.value ?: return
+        if (intent.data?.lastPathSegment != event.id) return
+        opened = event.id
+        if (engine.preferences.getBoolean("strong", false)) {
+            if (Build.VERSION.SDK_INT >= 27) {
+                setShowWhenLocked(true)
+                setTurnScreenOn(true)
+            } else
+                @Suppress("DEPRECATION")
+                window.addFlags(
+                    android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                        android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+                )
+        }
+    }
+
+    private fun clearOpen() {
+        opened = ""
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(false)
+            setTurnScreenOn(false)
+        } else
+            @Suppress("DEPRECATION")
+            window.clearFlags(
+                android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                    android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+            )
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleOpen(intent)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        engine.visibleActivities++
+    }
+
+    override fun onStop() {
+        engine.visibleActivities--
+        super.onStop()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { MotionProvider { App() } }
+        handleOpen(intent)
+        setContent { MotionProvider { App(opened, ::clearOpen) } }
     }
 }
 
 @Composable
-fun App() {
+fun App(opened: String, clearOpen: () -> Unit) {
     val activity = checkNotNull(LocalActivity.current)
     val engine = activity.engine
     val prefs = engine.preferences
@@ -86,6 +136,9 @@ fun App() {
     var startAfterGrant by rememberSaveable { mutableStateOf(false) }
     var savedEventId by rememberSaveable { mutableStateOf("") }
     var fallbackPreview by rememberSaveable { mutableStateOf(false) }
+    var heldAt by rememberSaveable { mutableLongStateOf(0L) }
+    var teachingGrant by rememberSaveable { mutableStateOf(false) }
+    val captureError by engine.listening.error.collectAsStateWithLifecycle()
     val session by engine.listening.session.collectAsStateWithLifecycle()
     val names by engine.profiles.names.collectAsStateWithLifecycle()
     val disabled by engine.profiles.disabled.collectAsStateWithLifecycle()
@@ -100,6 +153,7 @@ fun App() {
         go(Screen.Home)
     }
     fun teach() {
+        if (session != null) changeSession(activity, false)
         origin = screen
         name = ""
         example = 1
@@ -108,6 +162,7 @@ fun App() {
     fun missed() {
         missedFrom = screen
         heldId = UUID.randomUUID().toString()
+        heldAt = System.currentTimeMillis()
         held = engine.listening.holdRecent(heldId)
         go(Screen.Missed)
     }
@@ -118,6 +173,7 @@ fun App() {
     }
     fun feedback(value: String) {
         val id = event?.id ?: return
+        if (value == "No") engine.presenter.releasePlayback()
         answer = value
         engine.scope.launch { engine.history.answer(id, value) }
     }
@@ -129,7 +185,10 @@ fun App() {
             Screen.Notifications -> go(Screen.Microphone)
             Screen.Teach -> go(origin)
             Screen.Example -> if (example == 1) go(Screen.Teach) else example--
-            Screen.Missed -> go(missedFrom)
+            Screen.Missed -> {
+                engine.listening.releaseHeld()
+                go(missedFrom)
+            }
             Screen.Banner,
             Screen.Alert -> resume()
             Screen.Masks -> go(Screen.Settings)
@@ -139,7 +198,11 @@ fun App() {
     val backGesture = backGesture(enabled = screen != Screen.Home, onBack = ::back)
     val mic =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (startAfterGrant) {
+            if (teachingGrant) {
+                teachingGrant = false
+                if (granted) go(Screen.Example)
+                else message = "Allow microphone access to record examples."
+            } else if (startAfterGrant) {
                 startAfterGrant = false
                 if (granted) changeSession(activity, true)
                 else
@@ -148,21 +211,28 @@ fun App() {
         }
     val notifications =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { home() }
-    LaunchedEffect(event?.id) {
+    LaunchedEffect(event?.id, opened) {
         event?.let {
-            if (it.id != savedEventId) {
+            if (opened == it.id) {
+                answer = ""
+                go(Screen.Alert)
+            } else if (it.id.startsWith("preview-") && it.id != savedEventId) {
                 savedEventId = it.id
                 answer = ""
                 go(if (strong && !fallbackPreview) Screen.Alert else Screen.Banner)
             }
-        } ?: run { if (screen == Screen.Alert || screen == Screen.Banner) go(Screen.Home) }
+        }
+            ?: run {
+                clearOpen()
+                if (screen == Screen.Alert || screen == Screen.Banner) go(Screen.Home)
+            }
     }
     fun toggle() {
         if (session != null) {
             changeSession(activity, false)
             return
         }
-        if (names.all { it in disabled }) {
+        if (detectableSounds.all { it in disabled }) {
             go(Screen.Settings)
             message = "Turn on a sound to start listening."
             return
@@ -217,9 +287,9 @@ fun App() {
                                 Home(
                                     session,
                                     engine.listening.roomLevel,
-                                    names.filterNot { it in disabled },
+                                    detectableSounds.filterNot { it in disabled },
                                     strong,
-                                    message,
+                                    message.ifEmpty { captureError },
                                     ::toggle,
                                     ::teach,
                                     ::missed,
@@ -272,7 +342,7 @@ fun App() {
                                     { n, on ->
                                         engine.profiles.enable(n, on)
                                         if (
-                                            engine.profiles.names.value.all {
+                                            detectableSounds.all {
                                                 it in engine.profiles.disabled.value
                                             }
                                         )
@@ -293,11 +363,21 @@ fun App() {
                                     name,
                                     { name = it },
                                     names,
+                                    message,
                                     ::back,
                                     {
                                         name = name.trim()
                                         example = 1
-                                        go(Screen.Example)
+                                        if (
+                                            activity.checkSelfPermission(
+                                                Manifest.permission.RECORD_AUDIO
+                                            ) == PackageManager.PERMISSION_GRANTED
+                                        )
+                                            go(Screen.Example)
+                                        else {
+                                            teachingGrant = true
+                                            mic.launch(Manifest.permission.RECORD_AUDIO)
+                                        }
                                     },
                                 )
                             Screen.Example ->
@@ -315,22 +395,20 @@ fun App() {
                             Screen.Missed ->
                                 MissedSound(
                                     names,
-                                    session != null,
+                                    engine.listening.hasHeld(heldId),
                                     held,
                                     ::back,
                                     { go(Screen.Home) },
                                 ) { selected ->
-                                    val row =
-                                        Entry(
-                                            heldId,
-                                            selected,
-                                            System.currentTimeMillis(),
-                                            "Missed",
-                                            held,
-                                        )
-                                    engine.scope.launch { engine.history.insert(row) }
-                                    go(Screen.History)
-                                    message = "Saved missed sound."
+                                    engine.scope.launch {
+                                        if (engine.listening.saveHeld(heldId, selected, heldAt)) {
+                                            go(Screen.History)
+                                            message = "Saved missed sound."
+                                        } else {
+                                            go(Screen.History)
+                                            message = "Could not save the held recording."
+                                        }
+                                    }
                                 }
                             Screen.Banner ->
                                 event?.let {

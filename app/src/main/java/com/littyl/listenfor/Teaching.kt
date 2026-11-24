@@ -14,12 +14,17 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.*
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 
 @Composable
 fun NameSound(
     name: String,
     update: (String) -> Unit,
     existing: List<String>,
+    message: String,
     back: () -> Unit,
     next: () -> Unit,
 ) {
@@ -46,6 +51,7 @@ fun NameSound(
         }
     ) {
         Back("Teach a sound", back)
+        if (message.isNotEmpty()) Label(message, color = p.accent)
         Title("Name your sound.", "Choose a name you’ll recognize when it appears in an alert.")
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Label("Sound name")
@@ -101,7 +107,12 @@ fun Example(
     save: () -> Unit,
 ) {
     var tries by rememberSaveable { mutableIntStateOf(0) }
-    var quality by rememberSaveable { mutableStateOf(SampleQuality.Ready) }
+    var quality by remember { mutableStateOf(SampleQuality.Ready) }
+    val scope = rememberCoroutineScope()
+    var saving by remember { mutableStateOf(false) }
+    var saveError by remember { mutableStateOf("") }
+    val level = recorder.level.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { recorder.finish() }
     val view = LocalView.current
     LaunchedEffect(tries, quality) {
         if (quality == SampleQuality.Recording) {
@@ -124,7 +135,15 @@ fun Example(
                         if (number == 3) "Save sound" else "Save example",
                         R.drawable.ic_check,
                         kind = Touch.Confirm,
-                        click = save,
+                        click = {
+                            if (!saving)
+                                scope.launch {
+                                    saving = true
+                                    if (recorder.accept(name, number)) save()
+                                    else saveError = "Could not save this example. Try again."
+                                    saving = false
+                                }
+                        },
                     )
                     Action("Record again", style = ButtonKind.Link, click = ::record)
                 }
@@ -146,6 +165,7 @@ fun Example(
     ) {
         Back("Teach a sound", back)
         Title("Example $number of 3", name)
+        if (saveError.isNotEmpty()) Label(saveError, color = p.accent)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (i in 1..3) {
                 val color = if (i <= number) p.accent else p.muted
@@ -178,7 +198,9 @@ fun Example(
             }
         }
         Panel {
-            Meter(true, quality, p.accent)
+            Meter(true, quality, p.accent) {
+                if (quality == SampleQuality.Recording) level.value else 1f
+            }
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -188,7 +210,8 @@ fun Example(
                 Label(
                     when (quality) {
                         SampleQuality.Good -> "Good level"
-                        SampleQuality.Quiet -> "Too quiet"
+                        SampleQuality.Quiet -> "Too quiet or too short"
+                        SampleQuality.Unavailable -> "Microphone unavailable"
                         SampleQuality.Recording -> "Recording…"
                         else -> "Ready to record"
                     },
@@ -201,6 +224,7 @@ fun Example(
             Label(
                 when (quality) {
                     SampleQuality.Good -> "This example is clear enough to save."
+                    SampleQuality.Unavailable -> recorder.error
                     SampleQuality.Quiet -> "Move the phone closer and try this example again."
                     SampleQuality.Recording -> "Make the sound now."
                     else -> "Tap record, then make the sound once."
@@ -219,7 +243,7 @@ fun SoundAdded(name: String, home: () -> Unit) {
     Page(footer = { Action("Back to Home", R.drawable.ic_home, click = home) }) {
         Back("Teach a sound", home)
         Door(Engraving.Idle, Modifier.fillMaxWidth().aspectRatio(400f / 199f).clip(corner))
-        Title("Sound added.", "Listen For will check for $name whenever you start listening.")
+        Title("Sound added.", "Three examples of $name are saved for future personal matching.")
         Column {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 64.dp),

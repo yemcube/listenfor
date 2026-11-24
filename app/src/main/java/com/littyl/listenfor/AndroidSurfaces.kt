@@ -7,6 +7,7 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 
 private const val CHANNEL_SESSION = "listening"
 private const val SESSION_ID = 101
@@ -17,18 +18,22 @@ fun channels(context: Context) {
     manager.createNotificationChannels(
         listOf(
             NotificationChannel(CHANNEL_SESSION, "Listening", NotificationManager.IMPORTANCE_LOW),
-            NotificationChannel("sound_alerts", "Sound alerts", NotificationManager.IMPORTANCE_HIGH),
+            alertChannel(GENTLE, "Gentle alerts", longArrayOf(0, 100, 90, 130)),
+            alertChannel(STRONG, "Strong alerts", longArrayOf(0, 500, 150, 700)),
         )
     )
 }
 
 fun changeSession(context: Context, start: Boolean) {
     if (start) {
-        if (
-            context.engine.profiles.names.value.all { it in context.engine.profiles.disabled.value }
-        )
-            return
-        context.startForegroundService(Intent(context, SessionService::class.java))
+        if (detectableSounds.all { it in context.engine.profiles.disabled.value }) return
+        try {
+            context.startForegroundService(Intent(context, SessionService::class.java))
+        } catch (_: IllegalStateException) {
+            context.engine.listening.fail("Open Listen For to start the phone microphone.")
+        } catch (_: SecurityException) {
+            context.engine.listening.fail("Allow microphone access and start from Listen For.")
+        }
     } else {
         context.engine.listening.stop()
         context.stopService(Intent(context, SessionService::class.java))
@@ -43,7 +48,6 @@ class SessionService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        engine.listening.start()
         val open =
             PendingIntent.getActivity(
                 this,
@@ -63,8 +67,8 @@ class SessionService : Service() {
                 .setSmallIcon(R.drawable.mark)
                 .setColor(0xFF204BEB.toInt())
                 .setContentTitle("Listening")
-                .setContentText("Phone microphone · Simulated session")
-                .setWhen(engine.listening.session.value!!.wallStart)
+                .setContentText("Phone microphone")
+                .setWhen(engine.listening.session.value?.wallStart ?: System.currentTimeMillis())
                 .setUsesChronometer(true)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setOnlyAlertOnce(true)
@@ -76,7 +80,19 @@ class SessionService : Service() {
                         setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
                 }
                 .build()
-        startForeground(SESSION_ID, notification)
+        try {
+            if (Build.VERSION.SDK_INT >= 30)
+                startForeground(
+                    SESSION_ID,
+                    notification,
+                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
+                )
+            else startForeground(SESSION_ID, notification)
+            engine.listening.start()
+        } catch (_: SecurityException) {
+            engine.listening.fail("Allow microphone access and start from the visible app.")
+            stopSelf(startId)
+        }
         return START_NOT_STICKY
     }
 
@@ -118,20 +134,45 @@ class ListenTile : TileService() {
         super.onClick()
         if (engine.listening.session.value != null) changeSession(this, false)
         else if (
-            engine.profiles.names.value.any { it !in engine.profiles.disabled.value } &&
+            detectableSounds.any { it !in engine.profiles.disabled.value } &&
                 checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) ==
                     android.content.pm.PackageManager.PERMISSION_GRANTED &&
                 engine.preferences.getBoolean("onboarded", false)
-        )
-            changeSession(this, true)
-        else {
-            val open =
-                Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            if (Build.VERSION.SDK_INT >= 34)
-                startActivityAndCollapse(
-                    PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE)
-                )
-            else @Suppress("DEPRECATION") startActivityAndCollapse(open)
-        }
+        ) {
+            if (Build.VERSION.SDK_INT < 30 || engine.visibleActivities > 0)
+                changeSession(this, true)
+            else launchFromTile(TileStartActivity::class.java)
+        } else launchFromTile(MainActivity::class.java)
+    }
+
+    @android.annotation.SuppressLint("StartActivityAndCollapseDeprecated")
+    private fun launchFromTile(activity: Class<*>) {
+        val open = Intent(this, activity).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (Build.VERSION.SDK_INT >= 34)
+            startActivityAndCollapse(
+                PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE)
+            )
+        else @Suppress("DEPRECATION") startActivityAndCollapse(open)
+    }
+}
+
+/** Keep a visible window until the mic FGS has promoted itself and validated the input. */
+class TileStartActivity : Activity() {
+    private var watch: Job? = null
+
+    override fun onPostResume() {
+        super.onPostResume()
+        if (watch != null) return
+        changeSession(this, true)
+        watch =
+            engine.scope.launch {
+                withTimeoutOrNull(4000) { engine.listening.session.first { it != null } }
+                finish()
+            }
+    }
+
+    override fun onDestroy() {
+        watch?.cancel()
+        super.onDestroy()
     }
 }

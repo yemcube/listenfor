@@ -2,12 +2,9 @@ package com.littyl.listenfor
 
 import android.app.Application
 import android.content.Context
-import android.os.SystemClock
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import java.time.LocalDate
-import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
@@ -34,6 +31,9 @@ data class SoundEvent(
     val at: Long = System.currentTimeMillis(),
     val id: String = UUID.randomUUID().toString(),
     val stillHearing: Boolean = true,
+    val lastAt: Long = at,
+    val confidence: Float = 0f,
+    val update: Boolean = false,
 )
 
 interface SoundEventSource {
@@ -52,13 +52,19 @@ enum class SampleQuality {
     Ready,
     Recording,
     Quiet,
+    Unavailable,
     Good,
 }
 
 interface ExampleRecorder {
     suspend fun record(profile: String, example: Int, attempt: Int): SampleQuality
 
+    val level: StateFlow<Float>
+    val error: String
+
     fun finish()
+
+    suspend fun accept(profile: String, example: Int): Boolean
 }
 
 data class Entry(
@@ -77,6 +83,8 @@ interface HistoryRepository {
     suspend fun answer(id: String, answer: String)
 }
 
+val detectableSounds = listOf("Knock", "Doorbell")
+
 interface SoundProfileStore {
     val names: StateFlow<List<String>>
     val disabled: StateFlow<Set<String>>
@@ -86,109 +94,25 @@ interface SoundProfileStore {
     fun enable(name: String, enabled: Boolean)
 }
 
-class SimulatedListening : ListeningController {
-    private val current = MutableStateFlow<Session?>(null)
-    override val session = current.asStateFlow()
-    override val roomLevel = flow {
-        while (currentCoroutineContext().isActive && current.value != null) {
-            val phase = SystemClock.elapsedRealtime() / 580.0
-            emit((.76 + .24 * kotlin.math.sin(phase)).toFloat())
-            delay(100)
-        }
-    }
-
-    override fun holdRecent(clipId: String) =
-        current.value?.let {
-            ((SystemClock.elapsedRealtime() - it.elapsedStart) / 1000).toInt().coerceIn(0, 30)
-        } ?: 0
-
-    override fun start() {
-        current.update { it ?: Session(SystemClock.elapsedRealtime(), System.currentTimeMillis()) }
-    }
-
-    override fun stop() {
-        current.value = null
-    }
-}
-
-class SimulatedSource : SoundEventSource {
-    private val stream = MutableSharedFlow<SoundEvent>(extraBufferCapacity = 8)
-    override val events = stream.asSharedFlow()
-
-    fun knock() {
-        stream.tryEmit(SoundEvent("Knock", 3))
-    }
-}
-
-class SimulatedPresenter(private val scope: CoroutineScope) : AlertPresenter {
-    private val pending = MutableStateFlow<SoundEvent?>(null)
-    private var timeout: Job? = null
-    override val active = pending.asStateFlow()
-
-    override fun present(event: SoundEvent) {
-        timeout?.cancel()
-        pending.value = event
-        timeout =
-            scope.launch {
-                delay(18_000)
-                pending.update { if (it?.id == event.id) it.copy(stillHearing = false) else it }
-            }
-    }
-
-    override fun dismiss() {
-        timeout?.cancel()
-        pending.value = null
-    }
-}
-
-class SimulatedRecorder : ExampleRecorder {
-    private var recording: CompletableDeferred<Unit>? = null
-
-    override suspend fun record(profile: String, example: Int, attempt: Int): SampleQuality {
-        val end = CompletableDeferred<Unit>()
-        recording = end
-        try {
-            withTimeoutOrNull(2400) { end.await() }
-            return if (example == 1 && attempt == 1) SampleQuality.Quiet else SampleQuality.Good
-        } finally {
-            if (recording === end) recording = null
-        }
-    }
-
-    override fun finish() {
-        recording?.complete(Unit)
-    }
-}
-
 private val Context.historyData by preferencesDataStore("history")
 
 class LocalHistory(private val context: Context) : HistoryRepository {
     private val key = stringPreferencesKey("events_v1")
-    private val seed =
-        List(12) { i ->
-            val day = LocalDate.now().minusDays((i / 2).toLong())
-            val time = day.atTime(if (i % 2 == 0) 21 else 18, if (i % 2 == 0) 16 else 42)
-            Entry(
-                "sample-$i",
-                if (i % 2 == 0) "Knock" else "Doorbell",
-                time.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
-                if (i == 2) "No" else "Yes",
-            )
-        }
 
     private fun decode(raw: String?): List<Entry> {
-        if (raw == null) return seed
+        if (raw == null) return emptyList()
         val array = JSONArray(raw)
         return List(array.length()) { index ->
-            val row = array.getJSONArray(index)
-            Entry(
-                row.getString(0),
-                row.getString(1),
-                row.getLong(2),
-                row.getString(3),
-                row.optInt(4, -1),
-            )
-        }
+                val row = array.getJSONArray(index)
+                Entry(
+                    row.getString(0),
+                    row.getString(1),
+                    row.getLong(2),
+                    row.getString(3),
+                    row.optInt(4, -1),
+                )
+            }
+            .filterNot { it.id.startsWith("sample-") }
     }
 
     override val records = context.historyData.data.map { decode(it[key]) }
@@ -220,8 +144,7 @@ class Profiles(context: Context) : SoundProfileStore {
     private val prefs = context.getSharedPreferences("profiles", Context.MODE_PRIVATE)
     private val all =
         MutableStateFlow(
-            listOf("Knock", "Doorbell") +
-                prefs.getStringSet("custom", emptySet()).orEmpty().sorted()
+            detectableSounds + prefs.getStringSet("custom", emptySet()).orEmpty().sorted()
         )
     private val off = MutableStateFlow(prefs.getStringSet("off", emptySet()).orEmpty().toSet())
     override val names = all.asStateFlow()
@@ -240,25 +163,36 @@ class Profiles(context: Context) : SoundProfileStore {
 }
 
 class ListenFor : Application() {
+    var visibleActivities = 0
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    val listening: ListeningController = SimulatedListening()
-    private val simulation = SimulatedSource()
-    val source: SoundEventSource = simulation
-    val presenter: AlertPresenter = SimulatedPresenter(scope)
-    val recorder: ExampleRecorder = SimulatedRecorder()
+    internal val microphone by lazy { PhoneMicrophone(this) }
+    val listening by lazy { LiveListening(this) }
+    val source: SoundEventSource
+        get() = listening
+
+    val presenter by lazy { AndroidAlerts(this) }
+    val recorder: ExampleRecorder by lazy { PrivateRecorder(this) }
     val history: HistoryRepository by lazy { LocalHistory(this) }
     val profiles: SoundProfileStore by lazy { Profiles(this) }
     val preferences by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
 
-    fun simulateKnock() = simulation.knock()
+    fun simulateKnock() =
+        presenter.present(SoundEvent("Knock", 3, id = "preview-" + UUID.randomUUID()))
 
     override fun onCreate() {
         super.onCreate()
         channels(this)
         scope.launch {
             source.events.collect {
-                history.insert(Entry(it.id, it.name, it.at, "Unanswered"))
-                presenter.present(it)
+                val session = listening.session.value ?: return@collect
+                if (!it.update) {
+                    try {
+                        history.insert(Entry(it.id, it.name, it.at, "Unanswered"))
+                    } catch (_: java.io.IOException) {
+                        listening.fail("Could not save alert history.")
+                    }
+                }
+                if (listening.session.value == session) presenter.present(it)
             }
         }
     }

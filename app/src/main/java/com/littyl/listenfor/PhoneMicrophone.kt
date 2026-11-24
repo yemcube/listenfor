@@ -42,7 +42,7 @@ internal class PhoneMicrophone(private val context: Context) {
                         MediaRecorder.AudioSource.UNPROCESSED
                     else MediaRecorder.AudioSource.VOICE_RECOGNITION
                 val recorder =
-                    sequenceOf(RATE, 48_000, 44_100)
+                    sequenceOf(48_000, RATE, 44_100)
                         .mapNotNull { hz ->
                             val min =
                                 AudioRecord.getMinBufferSize(
