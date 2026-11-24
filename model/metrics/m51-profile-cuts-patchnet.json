@@ -1,0 +1,14 @@
+{
+  "cnn-pair|generic|0": 0.9697012901306152,
+  "cnn-taught|mark646|0": 0.5535451769828796,
+  "cnn-taught|mark646|18": 0.41146284341812134,
+  "cnn-taught|mark646|35": 0.4118790626525879,
+  "cnn-taught|Adam_N|0": 0.48924165964126587,
+  "cnn-taught|Adam_N|18": 0.4479873478412628,
+  "cnn-taught|Adam_N|35": 0.4475097954273224,
+  "cnn-taught|Ligidium|0": 0.5563158988952637,
+  "cnn-taught|Ligidium|18": 0.4456497132778168,
+  "cnn-taught|Ligidium|35": 0.44528523087501526,
+  "cnn-tree|generic|0": 0.988865315914154,
+  "patch-cnn|generic|0": 0.9997496008872986
+}
