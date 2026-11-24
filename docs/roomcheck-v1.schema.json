@@ -1,0 +1,406 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Listen For Room check v1, decoded bundle",
+  "type": "object",
+  "required": [
+    "manifest",
+    "device",
+    "prompts",
+    "detector",
+    "result",
+    "sensors"
+  ],
+  "properties": {
+    "manifest": {
+      "type": "object",
+      "required": [
+        "format_version",
+        "app_version",
+        "build",
+        "created_utc",
+        "duration_s",
+        "spot",
+        "sounds_selected",
+        "profiles",
+        "headphones",
+        "prompt_voice"
+      ],
+      "properties": {
+        "format_version": {
+          "const": 1
+        },
+        "app_version": {
+          "type": "string"
+        },
+        "build": {
+          "type": "integer"
+        },
+        "created_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "duration_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "spot": {
+          "type": "object",
+          "required": [
+            "label",
+            "distance"
+          ],
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "distance": {
+              "enum": [
+                "same_room",
+                "next_room",
+                "far"
+              ]
+            }
+          }
+        },
+        "sounds_selected": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "sensitivity"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "knock",
+                  "tonal"
+                ]
+              },
+              "sensitivity": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "headphones": {
+          "type": "object",
+          "required": [
+            "connected",
+            "kind"
+          ],
+          "properties": {
+            "connected": {
+              "type": "boolean"
+            },
+            "kind": {
+              "enum": [
+                "a2dp",
+                "wired",
+                "none"
+              ]
+            }
+          }
+        },
+        "prompt_voice": {
+          "enum": [
+            "tts",
+            "bundled",
+            "speaker"
+          ]
+        }
+      }
+    },
+    "device": {
+      "type": "object",
+      "required": [
+        "manufacturer",
+        "model",
+        "android_release",
+        "sdk",
+        "audio_source",
+        "unprocessed_supported",
+        "sample_rate_hz",
+        "channels",
+        "routed_input",
+        "audio_mode",
+        "output_route_type"
+      ],
+      "properties": {
+        "manufacturer": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "android_release": {
+          "type": "string"
+        },
+        "sdk": {
+          "type": "integer"
+        },
+        "audio_source": {
+          "type": "string"
+        },
+        "unprocessed_supported": {
+          "type": "boolean"
+        },
+        "sample_rate_hz": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "channels": {
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "routed_input": {
+          "type": "object",
+          "required": [
+            "type",
+            "id"
+          ],
+          "properties": {
+            "type": {
+              "type": "integer"
+            },
+            "id": {
+              "type": "integer"
+            }
+          }
+        },
+        "audio_mode": {
+          "type": "integer"
+        },
+        "output_route_type": {
+          "type": "string"
+        }
+      }
+    },
+    "prompts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "variant",
+          "text",
+          "prompt_start_s",
+          "prompt_end_s",
+          "window_start_s",
+          "window_end_s",
+          "user_flag"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "walk",
+              "silence",
+              "knock",
+              "bell",
+              "confuser_far",
+              "confuser_near",
+              "return"
+            ]
+          },
+          "variant": {
+            "type": "object",
+            "required": [
+              "count",
+              "pace",
+              "force",
+              "presses"
+            ],
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "pace": {
+                "enum": [
+                  "normal",
+                  "fast",
+                  "slow"
+                ]
+              },
+              "force": {
+                "enum": [
+                  "normal",
+                  "soft",
+                  "any"
+                ]
+              },
+              "presses": {
+                "type": "integer"
+              }
+            }
+          },
+          "text": {
+            "type": "string"
+          },
+          "prompt_start_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "prompt_end_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "window_start_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "window_end_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "user_flag": {
+            "enum": [
+              null,
+              "skipped",
+              "wrong"
+            ]
+          }
+        }
+      }
+    },
+    "detector": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "t_s",
+          "version",
+          "scores",
+          "thresholds",
+          "alerts"
+        ],
+        "properties": {
+          "t_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "version": {
+            "type": "string"
+          },
+          "scores": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "thresholds": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "result": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "heard",
+          "max_score",
+          "alerts"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "heard": {
+            "type": "boolean"
+          },
+          "max_score": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "t_s"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "t_s": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sensors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "t_s",
+          "accel_mag_max",
+          "touched"
+        ],
+        "properties": {
+          "t_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "accel_mag_max": {
+            "type": "number",
+            "minimum": 0
+          },
+          "touched": {
+            "enum": [
+              0,
+              1
+            ]
+          }
+        }
+      }
+    }
+  }
+}

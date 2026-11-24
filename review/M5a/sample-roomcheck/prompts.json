@@ -1,0 +1,18 @@
+[
+  {
+    "id": "p4",
+    "kind": "knock",
+    "variant": {
+      "count": 2,
+      "pace": "normal",
+      "force": "normal",
+      "presses": 0
+    },
+    "text": "Knock two times.",
+    "prompt_start_s": 0,
+    "prompt_end_s": 1,
+    "window_start_s": 1,
+    "window_end_s": 4,
+    "user_flag": null
+  }
+]

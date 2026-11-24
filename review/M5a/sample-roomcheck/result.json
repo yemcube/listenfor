@@ -1,0 +1,16 @@
+[
+  {
+    "id": "p4",
+    "heard": true,
+    "max_score": {
+      "knock": 0.81,
+      "bell": 0.01
+    },
+    "alerts": [
+      {
+        "id": "knock",
+        "t_s": 1.942
+      }
+    ]
+  }
+]

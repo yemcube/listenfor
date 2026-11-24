@@ -1,0 +1,20 @@
+{
+  "format_version": 1,
+  "app_version": "0.5.0",
+  "build": 6,
+  "created_utc": "2026-11-24T00:00:00Z",
+  "duration_s": 4.0,
+  "spot": {
+    "label": "Desk",
+    "distance": "next_room"
+  },
+  "sounds_selected": [
+    "knock"
+  ],
+  "profiles": [],
+  "headphones": {
+    "connected": true,
+    "kind": "a2dp"
+  },
+  "prompt_voice": "bundled"
+}

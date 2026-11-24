@@ -1,0 +1,16 @@
+{
+  "manufacturer": "Synthetic",
+  "model": "Format fixture",
+  "android_release": "15",
+  "sdk": 35,
+  "audio_source": "UNPROCESSED",
+  "unprocessed_supported": true,
+  "sample_rate_hz": 48000,
+  "channels": 2,
+  "routed_input": {
+    "type": 15,
+    "id": 7
+  },
+  "audio_mode": 0,
+  "output_route_type": "Bluetooth A2DP"
+}
