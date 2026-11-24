@@ -37,6 +37,7 @@ enum class Screen {
     Alert,
     Masks,
     FieldTest,
+    SelfTest,
 }
 
 private val Screen.depth: Int
@@ -53,6 +54,7 @@ private val Screen.depth: Int
             Screen.FieldTest,
             Screen.Banner -> 2
             Screen.Example,
+            Screen.SelfTest,
             Screen.Notifications,
             Screen.Alert -> 3
             Screen.Done -> 4
@@ -135,6 +137,7 @@ fun App(opened: String, clearOpen: () -> Unit) {
     var example by rememberSaveable { mutableIntStateOf(1) }
     var answer by rememberSaveable { mutableStateOf("") }
     var message by rememberSaveable { mutableStateOf("") }
+    var selfTestGrant by rememberSaveable { mutableStateOf(false) }
     var startAfterGrant by rememberSaveable { mutableStateOf(false) }
     var savedEventId by rememberSaveable { mutableStateOf("") }
     var fallbackPreview by rememberSaveable { mutableStateOf(false) }
@@ -194,6 +197,7 @@ fun App(opened: String, clearOpen: () -> Unit) {
             }
             Screen.Banner,
             Screen.Alert -> resume()
+            Screen.SelfTest -> go(Screen.FieldTest)
             Screen.Masks,
             Screen.FieldTest -> go(Screen.Settings)
             else -> go(Screen.Home)
@@ -208,7 +212,7 @@ fun App(opened: String, clearOpen: () -> Unit) {
                 else message = "Allow microphone access to record examples."
             } else if (startAfterGrant) {
                 startAfterGrant = false
-                if (granted) changeSession(activity, true)
+                if (granted) changeSession(activity, true, selfTestGrant)
                 else
                     message = "Microphone access is off. Allow it in Android app settings to start."
             } else go(Screen.Notifications)
@@ -234,8 +238,8 @@ fun App(opened: String, clearOpen: () -> Unit) {
                 if (screen == Screen.Alert || screen == Screen.Banner) go(Screen.Home)
             }
     }
-    fun toggle() {
-        if (session != null) {
+    fun toggle(selfTest: Boolean = false) {
+        if (!selfTest && session != null) {
             changeSession(activity, false)
             return
         }
@@ -248,11 +252,12 @@ fun App(opened: String, clearOpen: () -> Unit) {
             activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) !=
                 PackageManager.PERMISSION_GRANTED
         ) {
+            selfTestGrant = selfTest
             startAfterGrant = true
             mic.launch(Manifest.permission.RECORD_AUDIO)
         } else {
             message = ""
-            changeSession(activity, true)
+            changeSession(activity, true, selfTest)
         }
     }
     SideEffect {
@@ -297,7 +302,7 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                     detectableSounds.filterNot { it in disabled },
                                     strong,
                                     message.ifEmpty { captureError },
-                                    ::toggle,
+                                    { toggle() },
                                     ::teach,
                                     ::missed,
                                     { go(Screen.Settings) },
@@ -372,9 +377,18 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                 FieldTestScreen(
                                     engine,
                                     ::back,
-                                    ::toggle,
+                                    { toggle() },
+                                    { if (engine.field.available) go(Screen.SelfTest) },
                                     message.ifEmpty { captureError },
                                 )
+                            Screen.SelfTest ->
+                                if (engine.field.available)
+                                    SelfTestScreen(
+                                        engine,
+                                        ::back,
+                                        { toggle(true) },
+                                        message.ifEmpty { captureError },
+                                    )
                             Screen.Teach ->
                                 NameSound(
                                     name,

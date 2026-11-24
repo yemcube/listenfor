@@ -7,6 +7,17 @@
 5. Keep watching through ordinary household noise. If an alert fires for something else, tap **That alert was wrong** as soon as possible. At the end, stop listening on Home or in the ongoing notification. Reopen Field test and tap **Export**. Choose your own transfer app in Android’s share sheet, or save the zip locally if your phone offers that action. For a locally saved zip, connect the phone by USB, select **File transfer** and copy it from the phone using File Explorer.
 6. On the PC, place the zip in `E:\Software\Projects\ListenFor\model\data\real\`. Keep the archive intact so each label stays with its WAV. A field-test clip can include nearby conversations or movie audio from the room. Choose the intended recipient in the share sheet.
 
+## Testing alone
+
+1. Open **Settings ? Field test ? Self-test**. Put the phone where you usually watch, with the microphone uncovered. If you want to test during a movie, start it on your Bluetooth headphones first.
+2. Tap **Start self-test**. Once the recording clock starts, you can lock the phone or leave the app. The built-in mic records continuously, and the usual knock and doorbell alerts stay on. The notification says **Recording self-test**.
+3. Go outside and close the wooden door. Do **three soft knock groups**, then **three normal groups**, then **three hard groups**. Finish by **ringing the bell three times**. Leave about ten seconds between groups and between rings.
+4. Come back inside, then leave the room as you normally would. Allow five minutes of movement and ordinary household noise. Tap **Stop** in Self-test or its notification. Stop ends listening and saves the recording. The app also stops automatically at 20 minutes.
+5. In Self-test, tick only the steps you actually did. If you want to label individual sounds, open **Review sounds**, play a timestamp and tap **Knock**, **Bell** or **Other**. Tap a selected tag again to clear it. You can return to the recording later.
+6. Tap **Export**. To use USB, save the zip on the phone through a file-saving app in the share sheet, connect a USB cable, select **File transfer** on the phone and copy the zip with File Explorer. Or choose **Quick Share** (formerly Nearby Share), select your PC and accept the transfer there. Put the intact zip in `E:\Software\Projects\ListenFor\model\data\real\`.
+
+Each self-test zip contains only the selected session. `recording.wav` is the complete 16 kHz mono recording, including any conversations within earshot. `session.json` pairs the checklist and optional tags with detector decisions, notification posts, microphone and media routes, and input levels. Event end samples and tag positions count from the start of this WAV. Divide by 16,000 for seconds. A notification post records the app?s request to Android and whether notifications were enabled. Android controls banner visibility. The recordings stay private on the phone until you choose a share destination.
+
 ## Reading the zip
 
 Each mark has a matching mono PCM16 WAV and JSON file. Sample offsets count from session start at 16,000 Hz. The start offset is inclusive and the end offset exclusive. The sidecar records the tap time, model version and digest, app version, sensitivity, phone and microphone details, window RMS in dBFS, the last posted detector alert if available, and every detector hop ending in the window. A silent window reads −120 dBFS at the reporting floor.

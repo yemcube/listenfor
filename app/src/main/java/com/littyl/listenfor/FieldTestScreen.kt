@@ -20,7 +20,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun FieldTestScreen(app: ListenFor, back: () -> Unit, start: () -> Unit, message: String) {
+internal fun FieldTestScreen(
+    app: ListenFor,
+    back: () -> Unit,
+    start: () -> Unit,
+    selfTest: () -> Unit,
+    message: String,
+) {
     val context = LocalContext.current
     val field = app.field
     val session by app.listening.session.collectAsStateWithLifecycle()
@@ -74,6 +80,13 @@ internal fun FieldTestScreen(app: ListenFor, back: () -> Unit, start: () -> Unit
             if (session == null) "Start listening to mark a sound."
             else "Mark what you heard. Each tap saves the last 30 seconds available.",
             titleKey = "field",
+        )
+        Action(
+            "Self-test",
+            R.drawable.ic_mic,
+            ButtonKind.Secondary,
+            titleKey = "self-test",
+            click = selfTest,
         )
         Column(Modifier.entrance(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (session == null) {
