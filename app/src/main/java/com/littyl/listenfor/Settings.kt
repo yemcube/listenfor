@@ -1,0 +1,313 @@
+package com.littyl.listenfor
+
+import android.app.StatusBarManager
+import android.content.ComponentName
+import android.content.Intent
+import android.graphics.drawable.Icon as PlatformIcon
+import android.os.Build
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.*
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.unit.dp
+
+@Composable
+private fun Choice(s: String, desc: String, active: Boolean, choose: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth()
+            .semantics { selected = active }
+            .touch(Touch.On, Role.RadioButton, choose)
+            .heightIn(min = if (desc.isEmpty()) 48.dp else 64.dp)
+            .padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(20.dp).border(1.5.dp, if (active) p.accent else p.line, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (active) Box(Modifier.size(12.dp).background(p.accent, CircleShape))
+        }
+        Column {
+            Label(s, bold = true)
+            if (desc.isNotEmpty()) Label(desc, 14, p.muted)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Disclosure(
+    title: String,
+    value: String = "",
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    Column {
+        FlowRow(
+            Modifier.fillMaxWidth().touch { open = !open }.heightIn(min = 48.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Glyph(if (open) R.drawable.ic_down else R.drawable.ic_chev, size = 14)
+                Label(title, bold = true)
+            }
+            if (value.isNotEmpty()) Label(value, 14, p.muted)
+        }
+        if (open) Column(content = content)
+    }
+}
+
+@Composable
+fun SettingsScreen(
+    strong: Boolean,
+    strength: (Boolean) -> Unit,
+    playback: String,
+    play: (String) -> Unit,
+    sensitivity: Int,
+    sense: (Int) -> Unit,
+    names: List<String>,
+    off: Set<String>,
+    enable: (String, Boolean) -> Unit,
+    teach: () -> Unit,
+    preview: () -> Unit,
+    onboarding: () -> Unit,
+    masks: () -> Unit,
+    message: String,
+) {
+    val context = LocalContext.current
+    Page {
+        Title("Settings.")
+        if (message.isNotEmpty()) Label(message, color = p.accent)
+        Column {
+            Group("Alerts")
+            Gap(16)
+            Label("Alert strength", bold = true)
+            Gap(8)
+            Column(
+                Modifier.fillMaxWidth().background(p.panel, corner).padding(horizontal = 16.dp)
+            ) {
+                Choice(
+                    "Gentle",
+                    when (playback) {
+                        "Pause + chime" -> "Notification, pause and chime"
+                        "Vibrate only" -> "Notification and vibration"
+                        else -> "Notification, lower volume and chime"
+                    },
+                    !strong,
+                ) {
+                    strength(false)
+                }
+                Line()
+                Choice("Strong", "Full screen, flash and long vibration", strong) { strength(true) }
+            }
+            Gap(8)
+            if (strong)
+                Label(
+                    "Android may show a notification first. Tap Open for the full alert.",
+                    color = p.muted,
+                )
+            else
+                Disclosure("Gentle playback", playback) {
+                    listOf("Pause + chime", "Lower volume + chime", "Vibrate only").forEach {
+                        Choice(it, "", it == playback) { play(it) }
+                    }
+                }
+            Gap(8)
+            Action("Preview an alert", R.drawable.ic_play, ButtonKind.Secondary, click = preview)
+        }
+        Column {
+            Group("Sounds")
+            Gap(8)
+            names.forEach { name ->
+                val on = name !in off
+                Row(
+                    Modifier.fillMaxWidth()
+                        .semantics { toggleableState = ToggleableState(on) }
+                        .touch(if (on) Touch.Off else Touch.On, Role.Switch) { enable(name, !on) }
+                        .heightIn(min = 56.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Glyph(soundIcon(name), p.muted)
+                    Label(name, bold = true, mod = Modifier.weight(1f))
+                    Box(
+                        Modifier.size(48.dp, 32.dp)
+                            .background(if (on) p.accent else p.panel, CircleShape)
+                            .border(2.dp, if (on) p.accent else p.line, CircleShape)
+                            .padding(horizontal = 5.dp),
+                        contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart,
+                    ) {
+                        Box(
+                            Modifier.size(if (on) 22.dp else 16.dp)
+                                .background(if (on) p.ink else p.line, CircleShape)
+                        )
+                    }
+                }
+                Line()
+            }
+            Action(
+                "Teach a sound",
+                R.drawable.ic_plus,
+                ButtonKind.Link,
+                full = false,
+                click = teach,
+            )
+            Gap(8)
+            val sensitivityLevels = listOf("Low", "Balanced", "High")
+            Disclosure("Detection sensitivity", sensitivityLevels[sensitivity]) {
+                sensitivityLevels.forEachIndexed { i, s ->
+                    Choice(s, "", i == sensitivity) { sense(i) }
+                }
+            }
+        }
+        Column {
+            Group("Battery")
+            Gap(16)
+            Label("The microphone uses battery until you stop listening.", color = p.muted)
+            Gap(8)
+            Disclosure("Background listening help") {
+                Label(
+                    "In Android Settings, open Apps, then Listen For. Under battery usage, allow background activity. The wording varies by phone.",
+                    color = p.muted,
+                )
+            }
+        }
+        Column {
+            Group("Privacy")
+            Gap(16)
+            Label(
+                "Sound is checked on this phone. Examples, saved clips and your answers stay here. No account or internet needed.",
+                color = p.muted,
+            )
+            Gap(8)
+            Label("Free and open source.", 14, p.muted)
+        }
+        Column {
+            Line()
+            Action(
+                "Getting started",
+                R.drawable.ic_arrow,
+                ButtonKind.Link,
+                full = false,
+                click = onboarding,
+            )
+            Disclosure("Android previews") {
+                Action(
+                    "Launcher icon",
+                    R.drawable.ic_arrow,
+                    ButtonKind.Link,
+                    full = false,
+                    click = masks,
+                )
+                if (Build.VERSION.SDK_INT >= 33)
+                    Action(
+                        "Add Quick Settings tile",
+                        R.drawable.ic_plus,
+                        ButtonKind.Link,
+                        full = false,
+                    ) {
+                        context
+                            .getSystemService(StatusBarManager::class.java)
+                            .requestAddTileService(
+                                ComponentName(context, ListenTile::class.java),
+                                "Listen For",
+                                PlatformIcon.createWithResource(context, R.drawable.mark),
+                                context.mainExecutor,
+                            ) {}
+                    }
+                Action("Notification settings", R.drawable.ic_bell, ButtonKind.Link, full = false) {
+                    context.startActivity(
+                        Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(
+                                android.provider.Settings.EXTRA_APP_PACKAGE,
+                                context.packageName,
+                            )
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun Masks(back: () -> Unit) {
+    val ctx = LocalContext.current
+    Page(
+        footer = {
+            Action("View on Home screen", R.drawable.ic_arrow, ButtonKind.Secondary) {
+                ctx.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME))
+            }
+        }
+    ) {
+        Back("Launcher icon", back)
+        Title("The door mark.")
+        Box(
+            Modifier.fillMaxWidth().background(p.panel, corner).padding(32.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                Modifier.size(144.dp).background(hex(0x204BEB), RoundedCornerShape(32.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Glyph(R.drawable.mark, Color.White, 98)
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            listOf("Round", "Squircle", "Square", "Themed").forEachIndexed { i, s ->
+                Column(
+                    Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Box(
+                        Modifier.size(56.dp)
+                            .background(
+                                if (i == 3) p.fg else hex(0x204BEB),
+                                when (i) {
+                                    0 -> CircleShape
+                                    2 -> RoundedCornerShape(0.dp)
+                                    else -> corner
+                                },
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Glyph(R.drawable.mark, if (i == 3) p.bg else Color.White, 38)
+                    }
+                    Label(s, 13, center = true)
+                }
+            }
+        }
+        Column {
+            Line()
+            Row(
+                Modifier.padding(vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Box(
+                    Modifier.size(48.dp).background(hex(0x204BEB), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Glyph(R.drawable.mark, Color.White, 32)
+                }
+                Column {
+                    Label("Listen For", bold = true)
+                    Label("48 dp · Launcher size", 14, p.muted)
+                }
+            }
+            Line()
+        }
+    }
+}
