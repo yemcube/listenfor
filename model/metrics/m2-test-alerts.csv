@@ -1,0 +1,11 @@
+model,path,sample,alert,cause,id,crosses_join,score
+Balanced,scenes\006916.wav,5727072,doorbell,ringtone,167540,1,0.9114948511123657
+Balanced,scenes\006918.wav,9162592,knock,hammer,420105,0,0.8590728640556335
+Balanced,scenes\006918.wav,9295712,knock,hammer,420105,0,0.7983143925666809
+Balanced,scenes\006920.wav,8264032,knock,surface_tap,201275,0,0.8059262633323669
+Balanced,scenes\006920.wav,8297312,knock,surface_tap,201275,0,0.8295837640762329
+Balanced,scenes\006920.wav,8333152,knock,surface_tap,201275,0,0.8329201340675354
+Balanced,scenes\006920.wav,386912,doorbell,music,109963,1,0.9074822068214417
+Balanced,scenes\006921.wav,1636192,knock,footsteps,272563,1,0.8403897881507874
+Balanced,scenes\006921.wav,3932512,knock,footsteps,273402,0,0.7993485927581787
+Balanced,scenes\006923.wav,2020192,knock,surface_tap,402773,0,0.7850152850151062

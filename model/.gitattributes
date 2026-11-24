@@ -1,0 +1,5 @@
+# Keep deployment and fixture hashes identical on Windows and Android build hosts.
+artifacts/settings-v2.json -text
+*.tflite binary
+*.wav binary
+*.png binary

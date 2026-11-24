@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "file": "listener-v2.tflite",
+  "sha256": "550da163bd9f894464a48028136bf99c351847f50454ccc515633fe4db9ea78a",
+  "bytes": 9224684,
+  "settings": "settings-v2.json",
+  "settings_sha256": "a68e8456ed99119ccb53707cb79a603e97c180aecba0ebdee3baa7fe20fa4c9a",
+  "sample_rate_hz": 16000,
+  "window_samples": 15712,
+  "hop_samples": 2560,
+  "labels": [
+    "knock",
+    "doorbell"
+  ]
+}

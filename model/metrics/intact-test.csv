@@ -1,0 +1,1921 @@
+model,kind,bin,id,hit,bg,rir
+B0 raw,doorbell,clean,2539,0,258180,164888
+B0 matched,doorbell,clean,2539,0,258180,164888
+B1,doorbell,clean,2539,0,258180,164888
+B2,doorbell,clean,2539,0,258180,164888
+B1 context,doorbell,clean,2539,0,258180,164888
+B1 event,doorbell,clean,2539,0,258180,164888
+B0 raw,doorbell,across,2539,0,258180,164888
+B0 matched,doorbell,across,2539,0,258180,164888
+B1,doorbell,across,2539,0,258180,164888
+B2,doorbell,across,2539,0,258180,164888
+B1 context,doorbell,across,2539,0,258180,164888
+B1 event,doorbell,across,2539,0,258180,164888
+B0 raw,doorbell,far,2539,0,258180,164888
+B0 matched,doorbell,far,2539,0,258180,164888
+B1,doorbell,far,2539,0,258180,164888
+B2,doorbell,far,2539,0,258180,164888
+B1 context,doorbell,far,2539,0,258180,164888
+B1 event,doorbell,far,2539,0,258180,164888
+B0 raw,doorbell,very_far,2539,0,258180,164888
+B0 matched,doorbell,very_far,2539,0,258180,164888
+B1,doorbell,very_far,2539,0,258180,164888
+B2,doorbell,very_far,2539,0,258180,164888
+B1 context,doorbell,very_far,2539,0,258180,164888
+B1 event,doorbell,very_far,2539,0,258180,164888
+B0 raw,doorbell,clean,31133,0,413274,164887
+B0 matched,doorbell,clean,31133,0,413274,164887
+B1,doorbell,clean,31133,0,413274,164887
+B2,doorbell,clean,31133,0,413274,164887
+B1 context,doorbell,clean,31133,0,413274,164887
+B1 event,doorbell,clean,31133,0,413274,164887
+B0 raw,doorbell,across,31133,0,413274,164887
+B0 matched,doorbell,across,31133,0,413274,164887
+B1,doorbell,across,31133,0,413274,164887
+B2,doorbell,across,31133,0,413274,164887
+B1 context,doorbell,across,31133,0,413274,164887
+B1 event,doorbell,across,31133,0,413274,164887
+B0 raw,doorbell,far,31133,0,413274,164887
+B0 matched,doorbell,far,31133,0,413274,164887
+B1,doorbell,far,31133,0,413274,164887
+B2,doorbell,far,31133,0,413274,164887
+B1 context,doorbell,far,31133,0,413274,164887
+B1 event,doorbell,far,31133,0,413274,164887
+B0 raw,doorbell,very_far,31133,0,413274,164887
+B0 matched,doorbell,very_far,31133,0,413274,164887
+B1,doorbell,very_far,31133,0,413274,164887
+B2,doorbell,very_far,31133,0,413274,164887
+B1 context,doorbell,very_far,31133,0,413274,164887
+B1 event,doorbell,very_far,31133,0,413274,164887
+B0 raw,doorbell,clean,69384,1,75188,164887
+B0 matched,doorbell,clean,69384,1,75188,164887
+B1,doorbell,clean,69384,1,75188,164887
+B2,doorbell,clean,69384,0,75188,164887
+B1 context,doorbell,clean,69384,1,75188,164887
+B1 event,doorbell,clean,69384,1,75188,164887
+B0 raw,doorbell,across,69384,1,75188,164887
+B0 matched,doorbell,across,69384,1,75188,164887
+B1,doorbell,across,69384,1,75188,164887
+B2,doorbell,across,69384,0,75188,164887
+B1 context,doorbell,across,69384,1,75188,164887
+B1 event,doorbell,across,69384,1,75188,164887
+B0 raw,doorbell,far,69384,0,75188,164887
+B0 matched,doorbell,far,69384,0,75188,164887
+B1,doorbell,far,69384,1,75188,164887
+B2,doorbell,far,69384,0,75188,164887
+B1 context,doorbell,far,69384,1,75188,164887
+B1 event,doorbell,far,69384,1,75188,164887
+B0 raw,doorbell,very_far,69384,0,75188,164887
+B0 matched,doorbell,very_far,69384,1,75188,164887
+B1,doorbell,very_far,69384,1,75188,164887
+B2,doorbell,very_far,69384,0,75188,164887
+B1 context,doorbell,very_far,69384,1,75188,164887
+B1 event,doorbell,very_far,69384,1,75188,164887
+B0 raw,doorbell,clean,69385,1,208343,164887
+B0 matched,doorbell,clean,69385,1,208343,164887
+B1,doorbell,clean,69385,1,208343,164887
+B2,doorbell,clean,69385,0,208343,164887
+B1 context,doorbell,clean,69385,1,208343,164887
+B1 event,doorbell,clean,69385,1,208343,164887
+B0 raw,doorbell,across,69385,1,208343,164887
+B0 matched,doorbell,across,69385,1,208343,164887
+B1,doorbell,across,69385,1,208343,164887
+B2,doorbell,across,69385,0,208343,164887
+B1 context,doorbell,across,69385,1,208343,164887
+B1 event,doorbell,across,69385,1,208343,164887
+B0 raw,doorbell,far,69385,0,208343,164887
+B0 matched,doorbell,far,69385,0,208343,164887
+B1,doorbell,far,69385,0,208343,164887
+B2,doorbell,far,69385,0,208343,164887
+B1 context,doorbell,far,69385,1,208343,164887
+B1 event,doorbell,far,69385,0,208343,164887
+B0 raw,doorbell,very_far,69385,0,208343,164887
+B0 matched,doorbell,very_far,69385,0,208343,164887
+B1,doorbell,very_far,69385,0,208343,164887
+B2,doorbell,very_far,69385,0,208343,164887
+B1 context,doorbell,very_far,69385,1,208343,164887
+B1 event,doorbell,very_far,69385,0,208343,164887
+B0 raw,doorbell,clean,69386,0,145653,164887
+B0 matched,doorbell,clean,69386,0,145653,164887
+B1,doorbell,clean,69386,1,145653,164887
+B2,doorbell,clean,69386,0,145653,164887
+B1 context,doorbell,clean,69386,1,145653,164887
+B1 event,doorbell,clean,69386,1,145653,164887
+B0 raw,doorbell,across,69386,0,145653,164887
+B0 matched,doorbell,across,69386,0,145653,164887
+B1,doorbell,across,69386,0,145653,164887
+B2,doorbell,across,69386,0,145653,164887
+B1 context,doorbell,across,69386,0,145653,164887
+B1 event,doorbell,across,69386,0,145653,164887
+B0 raw,doorbell,far,69386,0,145653,164887
+B0 matched,doorbell,far,69386,0,145653,164887
+B1,doorbell,far,69386,0,145653,164887
+B2,doorbell,far,69386,0,145653,164887
+B1 context,doorbell,far,69386,0,145653,164887
+B1 event,doorbell,far,69386,0,145653,164887
+B0 raw,doorbell,very_far,69386,0,145653,164887
+B0 matched,doorbell,very_far,69386,0,145653,164887
+B1,doorbell,very_far,69386,0,145653,164887
+B2,doorbell,very_far,69386,0,145653,164887
+B1 context,doorbell,very_far,69386,0,145653,164887
+B1 event,doorbell,very_far,69386,0,145653,164887
+B0 raw,doorbell,clean,76925,1,75188,164887
+B0 matched,doorbell,clean,76925,1,75188,164887
+B1,doorbell,clean,76925,1,75188,164887
+B2,doorbell,clean,76925,0,75188,164887
+B1 context,doorbell,clean,76925,1,75188,164887
+B1 event,doorbell,clean,76925,1,75188,164887
+B0 raw,doorbell,across,76925,1,75188,164887
+B0 matched,doorbell,across,76925,0,75188,164887
+B1,doorbell,across,76925,1,75188,164887
+B2,doorbell,across,76925,1,75188,164887
+B1 context,doorbell,across,76925,1,75188,164887
+B1 event,doorbell,across,76925,1,75188,164887
+B0 raw,doorbell,far,76925,0,75188,164887
+B0 matched,doorbell,far,76925,1,75188,164887
+B1,doorbell,far,76925,1,75188,164887
+B2,doorbell,far,76925,1,75188,164887
+B1 context,doorbell,far,76925,1,75188,164887
+B1 event,doorbell,far,76925,1,75188,164887
+B0 raw,doorbell,very_far,76925,1,75188,164887
+B0 matched,doorbell,very_far,76925,1,75188,164887
+B1,doorbell,very_far,76925,1,75188,164887
+B2,doorbell,very_far,76925,1,75188,164887
+B1 context,doorbell,very_far,76925,1,75188,164887
+B1 event,doorbell,very_far,76925,1,75188,164887
+B0 raw,knock,clean,81001,0,167544,164888
+B0 matched,knock,clean,81001,0,167544,164888
+B1,knock,clean,81001,0,167544,164888
+B2,knock,clean,81001,0,167544,164888
+B1 context,knock,clean,81001,0,167544,164888
+B1 event,knock,clean,81001,0,167544,164888
+B0 raw,knock,across,81001,0,167544,164888
+B0 matched,knock,across,81001,0,167544,164888
+B1,knock,across,81001,0,167544,164888
+B2,knock,across,81001,0,167544,164888
+B1 context,knock,across,81001,1,167544,164888
+B1 event,knock,across,81001,0,167544,164888
+B0 raw,knock,far,81001,0,167544,164888
+B0 matched,knock,far,81001,0,167544,164888
+B1,knock,far,81001,0,167544,164888
+B2,knock,far,81001,0,167544,164888
+B1 context,knock,far,81001,1,167544,164888
+B1 event,knock,far,81001,0,167544,164888
+B0 raw,knock,very_far,81001,0,167544,164888
+B0 matched,knock,very_far,81001,0,167544,164888
+B1,knock,very_far,81001,0,167544,164888
+B2,knock,very_far,81001,0,167544,164888
+B1 context,knock,very_far,81001,0,167544,164888
+B1 event,knock,very_far,81001,0,167544,164888
+B0 raw,doorbell,clean,81072,1,119130,164887
+B0 matched,doorbell,clean,81072,1,119130,164887
+B1,doorbell,clean,81072,1,119130,164887
+B2,doorbell,clean,81072,0,119130,164887
+B1 context,doorbell,clean,81072,1,119130,164887
+B1 event,doorbell,clean,81072,1,119130,164887
+B0 raw,doorbell,across,81072,1,119130,164887
+B0 matched,doorbell,across,81072,1,119130,164887
+B1,doorbell,across,81072,1,119130,164887
+B2,doorbell,across,81072,0,119130,164887
+B1 context,doorbell,across,81072,1,119130,164887
+B1 event,doorbell,across,81072,1,119130,164887
+B0 raw,doorbell,far,81072,0,119130,164887
+B0 matched,doorbell,far,81072,0,119130,164887
+B1,doorbell,far,81072,0,119130,164887
+B2,doorbell,far,81072,0,119130,164887
+B1 context,doorbell,far,81072,1,119130,164887
+B1 event,doorbell,far,81072,0,119130,164887
+B0 raw,doorbell,very_far,81072,0,119130,164887
+B0 matched,doorbell,very_far,81072,0,119130,164887
+B1,doorbell,very_far,81072,0,119130,164887
+B2,doorbell,very_far,81072,0,119130,164887
+B1 context,doorbell,very_far,81072,0,119130,164887
+B1 event,doorbell,very_far,81072,0,119130,164887
+B0 raw,doorbell,clean,87151,0,267009,164888
+B0 matched,doorbell,clean,87151,1,267009,164888
+B1,doorbell,clean,87151,0,267009,164888
+B2,doorbell,clean,87151,0,267009,164888
+B1 context,doorbell,clean,87151,0,267009,164888
+B1 event,doorbell,clean,87151,0,267009,164888
+B0 raw,doorbell,across,87151,1,267009,164888
+B0 matched,doorbell,across,87151,0,267009,164888
+B1,doorbell,across,87151,0,267009,164888
+B2,doorbell,across,87151,0,267009,164888
+B1 context,doorbell,across,87151,1,267009,164888
+B1 event,doorbell,across,87151,0,267009,164888
+B0 raw,doorbell,far,87151,0,267009,164888
+B0 matched,doorbell,far,87151,0,267009,164888
+B1,doorbell,far,87151,0,267009,164888
+B2,doorbell,far,87151,0,267009,164888
+B1 context,doorbell,far,87151,0,267009,164888
+B1 event,doorbell,far,87151,0,267009,164888
+B0 raw,doorbell,very_far,87151,0,267009,164888
+B0 matched,doorbell,very_far,87151,0,267009,164888
+B1,doorbell,very_far,87151,0,267009,164888
+B2,doorbell,very_far,87151,0,267009,164888
+B1 context,doorbell,very_far,87151,0,267009,164888
+B1 event,doorbell,very_far,87151,0,267009,164888
+B0 raw,knock,clean,94773,0,333719,164887
+B0 matched,knock,clean,94773,0,333719,164887
+B1,knock,clean,94773,0,333719,164887
+B2,knock,clean,94773,1,333719,164887
+B1 context,knock,clean,94773,1,333719,164887
+B1 event,knock,clean,94773,1,333719,164887
+B0 raw,knock,across,94773,0,333719,164887
+B0 matched,knock,across,94773,0,333719,164887
+B1,knock,across,94773,0,333719,164887
+B2,knock,across,94773,1,333719,164887
+B1 context,knock,across,94773,1,333719,164887
+B1 event,knock,across,94773,1,333719,164887
+B0 raw,knock,far,94773,0,333719,164887
+B0 matched,knock,far,94773,0,333719,164887
+B1,knock,far,94773,0,333719,164887
+B2,knock,far,94773,0,333719,164887
+B1 context,knock,far,94773,0,333719,164887
+B1 event,knock,far,94773,0,333719,164887
+B0 raw,knock,very_far,94773,0,333719,164887
+B0 matched,knock,very_far,94773,0,333719,164887
+B1,knock,very_far,94773,0,333719,164887
+B2,knock,very_far,94773,0,333719,164887
+B1 context,knock,very_far,94773,0,333719,164887
+B1 event,knock,very_far,94773,0,333719,164887
+B0 raw,knock,clean,96838,0,267005,164888
+B0 matched,knock,clean,96838,0,267005,164888
+B1,knock,clean,96838,0,267005,164888
+B2,knock,clean,96838,0,267005,164888
+B1 context,knock,clean,96838,0,267005,164888
+B1 event,knock,clean,96838,0,267005,164888
+B0 raw,knock,across,96838,0,267005,164888
+B0 matched,knock,across,96838,0,267005,164888
+B1,knock,across,96838,0,267005,164888
+B2,knock,across,96838,0,267005,164888
+B1 context,knock,across,96838,0,267005,164888
+B1 event,knock,across,96838,0,267005,164888
+B0 raw,knock,far,96838,0,267005,164888
+B0 matched,knock,far,96838,0,267005,164888
+B1,knock,far,96838,0,267005,164888
+B2,knock,far,96838,0,267005,164888
+B1 context,knock,far,96838,0,267005,164888
+B1 event,knock,far,96838,0,267005,164888
+B0 raw,knock,very_far,96838,0,267005,164888
+B0 matched,knock,very_far,96838,0,267005,164888
+B1,knock,very_far,96838,0,267005,164888
+B2,knock,very_far,96838,0,267005,164888
+B1 context,knock,very_far,96838,0,267005,164888
+B1 event,knock,very_far,96838,0,267005,164888
+B0 raw,knock,clean,127800,0,96579,164887
+B0 matched,knock,clean,127800,0,96579,164887
+B1,knock,clean,127800,0,96579,164887
+B2,knock,clean,127800,0,96579,164887
+B1 context,knock,clean,127800,0,96579,164887
+B1 event,knock,clean,127800,0,96579,164887
+B0 raw,knock,across,127800,0,96579,164887
+B0 matched,knock,across,127800,0,96579,164887
+B1,knock,across,127800,0,96579,164887
+B2,knock,across,127800,0,96579,164887
+B1 context,knock,across,127800,0,96579,164887
+B1 event,knock,across,127800,0,96579,164887
+B0 raw,knock,far,127800,0,96579,164887
+B0 matched,knock,far,127800,0,96579,164887
+B1,knock,far,127800,0,96579,164887
+B2,knock,far,127800,0,96579,164887
+B1 context,knock,far,127800,0,96579,164887
+B1 event,knock,far,127800,0,96579,164887
+B0 raw,knock,very_far,127800,0,96579,164887
+B0 matched,knock,very_far,127800,0,96579,164887
+B1,knock,very_far,127800,0,96579,164887
+B2,knock,very_far,127800,0,96579,164887
+B1 context,knock,very_far,127800,0,96579,164887
+B1 event,knock,very_far,127800,0,96579,164887
+B0 raw,doorbell,clean,131560,0,12862,164887
+B0 matched,doorbell,clean,131560,0,12862,164887
+B1,doorbell,clean,131560,0,12862,164887
+B2,doorbell,clean,131560,0,12862,164887
+B1 context,doorbell,clean,131560,0,12862,164887
+B1 event,doorbell,clean,131560,0,12862,164887
+B0 raw,doorbell,across,131560,0,12862,164887
+B0 matched,doorbell,across,131560,0,12862,164887
+B1,doorbell,across,131560,0,12862,164887
+B2,doorbell,across,131560,0,12862,164887
+B1 context,doorbell,across,131560,0,12862,164887
+B1 event,doorbell,across,131560,0,12862,164887
+B0 raw,doorbell,far,131560,0,12862,164887
+B0 matched,doorbell,far,131560,1,12862,164887
+B1,doorbell,far,131560,0,12862,164887
+B2,doorbell,far,131560,0,12862,164887
+B1 context,doorbell,far,131560,0,12862,164887
+B1 event,doorbell,far,131560,0,12862,164887
+B0 raw,doorbell,very_far,131560,0,12862,164887
+B0 matched,doorbell,very_far,131560,0,12862,164887
+B1,doorbell,very_far,131560,0,12862,164887
+B2,doorbell,very_far,131560,0,12862,164887
+B1 context,doorbell,very_far,131560,0,12862,164887
+B1 event,doorbell,very_far,131560,0,12862,164887
+B0 raw,knock,clean,151088,1,250386,164887
+B0 matched,knock,clean,151088,1,250386,164887
+B1,knock,clean,151088,0,250386,164887
+B2,knock,clean,151088,0,250386,164887
+B1 context,knock,clean,151088,0,250386,164887
+B1 event,knock,clean,151088,0,250386,164887
+B0 raw,knock,across,151088,0,250386,164887
+B0 matched,knock,across,151088,0,250386,164887
+B1,knock,across,151088,0,250386,164887
+B2,knock,across,151088,0,250386,164887
+B1 context,knock,across,151088,1,250386,164887
+B1 event,knock,across,151088,0,250386,164887
+B0 raw,knock,far,151088,0,250386,164887
+B0 matched,knock,far,151088,0,250386,164887
+B1,knock,far,151088,0,250386,164887
+B2,knock,far,151088,0,250386,164887
+B1 context,knock,far,151088,1,250386,164887
+B1 event,knock,far,151088,0,250386,164887
+B0 raw,knock,very_far,151088,0,250386,164887
+B0 matched,knock,very_far,151088,0,250386,164887
+B1,knock,very_far,151088,0,250386,164887
+B2,knock,very_far,151088,0,250386,164887
+B1 context,knock,very_far,151088,1,250386,164887
+B1 event,knock,very_far,151088,0,250386,164887
+B0 raw,knock,clean,151089,0,329557,164887
+B0 matched,knock,clean,151089,0,329557,164887
+B1,knock,clean,151089,0,329557,164887
+B2,knock,clean,151089,0,329557,164887
+B1 context,knock,clean,151089,0,329557,164887
+B1 event,knock,clean,151089,0,329557,164887
+B0 raw,knock,across,151089,0,329557,164887
+B0 matched,knock,across,151089,0,329557,164887
+B1,knock,across,151089,0,329557,164887
+B2,knock,across,151089,0,329557,164887
+B1 context,knock,across,151089,0,329557,164887
+B1 event,knock,across,151089,0,329557,164887
+B0 raw,knock,far,151089,0,329557,164887
+B0 matched,knock,far,151089,0,329557,164887
+B1,knock,far,151089,0,329557,164887
+B2,knock,far,151089,0,329557,164887
+B1 context,knock,far,151089,0,329557,164887
+B1 event,knock,far,151089,0,329557,164887
+B0 raw,knock,very_far,151089,0,329557,164887
+B0 matched,knock,very_far,151089,0,329557,164887
+B1,knock,very_far,151089,0,329557,164887
+B2,knock,very_far,151089,0,329557,164887
+B1 context,knock,very_far,151089,0,329557,164887
+B1 event,knock,very_far,151089,0,329557,164887
+B0 raw,knock,clean,151889,0,324338,164887
+B0 matched,knock,clean,151889,0,324338,164887
+B1,knock,clean,151889,0,324338,164887
+B2,knock,clean,151889,0,324338,164887
+B1 context,knock,clean,151889,0,324338,164887
+B1 event,knock,clean,151889,1,324338,164887
+B0 raw,knock,across,151889,0,324338,164887
+B0 matched,knock,across,151889,0,324338,164887
+B1,knock,across,151889,0,324338,164887
+B2,knock,across,151889,0,324338,164887
+B1 context,knock,across,151889,0,324338,164887
+B1 event,knock,across,151889,0,324338,164887
+B0 raw,knock,far,151889,0,324338,164887
+B0 matched,knock,far,151889,0,324338,164887
+B1,knock,far,151889,0,324338,164887
+B2,knock,far,151889,0,324338,164887
+B1 context,knock,far,151889,0,324338,164887
+B1 event,knock,far,151889,0,324338,164887
+B0 raw,knock,very_far,151889,0,324338,164887
+B0 matched,knock,very_far,151889,0,324338,164887
+B1,knock,very_far,151889,0,324338,164887
+B2,knock,very_far,151889,0,324338,164887
+B1 context,knock,very_far,151889,0,324338,164887
+B1 event,knock,very_far,151889,0,324338,164887
+B0 raw,doorbell,clean,151893,0,150374,164888
+B0 matched,doorbell,clean,151893,0,150374,164888
+B1,doorbell,clean,151893,0,150374,164888
+B2,doorbell,clean,151893,0,150374,164888
+B1 context,doorbell,clean,151893,0,150374,164888
+B1 event,doorbell,clean,151893,0,150374,164888
+B0 raw,doorbell,across,151893,0,150374,164888
+B0 matched,doorbell,across,151893,0,150374,164888
+B1,doorbell,across,151893,0,150374,164888
+B2,doorbell,across,151893,0,150374,164888
+B1 context,doorbell,across,151893,0,150374,164888
+B1 event,doorbell,across,151893,0,150374,164888
+B0 raw,doorbell,far,151893,0,150374,164888
+B0 matched,doorbell,far,151893,0,150374,164888
+B1,doorbell,far,151893,0,150374,164888
+B2,doorbell,far,151893,0,150374,164888
+B1 context,doorbell,far,151893,0,150374,164888
+B1 event,doorbell,far,151893,0,150374,164888
+B0 raw,doorbell,very_far,151893,0,150374,164888
+B0 matched,doorbell,very_far,151893,0,150374,164888
+B1,doorbell,very_far,151893,0,150374,164888
+B2,doorbell,very_far,151893,0,150374,164888
+B1 context,doorbell,very_far,151893,0,150374,164888
+B1 event,doorbell,very_far,151893,0,150374,164888
+B0 raw,knock,clean,151894,0,145653,164887
+B0 matched,knock,clean,151894,0,145653,164887
+B1,knock,clean,151894,0,145653,164887
+B2,knock,clean,151894,0,145653,164887
+B1 context,knock,clean,151894,0,145653,164887
+B1 event,knock,clean,151894,0,145653,164887
+B0 raw,knock,across,151894,0,145653,164887
+B0 matched,knock,across,151894,0,145653,164887
+B1,knock,across,151894,0,145653,164887
+B2,knock,across,151894,0,145653,164887
+B1 context,knock,across,151894,0,145653,164887
+B1 event,knock,across,151894,0,145653,164887
+B0 raw,knock,far,151894,0,145653,164887
+B0 matched,knock,far,151894,0,145653,164887
+B1,knock,far,151894,0,145653,164887
+B2,knock,far,151894,0,145653,164887
+B1 context,knock,far,151894,0,145653,164887
+B1 event,knock,far,151894,0,145653,164887
+B0 raw,knock,very_far,151894,0,145653,164887
+B0 matched,knock,very_far,151894,0,145653,164887
+B1,knock,very_far,151894,0,145653,164887
+B2,knock,very_far,151894,0,145653,164887
+B1 context,knock,very_far,151894,0,145653,164887
+B1 event,knock,very_far,151894,0,145653,164887
+B0 raw,knock,clean,154378,0,42966,164887
+B0 matched,knock,clean,154378,0,42966,164887
+B1,knock,clean,154378,0,42966,164887
+B2,knock,clean,154378,0,42966,164887
+B1 context,knock,clean,154378,0,42966,164887
+B1 event,knock,clean,154378,0,42966,164887
+B0 raw,knock,across,154378,0,42966,164887
+B0 matched,knock,across,154378,0,42966,164887
+B1,knock,across,154378,0,42966,164887
+B2,knock,across,154378,0,42966,164887
+B1 context,knock,across,154378,0,42966,164887
+B1 event,knock,across,154378,0,42966,164887
+B0 raw,knock,far,154378,0,42966,164887
+B0 matched,knock,far,154378,0,42966,164887
+B1,knock,far,154378,0,42966,164887
+B2,knock,far,154378,0,42966,164887
+B1 context,knock,far,154378,0,42966,164887
+B1 event,knock,far,154378,0,42966,164887
+B0 raw,knock,very_far,154378,0,42966,164887
+B0 matched,knock,very_far,154378,0,42966,164887
+B1,knock,very_far,154378,0,42966,164887
+B2,knock,very_far,154378,0,42966,164887
+B1 context,knock,very_far,154378,0,42966,164887
+B1 event,knock,very_far,154378,0,42966,164887
+B0 raw,doorbell,clean,192761,0,267004,164887
+B0 matched,doorbell,clean,192761,0,267004,164887
+B1,doorbell,clean,192761,0,267004,164887
+B2,doorbell,clean,192761,0,267004,164887
+B1 context,doorbell,clean,192761,0,267004,164887
+B1 event,doorbell,clean,192761,0,267004,164887
+B0 raw,doorbell,across,192761,0,267004,164887
+B0 matched,doorbell,across,192761,0,267004,164887
+B1,doorbell,across,192761,0,267004,164887
+B2,doorbell,across,192761,0,267004,164887
+B1 context,doorbell,across,192761,0,267004,164887
+B1 event,doorbell,across,192761,0,267004,164887
+B0 raw,doorbell,far,192761,0,267004,164887
+B0 matched,doorbell,far,192761,0,267004,164887
+B1,doorbell,far,192761,0,267004,164887
+B2,doorbell,far,192761,0,267004,164887
+B1 context,doorbell,far,192761,0,267004,164887
+B1 event,doorbell,far,192761,0,267004,164887
+B0 raw,doorbell,very_far,192761,0,267004,164887
+B0 matched,doorbell,very_far,192761,0,267004,164887
+B1,doorbell,very_far,192761,0,267004,164887
+B2,doorbell,very_far,192761,0,267004,164887
+B1 context,doorbell,very_far,192761,0,267004,164887
+B1 event,doorbell,very_far,192761,0,267004,164887
+B0 raw,doorbell,clean,196368,0,208912,164887
+B0 matched,doorbell,clean,196368,0,208912,164887
+B1,doorbell,clean,196368,0,208912,164887
+B2,doorbell,clean,196368,0,208912,164887
+B1 context,doorbell,clean,196368,0,208912,164887
+B1 event,doorbell,clean,196368,0,208912,164887
+B0 raw,doorbell,across,196368,0,208912,164887
+B0 matched,doorbell,across,196368,0,208912,164887
+B1,doorbell,across,196368,0,208912,164887
+B2,doorbell,across,196368,0,208912,164887
+B1 context,doorbell,across,196368,0,208912,164887
+B1 event,doorbell,across,196368,0,208912,164887
+B0 raw,doorbell,far,196368,0,208912,164887
+B0 matched,doorbell,far,196368,1,208912,164887
+B1,doorbell,far,196368,0,208912,164887
+B2,doorbell,far,196368,0,208912,164887
+B1 context,doorbell,far,196368,0,208912,164887
+B1 event,doorbell,far,196368,0,208912,164887
+B0 raw,doorbell,very_far,196368,0,208912,164887
+B0 matched,doorbell,very_far,196368,1,208912,164887
+B1,doorbell,very_far,196368,0,208912,164887
+B2,doorbell,very_far,196368,0,208912,164887
+B1 context,doorbell,very_far,196368,0,208912,164887
+B1 event,doorbell,very_far,196368,0,208912,164887
+B0 raw,doorbell,clean,196370,0,379101,164887
+B0 matched,doorbell,clean,196370,0,379101,164887
+B1,doorbell,clean,196370,0,379101,164887
+B2,doorbell,clean,196370,0,379101,164887
+B1 context,doorbell,clean,196370,0,379101,164887
+B1 event,doorbell,clean,196370,0,379101,164887
+B0 raw,doorbell,across,196370,0,379101,164887
+B0 matched,doorbell,across,196370,0,379101,164887
+B1,doorbell,across,196370,0,379101,164887
+B2,doorbell,across,196370,0,379101,164887
+B1 context,doorbell,across,196370,0,379101,164887
+B1 event,doorbell,across,196370,0,379101,164887
+B0 raw,doorbell,far,196370,0,379101,164887
+B0 matched,doorbell,far,196370,0,379101,164887
+B1,doorbell,far,196370,0,379101,164887
+B2,doorbell,far,196370,0,379101,164887
+B1 context,doorbell,far,196370,0,379101,164887
+B1 event,doorbell,far,196370,0,379101,164887
+B0 raw,doorbell,very_far,196370,0,379101,164887
+B0 matched,doorbell,very_far,196370,0,379101,164887
+B1,doorbell,very_far,196370,0,379101,164887
+B2,doorbell,very_far,196370,0,379101,164887
+B1 context,doorbell,very_far,196370,0,379101,164887
+B1 event,doorbell,very_far,196370,0,379101,164887
+B0 raw,doorbell,clean,196371,0,33847,164887
+B0 matched,doorbell,clean,196371,0,33847,164887
+B1,doorbell,clean,196371,0,33847,164887
+B2,doorbell,clean,196371,0,33847,164887
+B1 context,doorbell,clean,196371,0,33847,164887
+B1 event,doorbell,clean,196371,0,33847,164887
+B0 raw,doorbell,across,196371,0,33847,164887
+B0 matched,doorbell,across,196371,0,33847,164887
+B1,doorbell,across,196371,0,33847,164887
+B2,doorbell,across,196371,0,33847,164887
+B1 context,doorbell,across,196371,0,33847,164887
+B1 event,doorbell,across,196371,0,33847,164887
+B0 raw,doorbell,far,196371,0,33847,164887
+B0 matched,doorbell,far,196371,0,33847,164887
+B1,doorbell,far,196371,0,33847,164887
+B2,doorbell,far,196371,0,33847,164887
+B1 context,doorbell,far,196371,0,33847,164887
+B1 event,doorbell,far,196371,0,33847,164887
+B0 raw,doorbell,very_far,196371,0,33847,164887
+B0 matched,doorbell,very_far,196371,0,33847,164887
+B1,doorbell,very_far,196371,0,33847,164887
+B2,doorbell,very_far,196371,0,33847,164887
+B1 context,doorbell,very_far,196371,0,33847,164887
+B1 event,doorbell,very_far,196371,0,33847,164887
+B0 raw,doorbell,clean,196372,0,84696,164888
+B0 matched,doorbell,clean,196372,0,84696,164888
+B1,doorbell,clean,196372,0,84696,164888
+B2,doorbell,clean,196372,0,84696,164888
+B1 context,doorbell,clean,196372,0,84696,164888
+B1 event,doorbell,clean,196372,0,84696,164888
+B0 raw,doorbell,across,196372,0,84696,164888
+B0 matched,doorbell,across,196372,0,84696,164888
+B1,doorbell,across,196372,0,84696,164888
+B2,doorbell,across,196372,0,84696,164888
+B1 context,doorbell,across,196372,0,84696,164888
+B1 event,doorbell,across,196372,0,84696,164888
+B0 raw,doorbell,far,196372,0,84696,164888
+B0 matched,doorbell,far,196372,0,84696,164888
+B1,doorbell,far,196372,0,84696,164888
+B2,doorbell,far,196372,0,84696,164888
+B1 context,doorbell,far,196372,0,84696,164888
+B1 event,doorbell,far,196372,0,84696,164888
+B0 raw,doorbell,very_far,196372,0,84696,164888
+B0 matched,doorbell,very_far,196372,0,84696,164888
+B1,doorbell,very_far,196372,0,84696,164888
+B2,doorbell,very_far,196372,0,84696,164888
+B1 context,doorbell,very_far,196372,0,84696,164888
+B1 event,doorbell,very_far,196372,0,84696,164888
+B0 raw,doorbell,clean,196373,0,103628,164888
+B0 matched,doorbell,clean,196373,0,103628,164888
+B1,doorbell,clean,196373,0,103628,164888
+B2,doorbell,clean,196373,0,103628,164888
+B1 context,doorbell,clean,196373,0,103628,164888
+B1 event,doorbell,clean,196373,0,103628,164888
+B0 raw,doorbell,across,196373,0,103628,164888
+B0 matched,doorbell,across,196373,0,103628,164888
+B1,doorbell,across,196373,0,103628,164888
+B2,doorbell,across,196373,0,103628,164888
+B1 context,doorbell,across,196373,0,103628,164888
+B1 event,doorbell,across,196373,0,103628,164888
+B0 raw,doorbell,far,196373,0,103628,164888
+B0 matched,doorbell,far,196373,0,103628,164888
+B1,doorbell,far,196373,0,103628,164888
+B2,doorbell,far,196373,0,103628,164888
+B1 context,doorbell,far,196373,0,103628,164888
+B1 event,doorbell,far,196373,0,103628,164888
+B0 raw,doorbell,very_far,196373,0,103628,164888
+B0 matched,doorbell,very_far,196373,0,103628,164888
+B1,doorbell,very_far,196373,0,103628,164888
+B2,doorbell,very_far,196373,0,103628,164888
+B1 context,doorbell,very_far,196373,0,103628,164888
+B1 event,doorbell,very_far,196373,0,103628,164888
+B0 raw,doorbell,clean,196374,0,365538,164887
+B0 matched,doorbell,clean,196374,0,365538,164887
+B1,doorbell,clean,196374,0,365538,164887
+B2,doorbell,clean,196374,0,365538,164887
+B1 context,doorbell,clean,196374,0,365538,164887
+B1 event,doorbell,clean,196374,0,365538,164887
+B0 raw,doorbell,across,196374,0,365538,164887
+B0 matched,doorbell,across,196374,0,365538,164887
+B1,doorbell,across,196374,0,365538,164887
+B2,doorbell,across,196374,0,365538,164887
+B1 context,doorbell,across,196374,0,365538,164887
+B1 event,doorbell,across,196374,0,365538,164887
+B0 raw,doorbell,far,196374,0,365538,164887
+B0 matched,doorbell,far,196374,0,365538,164887
+B1,doorbell,far,196374,0,365538,164887
+B2,doorbell,far,196374,0,365538,164887
+B1 context,doorbell,far,196374,0,365538,164887
+B1 event,doorbell,far,196374,0,365538,164887
+B0 raw,doorbell,very_far,196374,0,365538,164887
+B0 matched,doorbell,very_far,196374,0,365538,164887
+B1,doorbell,very_far,196374,0,365538,164887
+B2,doorbell,very_far,196374,0,365538,164887
+B1 context,doorbell,very_far,196374,0,365538,164887
+B1 event,doorbell,very_far,196374,0,365538,164887
+B0 raw,doorbell,clean,196375,0,365538,164888
+B0 matched,doorbell,clean,196375,0,365538,164888
+B1,doorbell,clean,196375,0,365538,164888
+B2,doorbell,clean,196375,0,365538,164888
+B1 context,doorbell,clean,196375,0,365538,164888
+B1 event,doorbell,clean,196375,0,365538,164888
+B0 raw,doorbell,across,196375,0,365538,164888
+B0 matched,doorbell,across,196375,0,365538,164888
+B1,doorbell,across,196375,0,365538,164888
+B2,doorbell,across,196375,0,365538,164888
+B1 context,doorbell,across,196375,0,365538,164888
+B1 event,doorbell,across,196375,0,365538,164888
+B0 raw,doorbell,far,196375,0,365538,164888
+B0 matched,doorbell,far,196375,0,365538,164888
+B1,doorbell,far,196375,0,365538,164888
+B2,doorbell,far,196375,0,365538,164888
+B1 context,doorbell,far,196375,0,365538,164888
+B1 event,doorbell,far,196375,0,365538,164888
+B0 raw,doorbell,very_far,196375,0,365538,164888
+B0 matched,doorbell,very_far,196375,0,365538,164888
+B1,doorbell,very_far,196375,0,365538,164888
+B2,doorbell,very_far,196375,0,365538,164888
+B1 context,doorbell,very_far,196375,0,365538,164888
+B1 event,doorbell,very_far,196375,0,365538,164888
+B0 raw,doorbell,clean,196376,0,121230,164887
+B0 matched,doorbell,clean,196376,0,121230,164887
+B1,doorbell,clean,196376,0,121230,164887
+B2,doorbell,clean,196376,0,121230,164887
+B1 context,doorbell,clean,196376,0,121230,164887
+B1 event,doorbell,clean,196376,0,121230,164887
+B0 raw,doorbell,across,196376,0,121230,164887
+B0 matched,doorbell,across,196376,0,121230,164887
+B1,doorbell,across,196376,0,121230,164887
+B2,doorbell,across,196376,0,121230,164887
+B1 context,doorbell,across,196376,0,121230,164887
+B1 event,doorbell,across,196376,0,121230,164887
+B0 raw,doorbell,far,196376,0,121230,164887
+B0 matched,doorbell,far,196376,0,121230,164887
+B1,doorbell,far,196376,0,121230,164887
+B2,doorbell,far,196376,0,121230,164887
+B1 context,doorbell,far,196376,0,121230,164887
+B1 event,doorbell,far,196376,0,121230,164887
+B0 raw,doorbell,very_far,196376,0,121230,164887
+B0 matched,doorbell,very_far,196376,0,121230,164887
+B1,doorbell,very_far,196376,0,121230,164887
+B2,doorbell,very_far,196376,0,121230,164887
+B1 context,doorbell,very_far,196376,0,121230,164887
+B1 event,doorbell,very_far,196376,0,121230,164887
+B0 raw,doorbell,clean,196377,0,323130,164887
+B0 matched,doorbell,clean,196377,0,323130,164887
+B1,doorbell,clean,196377,0,323130,164887
+B2,doorbell,clean,196377,0,323130,164887
+B1 context,doorbell,clean,196377,0,323130,164887
+B1 event,doorbell,clean,196377,0,323130,164887
+B0 raw,doorbell,across,196377,0,323130,164887
+B0 matched,doorbell,across,196377,0,323130,164887
+B1,doorbell,across,196377,0,323130,164887
+B2,doorbell,across,196377,0,323130,164887
+B1 context,doorbell,across,196377,0,323130,164887
+B1 event,doorbell,across,196377,0,323130,164887
+B0 raw,doorbell,far,196377,0,323130,164887
+B0 matched,doorbell,far,196377,0,323130,164887
+B1,doorbell,far,196377,0,323130,164887
+B2,doorbell,far,196377,0,323130,164887
+B1 context,doorbell,far,196377,0,323130,164887
+B1 event,doorbell,far,196377,0,323130,164887
+B0 raw,doorbell,very_far,196377,0,323130,164887
+B0 matched,doorbell,very_far,196377,0,323130,164887
+B1,doorbell,very_far,196377,0,323130,164887
+B2,doorbell,very_far,196377,0,323130,164887
+B1 context,doorbell,very_far,196377,0,323130,164887
+B1 event,doorbell,very_far,196377,0,323130,164887
+B0 raw,doorbell,clean,196378,0,108797,164887
+B0 matched,doorbell,clean,196378,0,108797,164887
+B1,doorbell,clean,196378,0,108797,164887
+B2,doorbell,clean,196378,0,108797,164887
+B1 context,doorbell,clean,196378,0,108797,164887
+B1 event,doorbell,clean,196378,0,108797,164887
+B0 raw,doorbell,across,196378,0,108797,164887
+B0 matched,doorbell,across,196378,0,108797,164887
+B1,doorbell,across,196378,1,108797,164887
+B2,doorbell,across,196378,0,108797,164887
+B1 context,doorbell,across,196378,0,108797,164887
+B1 event,doorbell,across,196378,1,108797,164887
+B0 raw,doorbell,far,196378,0,108797,164887
+B0 matched,doorbell,far,196378,0,108797,164887
+B1,doorbell,far,196378,1,108797,164887
+B2,doorbell,far,196378,0,108797,164887
+B1 context,doorbell,far,196378,0,108797,164887
+B1 event,doorbell,far,196378,1,108797,164887
+B0 raw,doorbell,very_far,196378,0,108797,164887
+B0 matched,doorbell,very_far,196378,1,108797,164887
+B1,doorbell,very_far,196378,1,108797,164887
+B2,doorbell,very_far,196378,0,108797,164887
+B1 context,doorbell,very_far,196378,0,108797,164887
+B1 event,doorbell,very_far,196378,1,108797,164887
+B0 raw,doorbell,clean,196379,0,235614,164888
+B0 matched,doorbell,clean,196379,0,235614,164888
+B1,doorbell,clean,196379,0,235614,164888
+B2,doorbell,clean,196379,0,235614,164888
+B1 context,doorbell,clean,196379,0,235614,164888
+B1 event,doorbell,clean,196379,0,235614,164888
+B0 raw,doorbell,across,196379,0,235614,164888
+B0 matched,doorbell,across,196379,1,235614,164888
+B1,doorbell,across,196379,0,235614,164888
+B2,doorbell,across,196379,0,235614,164888
+B1 context,doorbell,across,196379,0,235614,164888
+B1 event,doorbell,across,196379,0,235614,164888
+B0 raw,doorbell,far,196379,0,235614,164888
+B0 matched,doorbell,far,196379,0,235614,164888
+B1,doorbell,far,196379,0,235614,164888
+B2,doorbell,far,196379,0,235614,164888
+B1 context,doorbell,far,196379,0,235614,164888
+B1 event,doorbell,far,196379,0,235614,164888
+B0 raw,doorbell,very_far,196379,0,235614,164888
+B0 matched,doorbell,very_far,196379,0,235614,164888
+B1,doorbell,very_far,196379,0,235614,164888
+B2,doorbell,very_far,196379,0,235614,164888
+B1 context,doorbell,very_far,196379,0,235614,164888
+B1 event,doorbell,very_far,196379,0,235614,164888
+B0 raw,doorbell,clean,196380,0,323126,164888
+B0 matched,doorbell,clean,196380,0,323126,164888
+B1,doorbell,clean,196380,0,323126,164888
+B2,doorbell,clean,196380,0,323126,164888
+B1 context,doorbell,clean,196380,0,323126,164888
+B1 event,doorbell,clean,196380,0,323126,164888
+B0 raw,doorbell,across,196380,0,323126,164888
+B0 matched,doorbell,across,196380,0,323126,164888
+B1,doorbell,across,196380,0,323126,164888
+B2,doorbell,across,196380,0,323126,164888
+B1 context,doorbell,across,196380,0,323126,164888
+B1 event,doorbell,across,196380,0,323126,164888
+B0 raw,doorbell,far,196380,0,323126,164888
+B0 matched,doorbell,far,196380,0,323126,164888
+B1,doorbell,far,196380,0,323126,164888
+B2,doorbell,far,196380,0,323126,164888
+B1 context,doorbell,far,196380,0,323126,164888
+B1 event,doorbell,far,196380,0,323126,164888
+B0 raw,doorbell,very_far,196380,0,323126,164888
+B0 matched,doorbell,very_far,196380,0,323126,164888
+B1,doorbell,very_far,196380,0,323126,164888
+B2,doorbell,very_far,196380,0,323126,164888
+B1 context,doorbell,very_far,196380,0,323126,164888
+B1 event,doorbell,very_far,196380,0,323126,164888
+B0 raw,knock,clean,202231,0,201893,164888
+B0 matched,knock,clean,202231,0,201893,164888
+B1,knock,clean,202231,0,201893,164888
+B2,knock,clean,202231,0,201893,164888
+B1 context,knock,clean,202231,0,201893,164888
+B1 event,knock,clean,202231,0,201893,164888
+B0 raw,knock,across,202231,0,201893,164888
+B0 matched,knock,across,202231,0,201893,164888
+B1,knock,across,202231,0,201893,164888
+B2,knock,across,202231,0,201893,164888
+B1 context,knock,across,202231,0,201893,164888
+B1 event,knock,across,202231,0,201893,164888
+B0 raw,knock,far,202231,0,201893,164888
+B0 matched,knock,far,202231,0,201893,164888
+B1,knock,far,202231,0,201893,164888
+B2,knock,far,202231,0,201893,164888
+B1 context,knock,far,202231,0,201893,164888
+B1 event,knock,far,202231,0,201893,164888
+B0 raw,knock,very_far,202231,0,201893,164888
+B0 matched,knock,very_far,202231,0,201893,164888
+B1,knock,very_far,202231,0,201893,164888
+B2,knock,very_far,202231,0,201893,164888
+B1 context,knock,very_far,202231,0,201893,164888
+B1 event,knock,very_far,202231,0,201893,164888
+B0 raw,knock,clean,209220,0,274891,164887
+B0 matched,knock,clean,209220,0,274891,164887
+B1,knock,clean,209220,0,274891,164887
+B2,knock,clean,209220,0,274891,164887
+B1 context,knock,clean,209220,1,274891,164887
+B1 event,knock,clean,209220,0,274891,164887
+B0 raw,knock,across,209220,0,274891,164887
+B0 matched,knock,across,209220,0,274891,164887
+B1,knock,across,209220,0,274891,164887
+B2,knock,across,209220,0,274891,164887
+B1 context,knock,across,209220,1,274891,164887
+B1 event,knock,across,209220,0,274891,164887
+B0 raw,knock,far,209220,0,274891,164887
+B0 matched,knock,far,209220,0,274891,164887
+B1,knock,far,209220,0,274891,164887
+B2,knock,far,209220,0,274891,164887
+B1 context,knock,far,209220,0,274891,164887
+B1 event,knock,far,209220,0,274891,164887
+B0 raw,knock,very_far,209220,0,274891,164887
+B0 matched,knock,very_far,209220,0,274891,164887
+B1,knock,very_far,209220,0,274891,164887
+B2,knock,very_far,209220,0,274891,164887
+B1 context,knock,very_far,209220,0,274891,164887
+B1 event,knock,very_far,209220,0,274891,164887
+B0 raw,knock,clean,209221,0,78321,164887
+B0 matched,knock,clean,209221,0,78321,164887
+B1,knock,clean,209221,0,78321,164887
+B2,knock,clean,209221,0,78321,164887
+B1 context,knock,clean,209221,0,78321,164887
+B1 event,knock,clean,209221,0,78321,164887
+B0 raw,knock,across,209221,0,78321,164887
+B0 matched,knock,across,209221,0,78321,164887
+B1,knock,across,209221,0,78321,164887
+B2,knock,across,209221,0,78321,164887
+B1 context,knock,across,209221,0,78321,164887
+B1 event,knock,across,209221,0,78321,164887
+B0 raw,knock,far,209221,0,78321,164887
+B0 matched,knock,far,209221,0,78321,164887
+B1,knock,far,209221,0,78321,164887
+B2,knock,far,209221,0,78321,164887
+B1 context,knock,far,209221,0,78321,164887
+B1 event,knock,far,209221,0,78321,164887
+B0 raw,knock,very_far,209221,0,78321,164887
+B0 matched,knock,very_far,209221,0,78321,164887
+B1,knock,very_far,209221,0,78321,164887
+B2,knock,very_far,209221,0,78321,164887
+B1 context,knock,very_far,209221,0,78321,164887
+B1 event,knock,very_far,209221,0,78321,164887
+B0 raw,knock,clean,209222,0,249521,164888
+B0 matched,knock,clean,209222,0,249521,164888
+B1,knock,clean,209222,0,249521,164888
+B2,knock,clean,209222,0,249521,164888
+B1 context,knock,clean,209222,0,249521,164888
+B1 event,knock,clean,209222,0,249521,164888
+B0 raw,knock,across,209222,0,249521,164888
+B0 matched,knock,across,209222,0,249521,164888
+B1,knock,across,209222,0,249521,164888
+B2,knock,across,209222,0,249521,164888
+B1 context,knock,across,209222,1,249521,164888
+B1 event,knock,across,209222,0,249521,164888
+B0 raw,knock,far,209222,0,249521,164888
+B0 matched,knock,far,209222,0,249521,164888
+B1,knock,far,209222,0,249521,164888
+B2,knock,far,209222,0,249521,164888
+B1 context,knock,far,209222,0,249521,164888
+B1 event,knock,far,209222,0,249521,164888
+B0 raw,knock,very_far,209222,0,249521,164888
+B0 matched,knock,very_far,209222,0,249521,164888
+B1,knock,very_far,209222,0,249521,164888
+B2,knock,very_far,209222,0,249521,164888
+B1 context,knock,very_far,209222,0,249521,164888
+B1 event,knock,very_far,209222,0,249521,164888
+B0 raw,knock,clean,209223,0,366893,164888
+B0 matched,knock,clean,209223,0,366893,164888
+B1,knock,clean,209223,0,366893,164888
+B2,knock,clean,209223,0,366893,164888
+B1 context,knock,clean,209223,0,366893,164888
+B1 event,knock,clean,209223,0,366893,164888
+B0 raw,knock,across,209223,0,366893,164888
+B0 matched,knock,across,209223,0,366893,164888
+B1,knock,across,209223,0,366893,164888
+B2,knock,across,209223,1,366893,164888
+B1 context,knock,across,209223,0,366893,164888
+B1 event,knock,across,209223,0,366893,164888
+B0 raw,knock,far,209223,0,366893,164888
+B0 matched,knock,far,209223,0,366893,164888
+B1,knock,far,209223,0,366893,164888
+B2,knock,far,209223,0,366893,164888
+B1 context,knock,far,209223,0,366893,164888
+B1 event,knock,far,209223,0,366893,164888
+B0 raw,knock,very_far,209223,0,366893,164888
+B0 matched,knock,very_far,209223,0,366893,164888
+B1,knock,very_far,209223,0,366893,164888
+B2,knock,very_far,209223,0,366893,164888
+B1 context,knock,very_far,209223,0,366893,164888
+B1 event,knock,very_far,209223,0,366893,164888
+B0 raw,knock,clean,232848,0,347752,164887
+B0 matched,knock,clean,232848,0,347752,164887
+B1,knock,clean,232848,0,347752,164887
+B2,knock,clean,232848,0,347752,164887
+B1 context,knock,clean,232848,0,347752,164887
+B1 event,knock,clean,232848,0,347752,164887
+B0 raw,knock,across,232848,0,347752,164887
+B0 matched,knock,across,232848,0,347752,164887
+B1,knock,across,232848,0,347752,164887
+B2,knock,across,232848,0,347752,164887
+B1 context,knock,across,232848,0,347752,164887
+B1 event,knock,across,232848,0,347752,164887
+B0 raw,knock,far,232848,0,347752,164887
+B0 matched,knock,far,232848,0,347752,164887
+B1,knock,far,232848,0,347752,164887
+B2,knock,far,232848,0,347752,164887
+B1 context,knock,far,232848,0,347752,164887
+B1 event,knock,far,232848,0,347752,164887
+B0 raw,knock,very_far,232848,0,347752,164887
+B0 matched,knock,very_far,232848,0,347752,164887
+B1,knock,very_far,232848,0,347752,164887
+B2,knock,very_far,232848,0,347752,164887
+B1 context,knock,very_far,232848,0,347752,164887
+B1 event,knock,very_far,232848,0,347752,164887
+B0 raw,knock,clean,233486,0,323126,164887
+B0 matched,knock,clean,233486,0,323126,164887
+B1,knock,clean,233486,0,323126,164887
+B2,knock,clean,233486,0,323126,164887
+B1 context,knock,clean,233486,0,323126,164887
+B1 event,knock,clean,233486,0,323126,164887
+B0 raw,knock,across,233486,0,323126,164887
+B0 matched,knock,across,233486,0,323126,164887
+B1,knock,across,233486,0,323126,164887
+B2,knock,across,233486,0,323126,164887
+B1 context,knock,across,233486,0,323126,164887
+B1 event,knock,across,233486,0,323126,164887
+B0 raw,knock,far,233486,0,323126,164887
+B0 matched,knock,far,233486,0,323126,164887
+B1,knock,far,233486,0,323126,164887
+B2,knock,far,233486,0,323126,164887
+B1 context,knock,far,233486,0,323126,164887
+B1 event,knock,far,233486,0,323126,164887
+B0 raw,knock,very_far,233486,0,323126,164887
+B0 matched,knock,very_far,233486,0,323126,164887
+B1,knock,very_far,233486,0,323126,164887
+B2,knock,very_far,233486,0,323126,164887
+B1 context,knock,very_far,233486,0,323126,164887
+B1 event,knock,very_far,233486,0,323126,164887
+B0 raw,doorbell,clean,242494,0,199893,164888
+B0 matched,doorbell,clean,242494,0,199893,164888
+B1,doorbell,clean,242494,0,199893,164888
+B2,doorbell,clean,242494,0,199893,164888
+B1 context,doorbell,clean,242494,0,199893,164888
+B1 event,doorbell,clean,242494,0,199893,164888
+B0 raw,doorbell,across,242494,0,199893,164888
+B0 matched,doorbell,across,242494,0,199893,164888
+B1,doorbell,across,242494,0,199893,164888
+B2,doorbell,across,242494,0,199893,164888
+B1 context,doorbell,across,242494,0,199893,164888
+B1 event,doorbell,across,242494,0,199893,164888
+B0 raw,doorbell,far,242494,0,199893,164888
+B0 matched,doorbell,far,242494,0,199893,164888
+B1,doorbell,far,242494,0,199893,164888
+B2,doorbell,far,242494,0,199893,164888
+B1 context,doorbell,far,242494,0,199893,164888
+B1 event,doorbell,far,242494,0,199893,164888
+B0 raw,doorbell,very_far,242494,0,199893,164888
+B0 matched,doorbell,very_far,242494,0,199893,164888
+B1,doorbell,very_far,242494,0,199893,164888
+B2,doorbell,very_far,242494,0,199893,164888
+B1 context,doorbell,very_far,242494,0,199893,164888
+B1 event,doorbell,very_far,242494,0,199893,164888
+B0 raw,knock,clean,243786,0,214849,164888
+B0 matched,knock,clean,243786,0,214849,164888
+B1,knock,clean,243786,0,214849,164888
+B2,knock,clean,243786,0,214849,164888
+B1 context,knock,clean,243786,0,214849,164888
+B1 event,knock,clean,243786,0,214849,164888
+B0 raw,knock,across,243786,0,214849,164888
+B0 matched,knock,across,243786,0,214849,164888
+B1,knock,across,243786,0,214849,164888
+B2,knock,across,243786,0,214849,164888
+B1 context,knock,across,243786,1,214849,164888
+B1 event,knock,across,243786,0,214849,164888
+B0 raw,knock,far,243786,0,214849,164888
+B0 matched,knock,far,243786,0,214849,164888
+B1,knock,far,243786,0,214849,164888
+B2,knock,far,243786,0,214849,164888
+B1 context,knock,far,243786,0,214849,164888
+B1 event,knock,far,243786,0,214849,164888
+B0 raw,knock,very_far,243786,0,214849,164888
+B0 matched,knock,very_far,243786,0,214849,164888
+B1,knock,very_far,243786,0,214849,164888
+B2,knock,very_far,243786,0,214849,164888
+B1 context,knock,very_far,243786,0,214849,164888
+B1 event,knock,very_far,243786,0,214849,164888
+B0 raw,doorbell,clean,249303,1,263829,164887
+B0 matched,doorbell,clean,249303,1,263829,164887
+B1,doorbell,clean,249303,1,263829,164887
+B2,doorbell,clean,249303,0,263829,164887
+B1 context,doorbell,clean,249303,1,263829,164887
+B1 event,doorbell,clean,249303,1,263829,164887
+B0 raw,doorbell,across,249303,1,263829,164887
+B0 matched,doorbell,across,249303,1,263829,164887
+B1,doorbell,across,249303,1,263829,164887
+B2,doorbell,across,249303,0,263829,164887
+B1 context,doorbell,across,249303,1,263829,164887
+B1 event,doorbell,across,249303,1,263829,164887
+B0 raw,doorbell,far,249303,1,263829,164887
+B0 matched,doorbell,far,249303,1,263829,164887
+B1,doorbell,far,249303,1,263829,164887
+B2,doorbell,far,249303,0,263829,164887
+B1 context,doorbell,far,249303,1,263829,164887
+B1 event,doorbell,far,249303,1,263829,164887
+B0 raw,doorbell,very_far,249303,1,263829,164887
+B0 matched,doorbell,very_far,249303,1,263829,164887
+B1,doorbell,very_far,249303,1,263829,164887
+B2,doorbell,very_far,249303,0,263829,164887
+B1 context,doorbell,very_far,249303,1,263829,164887
+B1 event,doorbell,very_far,249303,1,263829,164887
+B0 raw,knock,clean,250539,0,368522,164887
+B0 matched,knock,clean,250539,0,368522,164887
+B1,knock,clean,250539,0,368522,164887
+B2,knock,clean,250539,0,368522,164887
+B1 context,knock,clean,250539,0,368522,164887
+B1 event,knock,clean,250539,0,368522,164887
+B0 raw,knock,across,250539,0,368522,164887
+B0 matched,knock,across,250539,0,368522,164887
+B1,knock,across,250539,0,368522,164887
+B2,knock,across,250539,0,368522,164887
+B1 context,knock,across,250539,0,368522,164887
+B1 event,knock,across,250539,0,368522,164887
+B0 raw,knock,far,250539,0,368522,164887
+B0 matched,knock,far,250539,0,368522,164887
+B1,knock,far,250539,0,368522,164887
+B2,knock,far,250539,0,368522,164887
+B1 context,knock,far,250539,0,368522,164887
+B1 event,knock,far,250539,0,368522,164887
+B0 raw,knock,very_far,250539,0,368522,164887
+B0 matched,knock,very_far,250539,0,368522,164887
+B1,knock,very_far,250539,0,368522,164887
+B2,knock,very_far,250539,0,368522,164887
+B1 context,knock,very_far,250539,0,368522,164887
+B1 event,knock,very_far,250539,0,368522,164887
+B0 raw,knock,clean,260224,0,214356,164887
+B0 matched,knock,clean,260224,0,214356,164887
+B1,knock,clean,260224,0,214356,164887
+B2,knock,clean,260224,0,214356,164887
+B1 context,knock,clean,260224,0,214356,164887
+B1 event,knock,clean,260224,0,214356,164887
+B0 raw,knock,across,260224,0,214356,164887
+B0 matched,knock,across,260224,0,214356,164887
+B1,knock,across,260224,0,214356,164887
+B2,knock,across,260224,0,214356,164887
+B1 context,knock,across,260224,0,214356,164887
+B1 event,knock,across,260224,0,214356,164887
+B0 raw,knock,far,260224,0,214356,164887
+B0 matched,knock,far,260224,0,214356,164887
+B1,knock,far,260224,0,214356,164887
+B2,knock,far,260224,0,214356,164887
+B1 context,knock,far,260224,0,214356,164887
+B1 event,knock,far,260224,0,214356,164887
+B0 raw,knock,very_far,260224,0,214356,164887
+B0 matched,knock,very_far,260224,0,214356,164887
+B1,knock,very_far,260224,0,214356,164887
+B2,knock,very_far,260224,0,214356,164887
+B1 context,knock,very_far,260224,0,214356,164887
+B1 event,knock,very_far,260224,0,214356,164887
+B0 raw,doorbell,clean,275068,0,85110,164888
+B0 matched,doorbell,clean,275068,0,85110,164888
+B1,doorbell,clean,275068,1,85110,164888
+B2,doorbell,clean,275068,0,85110,164888
+B1 context,doorbell,clean,275068,1,85110,164888
+B1 event,doorbell,clean,275068,1,85110,164888
+B0 raw,doorbell,across,275068,0,85110,164888
+B0 matched,doorbell,across,275068,0,85110,164888
+B1,doorbell,across,275068,0,85110,164888
+B2,doorbell,across,275068,0,85110,164888
+B1 context,doorbell,across,275068,1,85110,164888
+B1 event,doorbell,across,275068,0,85110,164888
+B0 raw,doorbell,far,275068,0,85110,164888
+B0 matched,doorbell,far,275068,0,85110,164888
+B1,doorbell,far,275068,0,85110,164888
+B2,doorbell,far,275068,0,85110,164888
+B1 context,doorbell,far,275068,0,85110,164888
+B1 event,doorbell,far,275068,0,85110,164888
+B0 raw,doorbell,very_far,275068,0,85110,164888
+B0 matched,doorbell,very_far,275068,0,85110,164888
+B1,doorbell,very_far,275068,0,85110,164888
+B2,doorbell,very_far,275068,0,85110,164888
+B1 context,doorbell,very_far,275068,0,85110,164888
+B1 event,doorbell,very_far,275068,0,85110,164888
+B0 raw,doorbell,clean,275069,0,369673,164888
+B0 matched,doorbell,clean,275069,0,369673,164888
+B1,doorbell,clean,275069,1,369673,164888
+B2,doorbell,clean,275069,0,369673,164888
+B1 context,doorbell,clean,275069,1,369673,164888
+B1 event,doorbell,clean,275069,1,369673,164888
+B0 raw,doorbell,across,275069,1,369673,164888
+B0 matched,doorbell,across,275069,1,369673,164888
+B1,doorbell,across,275069,0,369673,164888
+B2,doorbell,across,275069,0,369673,164888
+B1 context,doorbell,across,275069,0,369673,164888
+B1 event,doorbell,across,275069,0,369673,164888
+B0 raw,doorbell,far,275069,1,369673,164888
+B0 matched,doorbell,far,275069,1,369673,164888
+B1,doorbell,far,275069,0,369673,164888
+B2,doorbell,far,275069,0,369673,164888
+B1 context,doorbell,far,275069,0,369673,164888
+B1 event,doorbell,far,275069,0,369673,164888
+B0 raw,doorbell,very_far,275069,0,369673,164888
+B0 matched,doorbell,very_far,275069,0,369673,164888
+B1,doorbell,very_far,275069,0,369673,164888
+B2,doorbell,very_far,275069,0,369673,164888
+B1 context,doorbell,very_far,275069,0,369673,164888
+B1 event,doorbell,very_far,275069,0,369673,164888
+B0 raw,doorbell,clean,275070,0,329838,164888
+B0 matched,doorbell,clean,275070,0,329838,164888
+B1,doorbell,clean,275070,1,329838,164888
+B2,doorbell,clean,275070,1,329838,164888
+B1 context,doorbell,clean,275070,0,329838,164888
+B1 event,doorbell,clean,275070,1,329838,164888
+B0 raw,doorbell,across,275070,0,329838,164888
+B0 matched,doorbell,across,275070,0,329838,164888
+B1,doorbell,across,275070,0,329838,164888
+B2,doorbell,across,275070,1,329838,164888
+B1 context,doorbell,across,275070,0,329838,164888
+B1 event,doorbell,across,275070,0,329838,164888
+B0 raw,doorbell,far,275070,0,329838,164888
+B0 matched,doorbell,far,275070,0,329838,164888
+B1,doorbell,far,275070,0,329838,164888
+B2,doorbell,far,275070,1,329838,164888
+B1 context,doorbell,far,275070,0,329838,164888
+B1 event,doorbell,far,275070,0,329838,164888
+B0 raw,doorbell,very_far,275070,0,329838,164888
+B0 matched,doorbell,very_far,275070,0,329838,164888
+B1,doorbell,very_far,275070,0,329838,164888
+B2,doorbell,very_far,275070,0,329838,164888
+B1 context,doorbell,very_far,275070,0,329838,164888
+B1 event,doorbell,very_far,275070,0,329838,164888
+B0 raw,doorbell,clean,275071,1,424902,164888
+B0 matched,doorbell,clean,275071,1,424902,164888
+B1,doorbell,clean,275071,0,424902,164888
+B2,doorbell,clean,275071,1,424902,164888
+B1 context,doorbell,clean,275071,1,424902,164888
+B1 event,doorbell,clean,275071,0,424902,164888
+B0 raw,doorbell,across,275071,1,424902,164888
+B0 matched,doorbell,across,275071,0,424902,164888
+B1,doorbell,across,275071,0,424902,164888
+B2,doorbell,across,275071,1,424902,164888
+B1 context,doorbell,across,275071,1,424902,164888
+B1 event,doorbell,across,275071,0,424902,164888
+B0 raw,doorbell,far,275071,0,424902,164888
+B0 matched,doorbell,far,275071,0,424902,164888
+B1,doorbell,far,275071,0,424902,164888
+B2,doorbell,far,275071,0,424902,164888
+B1 context,doorbell,far,275071,0,424902,164888
+B1 event,doorbell,far,275071,0,424902,164888
+B0 raw,doorbell,very_far,275071,0,424902,164888
+B0 matched,doorbell,very_far,275071,0,424902,164888
+B1,doorbell,very_far,275071,0,424902,164888
+B2,doorbell,very_far,275071,0,424902,164888
+B1 context,doorbell,very_far,275071,0,424902,164888
+B1 event,doorbell,very_far,275071,0,424902,164888
+B0 raw,doorbell,clean,275072,1,56110,164888
+B0 matched,doorbell,clean,275072,1,56110,164888
+B1,doorbell,clean,275072,1,56110,164888
+B2,doorbell,clean,275072,0,56110,164888
+B1 context,doorbell,clean,275072,1,56110,164888
+B1 event,doorbell,clean,275072,1,56110,164888
+B0 raw,doorbell,across,275072,1,56110,164888
+B0 matched,doorbell,across,275072,1,56110,164888
+B1,doorbell,across,275072,0,56110,164888
+B2,doorbell,across,275072,0,56110,164888
+B1 context,doorbell,across,275072,0,56110,164888
+B1 event,doorbell,across,275072,0,56110,164888
+B0 raw,doorbell,far,275072,1,56110,164888
+B0 matched,doorbell,far,275072,0,56110,164888
+B1,doorbell,far,275072,0,56110,164888
+B2,doorbell,far,275072,0,56110,164888
+B1 context,doorbell,far,275072,0,56110,164888
+B1 event,doorbell,far,275072,0,56110,164888
+B0 raw,doorbell,very_far,275072,1,56110,164888
+B0 matched,doorbell,very_far,275072,0,56110,164888
+B1,doorbell,very_far,275072,0,56110,164888
+B2,doorbell,very_far,275072,0,56110,164888
+B1 context,doorbell,very_far,275072,0,56110,164888
+B1 event,doorbell,very_far,275072,0,56110,164888
+B0 raw,doorbell,clean,275564,0,167539,164887
+B0 matched,doorbell,clean,275564,0,167539,164887
+B1,doorbell,clean,275564,1,167539,164887
+B2,doorbell,clean,275564,1,167539,164887
+B1 context,doorbell,clean,275564,1,167539,164887
+B1 event,doorbell,clean,275564,1,167539,164887
+B0 raw,doorbell,across,275564,0,167539,164887
+B0 matched,doorbell,across,275564,0,167539,164887
+B1,doorbell,across,275564,1,167539,164887
+B2,doorbell,across,275564,0,167539,164887
+B1 context,doorbell,across,275564,0,167539,164887
+B1 event,doorbell,across,275564,1,167539,164887
+B0 raw,doorbell,far,275564,0,167539,164887
+B0 matched,doorbell,far,275564,0,167539,164887
+B1,doorbell,far,275564,1,167539,164887
+B2,doorbell,far,275564,0,167539,164887
+B1 context,doorbell,far,275564,0,167539,164887
+B1 event,doorbell,far,275564,1,167539,164887
+B0 raw,doorbell,very_far,275564,0,167539,164887
+B0 matched,doorbell,very_far,275564,0,167539,164887
+B1,doorbell,very_far,275564,0,167539,164887
+B2,doorbell,very_far,275564,0,167539,164887
+B1 context,doorbell,very_far,275564,0,167539,164887
+B1 event,doorbell,very_far,275564,0,167539,164887
+B0 raw,doorbell,clean,275565,1,117567,164888
+B0 matched,doorbell,clean,275565,1,117567,164888
+B1,doorbell,clean,275565,1,117567,164888
+B2,doorbell,clean,275565,0,117567,164888
+B1 context,doorbell,clean,275565,1,117567,164888
+B1 event,doorbell,clean,275565,1,117567,164888
+B0 raw,doorbell,across,275565,0,117567,164888
+B0 matched,doorbell,across,275565,0,117567,164888
+B1,doorbell,across,275565,0,117567,164888
+B2,doorbell,across,275565,0,117567,164888
+B1 context,doorbell,across,275565,1,117567,164888
+B1 event,doorbell,across,275565,0,117567,164888
+B0 raw,doorbell,far,275565,0,117567,164888
+B0 matched,doorbell,far,275565,0,117567,164888
+B1,doorbell,far,275565,0,117567,164888
+B2,doorbell,far,275565,0,117567,164888
+B1 context,doorbell,far,275565,0,117567,164888
+B1 event,doorbell,far,275565,0,117567,164888
+B0 raw,doorbell,very_far,275565,0,117567,164888
+B0 matched,doorbell,very_far,275565,0,117567,164888
+B1,doorbell,very_far,275565,0,117567,164888
+B2,doorbell,very_far,275565,0,117567,164888
+B1 context,doorbell,very_far,275565,0,117567,164888
+B1 event,doorbell,very_far,275565,0,117567,164888
+B0 raw,doorbell,clean,275566,1,11581,164887
+B0 matched,doorbell,clean,275566,1,11581,164887
+B1,doorbell,clean,275566,1,11581,164887
+B2,doorbell,clean,275566,0,11581,164887
+B1 context,doorbell,clean,275566,1,11581,164887
+B1 event,doorbell,clean,275566,1,11581,164887
+B0 raw,doorbell,across,275566,1,11581,164887
+B0 matched,doorbell,across,275566,1,11581,164887
+B1,doorbell,across,275566,1,11581,164887
+B2,doorbell,across,275566,0,11581,164887
+B1 context,doorbell,across,275566,1,11581,164887
+B1 event,doorbell,across,275566,1,11581,164887
+B0 raw,doorbell,far,275566,1,11581,164887
+B0 matched,doorbell,far,275566,1,11581,164887
+B1,doorbell,far,275566,1,11581,164887
+B2,doorbell,far,275566,0,11581,164887
+B1 context,doorbell,far,275566,1,11581,164887
+B1 event,doorbell,far,275566,1,11581,164887
+B0 raw,doorbell,very_far,275566,0,11581,164887
+B0 matched,doorbell,very_far,275566,0,11581,164887
+B1,doorbell,very_far,275566,0,11581,164887
+B2,doorbell,very_far,275566,0,11581,164887
+B1 context,doorbell,very_far,275566,0,11581,164887
+B1 event,doorbell,very_far,275566,0,11581,164887
+B0 raw,doorbell,clean,275567,1,114425,164887
+B0 matched,doorbell,clean,275567,1,114425,164887
+B1,doorbell,clean,275567,1,114425,164887
+B2,doorbell,clean,275567,0,114425,164887
+B1 context,doorbell,clean,275567,1,114425,164887
+B1 event,doorbell,clean,275567,1,114425,164887
+B0 raw,doorbell,across,275567,0,114425,164887
+B0 matched,doorbell,across,275567,0,114425,164887
+B1,doorbell,across,275567,0,114425,164887
+B2,doorbell,across,275567,0,114425,164887
+B1 context,doorbell,across,275567,1,114425,164887
+B1 event,doorbell,across,275567,0,114425,164887
+B0 raw,doorbell,far,275567,1,114425,164887
+B0 matched,doorbell,far,275567,0,114425,164887
+B1,doorbell,far,275567,1,114425,164887
+B2,doorbell,far,275567,0,114425,164887
+B1 context,doorbell,far,275567,1,114425,164887
+B1 event,doorbell,far,275567,1,114425,164887
+B0 raw,doorbell,very_far,275567,0,114425,164887
+B0 matched,doorbell,very_far,275567,0,114425,164887
+B1,doorbell,very_far,275567,1,114425,164887
+B2,doorbell,very_far,275567,0,114425,164887
+B1 context,doorbell,very_far,275567,1,114425,164887
+B1 event,doorbell,very_far,275567,1,114425,164887
+B0 raw,doorbell,clean,275568,1,199893,164887
+B0 matched,doorbell,clean,275568,1,199893,164887
+B1,doorbell,clean,275568,1,199893,164887
+B2,doorbell,clean,275568,0,199893,164887
+B1 context,doorbell,clean,275568,1,199893,164887
+B1 event,doorbell,clean,275568,1,199893,164887
+B0 raw,doorbell,across,275568,0,199893,164887
+B0 matched,doorbell,across,275568,0,199893,164887
+B1,doorbell,across,275568,1,199893,164887
+B2,doorbell,across,275568,0,199893,164887
+B1 context,doorbell,across,275568,1,199893,164887
+B1 event,doorbell,across,275568,1,199893,164887
+B0 raw,doorbell,far,275568,0,199893,164887
+B0 matched,doorbell,far,275568,0,199893,164887
+B1,doorbell,far,275568,1,199893,164887
+B2,doorbell,far,275568,0,199893,164887
+B1 context,doorbell,far,275568,1,199893,164887
+B1 event,doorbell,far,275568,1,199893,164887
+B0 raw,doorbell,very_far,275568,0,199893,164887
+B0 matched,doorbell,very_far,275568,0,199893,164887
+B1,doorbell,very_far,275568,1,199893,164887
+B2,doorbell,very_far,275568,0,199893,164887
+B1 context,doorbell,very_far,275568,1,199893,164887
+B1 event,doorbell,very_far,275568,1,199893,164887
+B0 raw,doorbell,clean,275569,1,201278,164888
+B0 matched,doorbell,clean,275569,1,201278,164888
+B1,doorbell,clean,275569,1,201278,164888
+B2,doorbell,clean,275569,0,201278,164888
+B1 context,doorbell,clean,275569,1,201278,164888
+B1 event,doorbell,clean,275569,1,201278,164888
+B0 raw,doorbell,across,275569,0,201278,164888
+B0 matched,doorbell,across,275569,0,201278,164888
+B1,doorbell,across,275569,0,201278,164888
+B2,doorbell,across,275569,0,201278,164888
+B1 context,doorbell,across,275569,0,201278,164888
+B1 event,doorbell,across,275569,0,201278,164888
+B0 raw,doorbell,far,275569,0,201278,164888
+B0 matched,doorbell,far,275569,1,201278,164888
+B1,doorbell,far,275569,0,201278,164888
+B2,doorbell,far,275569,0,201278,164888
+B1 context,doorbell,far,275569,0,201278,164888
+B1 event,doorbell,far,275569,0,201278,164888
+B0 raw,doorbell,very_far,275569,0,201278,164888
+B0 matched,doorbell,very_far,275569,0,201278,164888
+B1,doorbell,very_far,275569,0,201278,164888
+B2,doorbell,very_far,275569,0,201278,164888
+B1 context,doorbell,very_far,275569,0,201278,164888
+B1 event,doorbell,very_far,275569,0,201278,164888
+B0 raw,doorbell,clean,275570,1,99693,164887
+B0 matched,doorbell,clean,275570,1,99693,164887
+B1,doorbell,clean,275570,1,99693,164887
+B2,doorbell,clean,275570,0,99693,164887
+B1 context,doorbell,clean,275570,1,99693,164887
+B1 event,doorbell,clean,275570,1,99693,164887
+B0 raw,doorbell,across,275570,0,99693,164887
+B0 matched,doorbell,across,275570,0,99693,164887
+B1,doorbell,across,275570,0,99693,164887
+B2,doorbell,across,275570,0,99693,164887
+B1 context,doorbell,across,275570,1,99693,164887
+B1 event,doorbell,across,275570,0,99693,164887
+B0 raw,doorbell,far,275570,0,99693,164887
+B0 matched,doorbell,far,275570,0,99693,164887
+B1,doorbell,far,275570,0,99693,164887
+B2,doorbell,far,275570,0,99693,164887
+B1 context,doorbell,far,275570,0,99693,164887
+B1 event,doorbell,far,275570,0,99693,164887
+B0 raw,doorbell,very_far,275570,0,99693,164887
+B0 matched,doorbell,very_far,275570,0,99693,164887
+B1,doorbell,very_far,275570,0,99693,164887
+B2,doorbell,very_far,275570,0,99693,164887
+B1 context,doorbell,very_far,275570,0,99693,164887
+B1 event,doorbell,very_far,275570,0,99693,164887
+B0 raw,doorbell,clean,275571,1,12864,164887
+B0 matched,doorbell,clean,275571,1,12864,164887
+B1,doorbell,clean,275571,1,12864,164887
+B2,doorbell,clean,275571,0,12864,164887
+B1 context,doorbell,clean,275571,1,12864,164887
+B1 event,doorbell,clean,275571,1,12864,164887
+B0 raw,doorbell,across,275571,0,12864,164887
+B0 matched,doorbell,across,275571,0,12864,164887
+B1,doorbell,across,275571,1,12864,164887
+B2,doorbell,across,275571,0,12864,164887
+B1 context,doorbell,across,275571,0,12864,164887
+B1 event,doorbell,across,275571,1,12864,164887
+B0 raw,doorbell,far,275571,0,12864,164887
+B0 matched,doorbell,far,275571,0,12864,164887
+B1,doorbell,far,275571,0,12864,164887
+B2,doorbell,far,275571,0,12864,164887
+B1 context,doorbell,far,275571,0,12864,164887
+B1 event,doorbell,far,275571,0,12864,164887
+B0 raw,doorbell,very_far,275571,0,12864,164887
+B0 matched,doorbell,very_far,275571,0,12864,164887
+B1,doorbell,very_far,275571,0,12864,164887
+B2,doorbell,very_far,275571,0,12864,164887
+B1 context,doorbell,very_far,275571,0,12864,164887
+B1 event,doorbell,very_far,275571,0,12864,164887
+B0 raw,knock,clean,318614,0,110103,164887
+B0 matched,knock,clean,318614,0,110103,164887
+B1,knock,clean,318614,0,110103,164887
+B2,knock,clean,318614,0,110103,164887
+B1 context,knock,clean,318614,0,110103,164887
+B1 event,knock,clean,318614,0,110103,164887
+B0 raw,knock,across,318614,0,110103,164887
+B0 matched,knock,across,318614,0,110103,164887
+B1,knock,across,318614,0,110103,164887
+B2,knock,across,318614,0,110103,164887
+B1 context,knock,across,318614,0,110103,164887
+B1 event,knock,across,318614,0,110103,164887
+B0 raw,knock,far,318614,0,110103,164887
+B0 matched,knock,far,318614,0,110103,164887
+B1,knock,far,318614,0,110103,164887
+B2,knock,far,318614,0,110103,164887
+B1 context,knock,far,318614,0,110103,164887
+B1 event,knock,far,318614,0,110103,164887
+B0 raw,knock,very_far,318614,0,110103,164887
+B0 matched,knock,very_far,318614,0,110103,164887
+B1,knock,very_far,318614,0,110103,164887
+B2,knock,very_far,318614,0,110103,164887
+B1 context,knock,very_far,318614,0,110103,164887
+B1 event,knock,very_far,318614,0,110103,164887
+B0 raw,doorbell,clean,319041,1,94775,164888
+B0 matched,doorbell,clean,319041,1,94775,164888
+B1,doorbell,clean,319041,1,94775,164888
+B2,doorbell,clean,319041,1,94775,164888
+B1 context,doorbell,clean,319041,1,94775,164888
+B1 event,doorbell,clean,319041,1,94775,164888
+B0 raw,doorbell,across,319041,1,94775,164888
+B0 matched,doorbell,across,319041,1,94775,164888
+B1,doorbell,across,319041,1,94775,164888
+B2,doorbell,across,319041,1,94775,164888
+B1 context,doorbell,across,319041,1,94775,164888
+B1 event,doorbell,across,319041,1,94775,164888
+B0 raw,doorbell,far,319041,1,94775,164888
+B0 matched,doorbell,far,319041,0,94775,164888
+B1,doorbell,far,319041,0,94775,164888
+B2,doorbell,far,319041,1,94775,164888
+B1 context,doorbell,far,319041,0,94775,164888
+B1 event,doorbell,far,319041,0,94775,164888
+B0 raw,doorbell,very_far,319041,0,94775,164888
+B0 matched,doorbell,very_far,319041,0,94775,164888
+B1,doorbell,very_far,319041,0,94775,164888
+B2,doorbell,very_far,319041,1,94775,164888
+B1 context,doorbell,very_far,319041,0,94775,164888
+B1 event,doorbell,very_far,319041,0,94775,164888
+B0 raw,knock,clean,323481,1,360462,164887
+B0 matched,knock,clean,323481,1,360462,164887
+B1,knock,clean,323481,0,360462,164887
+B2,knock,clean,323481,0,360462,164887
+B1 context,knock,clean,323481,0,360462,164887
+B1 event,knock,clean,323481,0,360462,164887
+B0 raw,knock,across,323481,0,360462,164887
+B0 matched,knock,across,323481,0,360462,164887
+B1,knock,across,323481,0,360462,164887
+B2,knock,across,323481,1,360462,164887
+B1 context,knock,across,323481,0,360462,164887
+B1 event,knock,across,323481,0,360462,164887
+B0 raw,knock,far,323481,0,360462,164887
+B0 matched,knock,far,323481,0,360462,164887
+B1,knock,far,323481,0,360462,164887
+B2,knock,far,323481,0,360462,164887
+B1 context,knock,far,323481,0,360462,164887
+B1 event,knock,far,323481,0,360462,164887
+B0 raw,knock,very_far,323481,0,360462,164887
+B0 matched,knock,very_far,323481,0,360462,164887
+B1,knock,very_far,323481,0,360462,164887
+B2,knock,very_far,323481,0,360462,164887
+B1 context,knock,very_far,323481,0,360462,164887
+B1 event,knock,very_far,323481,0,360462,164887
+B0 raw,knock,clean,329018,0,378085,164887
+B0 matched,knock,clean,329018,0,378085,164887
+B1,knock,clean,329018,0,378085,164887
+B2,knock,clean,329018,0,378085,164887
+B1 context,knock,clean,329018,0,378085,164887
+B1 event,knock,clean,329018,0,378085,164887
+B0 raw,knock,across,329018,0,378085,164887
+B0 matched,knock,across,329018,0,378085,164887
+B1,knock,across,329018,0,378085,164887
+B2,knock,across,329018,0,378085,164887
+B1 context,knock,across,329018,1,378085,164887
+B1 event,knock,across,329018,0,378085,164887
+B0 raw,knock,far,329018,0,378085,164887
+B0 matched,knock,far,329018,0,378085,164887
+B1,knock,far,329018,0,378085,164887
+B2,knock,far,329018,0,378085,164887
+B1 context,knock,far,329018,0,378085,164887
+B1 event,knock,far,329018,0,378085,164887
+B0 raw,knock,very_far,329018,0,378085,164887
+B0 matched,knock,very_far,329018,0,378085,164887
+B1,knock,very_far,329018,0,378085,164887
+B2,knock,very_far,329018,0,378085,164887
+B1 context,knock,very_far,329018,0,378085,164887
+B1 event,knock,very_far,329018,0,378085,164887
+B0 raw,doorbell,clean,331680,0,268525,164887
+B0 matched,doorbell,clean,331680,0,268525,164887
+B1,doorbell,clean,331680,1,268525,164887
+B2,doorbell,clean,331680,0,268525,164887
+B1 context,doorbell,clean,331680,1,268525,164887
+B1 event,doorbell,clean,331680,1,268525,164887
+B0 raw,doorbell,across,331680,0,268525,164887
+B0 matched,doorbell,across,331680,0,268525,164887
+B1,doorbell,across,331680,0,268525,164887
+B2,doorbell,across,331680,0,268525,164887
+B1 context,doorbell,across,331680,1,268525,164887
+B1 event,doorbell,across,331680,0,268525,164887
+B0 raw,doorbell,far,331680,0,268525,164887
+B0 matched,doorbell,far,331680,0,268525,164887
+B1,doorbell,far,331680,0,268525,164887
+B2,doorbell,far,331680,0,268525,164887
+B1 context,doorbell,far,331680,1,268525,164887
+B1 event,doorbell,far,331680,0,268525,164887
+B0 raw,doorbell,very_far,331680,0,268525,164887
+B0 matched,doorbell,very_far,331680,0,268525,164887
+B1,doorbell,very_far,331680,0,268525,164887
+B2,doorbell,very_far,331680,0,268525,164887
+B1 context,doorbell,very_far,331680,1,268525,164887
+B1 event,doorbell,very_far,331680,0,268525,164887
+B0 raw,doorbell,clean,332858,0,175940,164888
+B0 matched,doorbell,clean,332858,0,175940,164888
+B1,doorbell,clean,332858,0,175940,164888
+B2,doorbell,clean,332858,0,175940,164888
+B1 context,doorbell,clean,332858,0,175940,164888
+B1 event,doorbell,clean,332858,0,175940,164888
+B0 raw,doorbell,across,332858,0,175940,164888
+B0 matched,doorbell,across,332858,0,175940,164888
+B1,doorbell,across,332858,0,175940,164888
+B2,doorbell,across,332858,0,175940,164888
+B1 context,doorbell,across,332858,0,175940,164888
+B1 event,doorbell,across,332858,0,175940,164888
+B0 raw,doorbell,far,332858,0,175940,164888
+B0 matched,doorbell,far,332858,0,175940,164888
+B1,doorbell,far,332858,0,175940,164888
+B2,doorbell,far,332858,0,175940,164888
+B1 context,doorbell,far,332858,0,175940,164888
+B1 event,doorbell,far,332858,0,175940,164888
+B0 raw,doorbell,very_far,332858,0,175940,164888
+B0 matched,doorbell,very_far,332858,0,175940,164888
+B1,doorbell,very_far,332858,0,175940,164888
+B2,doorbell,very_far,332858,0,175940,164888
+B1 context,doorbell,very_far,332858,0,175940,164888
+B1 event,doorbell,very_far,332858,0,175940,164888
+B0 raw,knock,clean,353036,0,343427,164888
+B0 matched,knock,clean,353036,0,343427,164888
+B1,knock,clean,353036,0,343427,164888
+B2,knock,clean,353036,0,343427,164888
+B1 context,knock,clean,353036,1,343427,164888
+B1 event,knock,clean,353036,0,343427,164888
+B0 raw,knock,across,353036,0,343427,164888
+B0 matched,knock,across,353036,0,343427,164888
+B1,knock,across,353036,0,343427,164888
+B2,knock,across,353036,0,343427,164888
+B1 context,knock,across,353036,0,343427,164888
+B1 event,knock,across,353036,0,343427,164888
+B0 raw,knock,far,353036,0,343427,164888
+B0 matched,knock,far,353036,0,343427,164888
+B1,knock,far,353036,0,343427,164888
+B2,knock,far,353036,0,343427,164888
+B1 context,knock,far,353036,0,343427,164888
+B1 event,knock,far,353036,0,343427,164888
+B0 raw,knock,very_far,353036,0,343427,164888
+B0 matched,knock,very_far,353036,0,343427,164888
+B1,knock,very_far,353036,0,343427,164888
+B2,knock,very_far,353036,0,343427,164888
+B1 context,knock,very_far,353036,0,343427,164888
+B1 event,knock,very_far,353036,0,343427,164888
+B0 raw,knock,clean,378740,0,365538,164888
+B0 matched,knock,clean,378740,0,365538,164888
+B1,knock,clean,378740,0,365538,164888
+B2,knock,clean,378740,0,365538,164888
+B1 context,knock,clean,378740,0,365538,164888
+B1 event,knock,clean,378740,0,365538,164888
+B0 raw,knock,across,378740,0,365538,164888
+B0 matched,knock,across,378740,0,365538,164888
+B1,knock,across,378740,0,365538,164888
+B2,knock,across,378740,0,365538,164888
+B1 context,knock,across,378740,1,365538,164888
+B1 event,knock,across,378740,1,365538,164888
+B0 raw,knock,far,378740,0,365538,164888
+B0 matched,knock,far,378740,0,365538,164888
+B1,knock,far,378740,0,365538,164888
+B2,knock,far,378740,0,365538,164888
+B1 context,knock,far,378740,0,365538,164888
+B1 event,knock,far,378740,0,365538,164888
+B0 raw,knock,very_far,378740,0,365538,164888
+B0 matched,knock,very_far,378740,0,365538,164888
+B1,knock,very_far,378740,0,365538,164888
+B2,knock,very_far,378740,0,365538,164888
+B1 context,knock,very_far,378740,0,365538,164888
+B1 event,knock,very_far,378740,0,365538,164888
+B0 raw,knock,clean,378742,0,150373,164887
+B0 matched,knock,clean,378742,0,150373,164887
+B1,knock,clean,378742,0,150373,164887
+B2,knock,clean,378742,0,150373,164887
+B1 context,knock,clean,378742,0,150373,164887
+B1 event,knock,clean,378742,0,150373,164887
+B0 raw,knock,across,378742,0,150373,164887
+B0 matched,knock,across,378742,0,150373,164887
+B1,knock,across,378742,0,150373,164887
+B2,knock,across,378742,0,150373,164887
+B1 context,knock,across,378742,0,150373,164887
+B1 event,knock,across,378742,0,150373,164887
+B0 raw,knock,far,378742,0,150373,164887
+B0 matched,knock,far,378742,0,150373,164887
+B1,knock,far,378742,0,150373,164887
+B2,knock,far,378742,0,150373,164887
+B1 context,knock,far,378742,0,150373,164887
+B1 event,knock,far,378742,0,150373,164887
+B0 raw,knock,very_far,378742,0,150373,164887
+B0 matched,knock,very_far,378742,0,150373,164887
+B1,knock,very_far,378742,0,150373,164887
+B2,knock,very_far,378742,0,150373,164887
+B1 context,knock,very_far,378742,0,150373,164887
+B1 event,knock,very_far,378742,0,150373,164887
+B0 raw,knock,clean,388270,0,237405,164887
+B0 matched,knock,clean,388270,0,237405,164887
+B1,knock,clean,388270,0,237405,164887
+B2,knock,clean,388270,0,237405,164887
+B1 context,knock,clean,388270,0,237405,164887
+B1 event,knock,clean,388270,0,237405,164887
+B0 raw,knock,across,388270,0,237405,164887
+B0 matched,knock,across,388270,0,237405,164887
+B1,knock,across,388270,0,237405,164887
+B2,knock,across,388270,0,237405,164887
+B1 context,knock,across,388270,0,237405,164887
+B1 event,knock,across,388270,0,237405,164887
+B0 raw,knock,far,388270,0,237405,164887
+B0 matched,knock,far,388270,0,237405,164887
+B1,knock,far,388270,0,237405,164887
+B2,knock,far,388270,0,237405,164887
+B1 context,knock,far,388270,0,237405,164887
+B1 event,knock,far,388270,0,237405,164887
+B0 raw,knock,very_far,388270,0,237405,164887
+B0 matched,knock,very_far,388270,0,237405,164887
+B1,knock,very_far,388270,0,237405,164887
+B2,knock,very_far,388270,0,237405,164887
+B1 context,knock,very_far,388270,0,237405,164887
+B1 event,knock,very_far,388270,0,237405,164887
+B0 raw,knock,clean,389798,0,413720,164887
+B0 matched,knock,clean,389798,0,413720,164887
+B1,knock,clean,389798,0,413720,164887
+B2,knock,clean,389798,0,413720,164887
+B1 context,knock,clean,389798,0,413720,164887
+B1 event,knock,clean,389798,0,413720,164887
+B0 raw,knock,across,389798,0,413720,164887
+B0 matched,knock,across,389798,0,413720,164887
+B1,knock,across,389798,0,413720,164887
+B2,knock,across,389798,0,413720,164887
+B1 context,knock,across,389798,0,413720,164887
+B1 event,knock,across,389798,0,413720,164887
+B0 raw,knock,far,389798,0,413720,164887
+B0 matched,knock,far,389798,0,413720,164887
+B1,knock,far,389798,0,413720,164887
+B2,knock,far,389798,0,413720,164887
+B1 context,knock,far,389798,0,413720,164887
+B1 event,knock,far,389798,0,413720,164887
+B0 raw,knock,very_far,389798,0,413720,164887
+B0 matched,knock,very_far,389798,0,413720,164887
+B1,knock,very_far,389798,0,413720,164887
+B2,knock,very_far,389798,0,413720,164887
+B1 context,knock,very_far,389798,0,413720,164887
+B1 event,knock,very_far,389798,0,413720,164887
+B0 raw,knock,clean,402443,0,379263,164887
+B0 matched,knock,clean,402443,0,379263,164887
+B1,knock,clean,402443,0,379263,164887
+B2,knock,clean,402443,1,379263,164887
+B1 context,knock,clean,402443,0,379263,164887
+B1 event,knock,clean,402443,0,379263,164887
+B0 raw,knock,across,402443,0,379263,164887
+B0 matched,knock,across,402443,0,379263,164887
+B1,knock,across,402443,0,379263,164887
+B2,knock,across,402443,0,379263,164887
+B1 context,knock,across,402443,0,379263,164887
+B1 event,knock,across,402443,0,379263,164887
+B0 raw,knock,far,402443,0,379263,164887
+B0 matched,knock,far,402443,0,379263,164887
+B1,knock,far,402443,0,379263,164887
+B2,knock,far,402443,0,379263,164887
+B1 context,knock,far,402443,0,379263,164887
+B1 event,knock,far,402443,0,379263,164887
+B0 raw,knock,very_far,402443,0,379263,164887
+B0 matched,knock,very_far,402443,0,379263,164887
+B1,knock,very_far,402443,0,379263,164887
+B2,knock,very_far,402443,0,379263,164887
+B1 context,knock,very_far,402443,0,379263,164887
+B1 event,knock,very_far,402443,0,379263,164887
+B0 raw,doorbell,clean,407637,0,119086,164887
+B0 matched,doorbell,clean,407637,0,119086,164887
+B1,doorbell,clean,407637,0,119086,164887
+B2,doorbell,clean,407637,0,119086,164887
+B1 context,doorbell,clean,407637,0,119086,164887
+B1 event,doorbell,clean,407637,0,119086,164887
+B0 raw,doorbell,across,407637,0,119086,164887
+B0 matched,doorbell,across,407637,0,119086,164887
+B1,doorbell,across,407637,0,119086,164887
+B2,doorbell,across,407637,0,119086,164887
+B1 context,doorbell,across,407637,0,119086,164887
+B1 event,doorbell,across,407637,0,119086,164887
+B0 raw,doorbell,far,407637,0,119086,164887
+B0 matched,doorbell,far,407637,0,119086,164887
+B1,doorbell,far,407637,0,119086,164887
+B2,doorbell,far,407637,0,119086,164887
+B1 context,doorbell,far,407637,0,119086,164887
+B1 event,doorbell,far,407637,0,119086,164887
+B0 raw,doorbell,very_far,407637,0,119086,164887
+B0 matched,doorbell,very_far,407637,0,119086,164887
+B1,doorbell,very_far,407637,0,119086,164887
+B2,doorbell,very_far,407637,0,119086,164887
+B1 context,doorbell,very_far,407637,0,119086,164887
+B1 event,doorbell,very_far,407637,0,119086,164887
+B0 raw,doorbell,clean,411515,1,98859,164887
+B0 matched,doorbell,clean,411515,1,98859,164887
+B1,doorbell,clean,411515,1,98859,164887
+B2,doorbell,clean,411515,1,98859,164887
+B1 context,doorbell,clean,411515,1,98859,164887
+B1 event,doorbell,clean,411515,1,98859,164887
+B0 raw,doorbell,across,411515,0,98859,164887
+B0 matched,doorbell,across,411515,0,98859,164887
+B1,doorbell,across,411515,0,98859,164887
+B2,doorbell,across,411515,0,98859,164887
+B1 context,doorbell,across,411515,1,98859,164887
+B1 event,doorbell,across,411515,0,98859,164887
+B0 raw,doorbell,far,411515,0,98859,164887
+B0 matched,doorbell,far,411515,0,98859,164887
+B1,doorbell,far,411515,0,98859,164887
+B2,doorbell,far,411515,0,98859,164887
+B1 context,doorbell,far,411515,0,98859,164887
+B1 event,doorbell,far,411515,0,98859,164887
+B0 raw,doorbell,very_far,411515,0,98859,164887
+B0 matched,doorbell,very_far,411515,0,98859,164887
+B1,doorbell,very_far,411515,0,98859,164887
+B2,doorbell,very_far,411515,0,98859,164887
+B1 context,doorbell,very_far,411515,1,98859,164887
+B1 event,doorbell,very_far,411515,0,98859,164887
+B0 raw,doorbell,clean,411517,0,254889,164887
+B0 matched,doorbell,clean,411517,0,254889,164887
+B1,doorbell,clean,411517,0,254889,164887
+B2,doorbell,clean,411517,0,254889,164887
+B1 context,doorbell,clean,411517,0,254889,164887
+B1 event,doorbell,clean,411517,0,254889,164887
+B0 raw,doorbell,across,411517,0,254889,164887
+B0 matched,doorbell,across,411517,0,254889,164887
+B1,doorbell,across,411517,0,254889,164887
+B2,doorbell,across,411517,0,254889,164887
+B1 context,doorbell,across,411517,0,254889,164887
+B1 event,doorbell,across,411517,0,254889,164887
+B0 raw,doorbell,far,411517,0,254889,164887
+B0 matched,doorbell,far,411517,0,254889,164887
+B1,doorbell,far,411517,0,254889,164887
+B2,doorbell,far,411517,0,254889,164887
+B1 context,doorbell,far,411517,0,254889,164887
+B1 event,doorbell,far,411517,0,254889,164887
+B0 raw,doorbell,very_far,411517,1,254889,164887
+B0 matched,doorbell,very_far,411517,0,254889,164887
+B1,doorbell,very_far,411517,0,254889,164887
+B2,doorbell,very_far,411517,0,254889,164887
+B1 context,doorbell,very_far,411517,0,254889,164887
+B1 event,doorbell,very_far,411517,0,254889,164887
+B0 raw,doorbell,clean,411519,1,267009,164888
+B0 matched,doorbell,clean,411519,1,267009,164888
+B1,doorbell,clean,411519,1,267009,164888
+B2,doorbell,clean,411519,0,267009,164888
+B1 context,doorbell,clean,411519,0,267009,164888
+B1 event,doorbell,clean,411519,1,267009,164888
+B0 raw,doorbell,across,411519,1,267009,164888
+B0 matched,doorbell,across,411519,1,267009,164888
+B1,doorbell,across,411519,1,267009,164888
+B2,doorbell,across,411519,0,267009,164888
+B1 context,doorbell,across,411519,0,267009,164888
+B1 event,doorbell,across,411519,1,267009,164888
+B0 raw,doorbell,far,411519,1,267009,164888
+B0 matched,doorbell,far,411519,1,267009,164888
+B1,doorbell,far,411519,1,267009,164888
+B2,doorbell,far,411519,0,267009,164888
+B1 context,doorbell,far,411519,0,267009,164888
+B1 event,doorbell,far,411519,1,267009,164888
+B0 raw,doorbell,very_far,411519,0,267009,164888
+B0 matched,doorbell,very_far,411519,0,267009,164888
+B1,doorbell,very_far,411519,0,267009,164888
+B2,doorbell,very_far,411519,0,267009,164888
+B1 context,doorbell,very_far,411519,0,267009,164888
+B1 event,doorbell,very_far,411519,0,267009,164888
+B0 raw,doorbell,clean,411521,0,117643,164887
+B0 matched,doorbell,clean,411521,0,117643,164887
+B1,doorbell,clean,411521,1,117643,164887
+B2,doorbell,clean,411521,0,117643,164887
+B1 context,doorbell,clean,411521,0,117643,164887
+B1 event,doorbell,clean,411521,1,117643,164887
+B0 raw,doorbell,across,411521,0,117643,164887
+B0 matched,doorbell,across,411521,0,117643,164887
+B1,doorbell,across,411521,0,117643,164887
+B2,doorbell,across,411521,0,117643,164887
+B1 context,doorbell,across,411521,0,117643,164887
+B1 event,doorbell,across,411521,0,117643,164887
+B0 raw,doorbell,far,411521,0,117643,164887
+B0 matched,doorbell,far,411521,0,117643,164887
+B1,doorbell,far,411521,0,117643,164887
+B2,doorbell,far,411521,0,117643,164887
+B1 context,doorbell,far,411521,0,117643,164887
+B1 event,doorbell,far,411521,0,117643,164887
+B0 raw,doorbell,very_far,411521,0,117643,164887
+B0 matched,doorbell,very_far,411521,0,117643,164887
+B1,doorbell,very_far,411521,0,117643,164887
+B2,doorbell,very_far,411521,0,117643,164887
+B1 context,doorbell,very_far,411521,0,117643,164887
+B1 event,doorbell,very_far,411521,0,117643,164887
+B0 raw,knock,clean,413270,0,179151,164887
+B0 matched,knock,clean,413270,0,179151,164887
+B1,knock,clean,413270,0,179151,164887
+B2,knock,clean,413270,0,179151,164887
+B1 context,knock,clean,413270,0,179151,164887
+B1 event,knock,clean,413270,0,179151,164887
+B0 raw,knock,across,413270,0,179151,164887
+B0 matched,knock,across,413270,0,179151,164887
+B1,knock,across,413270,0,179151,164887
+B2,knock,across,413270,0,179151,164887
+B1 context,knock,across,413270,0,179151,164887
+B1 event,knock,across,413270,0,179151,164887
+B0 raw,knock,far,413270,0,179151,164887
+B0 matched,knock,far,413270,0,179151,164887
+B1,knock,far,413270,0,179151,164887
+B2,knock,far,413270,0,179151,164887
+B1 context,knock,far,413270,0,179151,164887
+B1 event,knock,far,413270,0,179151,164887
+B0 raw,knock,very_far,413270,0,179151,164887
+B0 matched,knock,very_far,413270,0,179151,164887
+B1,knock,very_far,413270,0,179151,164887
+B2,knock,very_far,413270,0,179151,164887
+B1 context,knock,very_far,413270,0,179151,164887
+B1 event,knock,very_far,413270,0,179151,164887
+B0 raw,knock,clean,413271,0,236799,164887
+B0 matched,knock,clean,413271,0,236799,164887
+B1,knock,clean,413271,0,236799,164887
+B2,knock,clean,413271,0,236799,164887
+B1 context,knock,clean,413271,0,236799,164887
+B1 event,knock,clean,413271,0,236799,164887
+B0 raw,knock,across,413271,0,236799,164887
+B0 matched,knock,across,413271,0,236799,164887
+B1,knock,across,413271,0,236799,164887
+B2,knock,across,413271,0,236799,164887
+B1 context,knock,across,413271,0,236799,164887
+B1 event,knock,across,413271,0,236799,164887
+B0 raw,knock,far,413271,0,236799,164887
+B0 matched,knock,far,413271,0,236799,164887
+B1,knock,far,413271,0,236799,164887
+B2,knock,far,413271,0,236799,164887
+B1 context,knock,far,413271,0,236799,164887
+B1 event,knock,far,413271,0,236799,164887
+B0 raw,knock,very_far,413271,0,236799,164887
+B0 matched,knock,very_far,413271,0,236799,164887
+B1,knock,very_far,413271,0,236799,164887
+B2,knock,very_far,413271,0,236799,164887
+B1 context,knock,very_far,413271,0,236799,164887
+B1 event,knock,very_far,413271,0,236799,164887
+B0 raw,knock,clean,414942,0,323125,164887
+B0 matched,knock,clean,414942,0,323125,164887
+B1,knock,clean,414942,0,323125,164887
+B2,knock,clean,414942,0,323125,164887
+B1 context,knock,clean,414942,0,323125,164887
+B1 event,knock,clean,414942,0,323125,164887
+B0 raw,knock,across,414942,0,323125,164887
+B0 matched,knock,across,414942,0,323125,164887
+B1,knock,across,414942,0,323125,164887
+B2,knock,across,414942,0,323125,164887
+B1 context,knock,across,414942,0,323125,164887
+B1 event,knock,across,414942,0,323125,164887
+B0 raw,knock,far,414942,0,323125,164887
+B0 matched,knock,far,414942,0,323125,164887
+B1,knock,far,414942,0,323125,164887
+B2,knock,far,414942,0,323125,164887
+B1 context,knock,far,414942,0,323125,164887
+B1 event,knock,far,414942,0,323125,164887
+B0 raw,knock,very_far,414942,0,323125,164887
+B0 matched,knock,very_far,414942,0,323125,164887
+B1,knock,very_far,414942,0,323125,164887
+B2,knock,very_far,414942,0,323125,164887
+B1 context,knock,very_far,414942,0,323125,164887
+B1 event,knock,very_far,414942,0,323125,164887
+B0 raw,doorbell,clean,418867,0,339017,164887
+B0 matched,doorbell,clean,418867,0,339017,164887
+B1,doorbell,clean,418867,0,339017,164887
+B2,doorbell,clean,418867,0,339017,164887
+B1 context,doorbell,clean,418867,0,339017,164887
+B1 event,doorbell,clean,418867,0,339017,164887
+B0 raw,doorbell,across,418867,0,339017,164887
+B0 matched,doorbell,across,418867,0,339017,164887
+B1,doorbell,across,418867,0,339017,164887
+B2,doorbell,across,418867,0,339017,164887
+B1 context,doorbell,across,418867,0,339017,164887
+B1 event,doorbell,across,418867,0,339017,164887
+B0 raw,doorbell,far,418867,0,339017,164887
+B0 matched,doorbell,far,418867,0,339017,164887
+B1,doorbell,far,418867,0,339017,164887
+B2,doorbell,far,418867,0,339017,164887
+B1 context,doorbell,far,418867,0,339017,164887
+B1 event,doorbell,far,418867,0,339017,164887
+B0 raw,doorbell,very_far,418867,0,339017,164887
+B0 matched,doorbell,very_far,418867,0,339017,164887
+B1,doorbell,very_far,418867,0,339017,164887
+B2,doorbell,very_far,418867,0,339017,164887
+B1 context,doorbell,very_far,418867,0,339017,164887
+B1 event,doorbell,very_far,418867,0,339017,164887
+B0 raw,knock,clean,419089,0,379408,164887
+B0 matched,knock,clean,419089,0,379408,164887
+B1,knock,clean,419089,0,379408,164887
+B2,knock,clean,419089,0,379408,164887
+B1 context,knock,clean,419089,0,379408,164887
+B1 event,knock,clean,419089,0,379408,164887
+B0 raw,knock,across,419089,0,379408,164887
+B0 matched,knock,across,419089,0,379408,164887
+B1,knock,across,419089,0,379408,164887
+B2,knock,across,419089,0,379408,164887
+B1 context,knock,across,419089,0,379408,164887
+B1 event,knock,across,419089,0,379408,164887
+B0 raw,knock,far,419089,0,379408,164887
+B0 matched,knock,far,419089,0,379408,164887
+B1,knock,far,419089,0,379408,164887
+B2,knock,far,419089,0,379408,164887
+B1 context,knock,far,419089,0,379408,164887
+B1 event,knock,far,419089,0,379408,164887
+B0 raw,knock,very_far,419089,0,379408,164887
+B0 matched,knock,very_far,419089,0,379408,164887
+B1,knock,very_far,419089,0,379408,164887
+B2,knock,very_far,419089,0,379408,164887
+B1 context,knock,very_far,419089,0,379408,164887
+B1 event,knock,very_far,419089,0,379408,164887
+B0 raw,doorbell,clean,426594,0,235254,164888
+B0 matched,doorbell,clean,426594,0,235254,164888
+B1,doorbell,clean,426594,0,235254,164888
+B2,doorbell,clean,426594,0,235254,164888
+B1 context,doorbell,clean,426594,0,235254,164888
+B1 event,doorbell,clean,426594,0,235254,164888
+B0 raw,doorbell,across,426594,0,235254,164888
+B0 matched,doorbell,across,426594,0,235254,164888
+B1,doorbell,across,426594,0,235254,164888
+B2,doorbell,across,426594,0,235254,164888
+B1 context,doorbell,across,426594,0,235254,164888
+B1 event,doorbell,across,426594,0,235254,164888
+B0 raw,doorbell,far,426594,0,235254,164888
+B0 matched,doorbell,far,426594,0,235254,164888
+B1,doorbell,far,426594,0,235254,164888
+B2,doorbell,far,426594,0,235254,164888
+B1 context,doorbell,far,426594,0,235254,164888
+B1 event,doorbell,far,426594,0,235254,164888
+B0 raw,doorbell,very_far,426594,0,235254,164888
+B0 matched,doorbell,very_far,426594,0,235254,164888
+B1,doorbell,very_far,426594,0,235254,164888
+B2,doorbell,very_far,426594,0,235254,164888
+B1 context,doorbell,very_far,426594,0,235254,164888
+B1 event,doorbell,very_far,426594,0,235254,164888

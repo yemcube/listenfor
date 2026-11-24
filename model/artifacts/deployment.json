@@ -1,0 +1,11 @@
+{
+  "model": "B1 event",
+  "file": "context.tflite",
+  "frontend": "waveform",
+  "validation_utility": {
+    "B1": 0.09375,
+    "B2": 0.011615296803652968,
+    "B1 context": 0.09417808219178081,
+    "B1 event": 0.14409246575342466
+  }
+}

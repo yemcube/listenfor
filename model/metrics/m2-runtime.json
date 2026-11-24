@@ -1,0 +1,83 @@
+{
+  "file": "listener-v2.tflite",
+  "bytes": 9224684,
+  "sha256": "550da163bd9f894464a48028136bf99c351847f50454ccc515633fe4db9ea78a",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "threads": 1,
+  "warmup": 50,
+  "measured": 300,
+  "graph_ms_p50_p95": [
+    14.73345,
+    16.1414
+  ],
+  "full_ms_p50_p95": [
+    14.994150000000001,
+    16.436805
+  ],
+  "hop_ms": 160.0,
+  "parity_windows": 161,
+  "max_abs_by_channel": [
+    6.461143493652344e-05,
+    4.220008850097656e-05,
+    0.0,
+    0.0004393458366394043,
+    0.00015482306480407715,
+    0.00014510750770568848,
+    0.00020885467529296875,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "p99_abs_by_channel": [
+    5.547404289245606e-05,
+    3.7074089050293e-05,
+    0.0,
+    0.0003404080867767338,
+    0.00011874437332153322,
+    0.00010339021682739261,
+    0.00015445947647094727,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "cli_checks": [
+    {
+      "path": "m2\\test\\000071.wav",
+      "kind": "knock",
+      "hit": 1,
+      "events": [
+        {
+          "label": "knock",
+          "sample": 23392,
+          "seconds": 1.462,
+          "score": 0.7913303375244141
+        }
+      ]
+    },
+    {
+      "path": "m2\\test\\000075.wav",
+      "kind": "knock",
+      "hit": 0,
+      "events": []
+    },
+    {
+      "path": "m2\\test\\000015.wav",
+      "kind": "doorbell",
+      "hit": 1,
+      "events": [
+        {
+          "label": "doorbell",
+          "sample": 33632,
+          "seconds": 2.102,
+          "score": 0.9235560894012451
+        }
+      ]
+    },
+    {
+      "path": "m2\\test\\000001.wav",
+      "kind": "doorbell",
+      "hit": 0,
+      "events": []
+    }
+  ]
+}
