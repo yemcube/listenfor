@@ -3,8 +3,6 @@ package com.littyl.listenfor
 import android.content.Intent
 import android.os.SystemClock
 import android.util.Log
-import java.io.File
-import java.util.UUID
 import kotlin.math.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
@@ -75,12 +73,21 @@ class LiveListening internal constructor(private val app: ListenFor) :
             ?.copy(lastAlert = lastPosted)
     }
 
-    private var held: Pair<String, ShortArray>? = null
+    internal var held: Pair<String, FrozenSound>? = null
+        private set
+
+    internal val lastFrame = MutableStateFlow<Decision?>(null)
+    internal val noiseFloor = MutableStateFlow(0f)
+    internal val activityDots = MutableStateFlow<List<Float>>(emptyList())
+    @Volatile internal var motion: MotionSamples? = null
 
     override fun holdRecent(clipId: String): Int {
-        val pcm = ring?.audio()
-        held = if (pcm == null || pcm.isEmpty()) null else clipId to pcm
-        return ((pcm?.size ?: 0) + RATE - 1) / RATE
+        return hold(clipId, ring?.freeze())
+    }
+
+    internal fun hold(clipId: String, frozen: FrozenSound?): Int {
+        held = frozen?.let { clipId to it }
+        return ((frozen?.pcm?.size ?: 0) + RATE - 1) / RATE
     }
 
     fun releaseHeld() {
@@ -89,17 +96,52 @@ class LiveListening internal constructor(private val app: ListenFor) :
 
     fun hasHeld(id: String) = held?.first == id
 
-    suspend fun saveHeld(id: String, label: String, at: Long): Boolean {
-        val clip = held?.takeIf { it.first == id }?.second ?: return false
-        val file = File(app.filesDir, "missed/$id.wav")
-        try {
-            withContext(Dispatchers.IO) { saveWav(file, clip) }
-            app.history.insert(Entry(id, label, at, "Missed", (clip.size + RATE - 1) / RATE))
-        } catch (_: java.io.IOException) {
-            return false
+    internal suspend fun saveMiss(
+        id: String,
+        name: String,
+        at: Long,
+        ranges: List<IntRange>,
+        knock: Boolean,
+        create: Boolean,
+    ) {
+        val frozen = held?.takeIf { it.first == id }?.second
+        withContext(Dispatchers.IO) {
+            val row =
+                org.json
+                    .JSONObject()
+                    .put("kind", "miss")
+                    .put("timeMs", at)
+                    .put("name", name)
+                    .put("id", id)
+            if (ranges.isNotEmpty()) {
+                checkNotNull(frozen) { "The held audio has expired." }
+                val clips = ranges.map { frozen.pcm.copyOfRange(it.first, it.last + 1) }
+                app.profiles.positive(name, knock, id, clips, create)
+                row.put(
+                    "candidates",
+                    org.json.JSONArray(
+                        ranges.map {
+                            org.json
+                                .JSONObject()
+                                .put("startSample", frozen.start + it.first)
+                                .put("endSample", frozen.start + it.last + 1)
+                                .put("scores", frozen.peaks(it))
+                        }
+                    ),
+                )
+            }
+            app.field.measurements(at, listOf(row))
+            app.history.insert(
+                Entry(
+                    id,
+                    name.ifBlank { "Missed sound" },
+                    at,
+                    "Missed",
+                    ranges.sumOf { it.last + 1 - it.first }.let { (it + RATE - 1) / RATE },
+                )
+            )
         }
         if (hasHeld(id)) releaseHeld()
-        return true
     }
 
     override fun start() {
@@ -111,11 +153,20 @@ class LiveListening internal constructor(private val app: ListenFor) :
         worker =
             app.scope.launch(Dispatchers.IO) {
                 var writer: TestRecording? = null
+                var sensor: MotionSamples? = null
+                var rawPacket = ShortArray(0)
+                var rawCount = 0
+                var captureEnd = 0L
+                var floor = 0f
+                var packets = 0
+                val binLog = mutableListOf<org.json.JSONObject>()
                 var offset = 0L
                 var stopReason = "manual"
                 try {
                     app.profiles.models()
-                    ModelDetector(app, app.profiles::models) { app.preferences.getInt("sensitivity", 1) }
+                    ModelDetector(app, app.profiles::models, app.profiles::offset) {
+                            app.preferences.getInt("sensitivity", 1)
+                        }
                         .use { detector ->
                             lateinit var episodes: Episodes
                             lateinit var samples: CaptureWindow
@@ -126,6 +177,20 @@ class LiveListening internal constructor(private val app: ListenFor) :
                                     val started = Session(elapsed, System.currentTimeMillis())
                                     episodes = Episodes(started.wallStart)
                                     samples = CaptureWindow(started)
+                                    sensor = MotionSamples(app)
+                                    motion = sensor
+                                    activityDots.value = emptyList()
+                                    lastFrame.value = null
+                                    route.value?.let {
+                                        app.field.measurements(
+                                            started.wallStart,
+                                            listOf(
+                                                it.device(app)
+                                                    .put("timeMs", started.wallStart)
+                                                    .put("kind", "capture")
+                                            ),
+                                        )
+                                    }
                                     app.scope.launch {
                                         if (token == generation) {
                                             app.field.recent.value = emptyList()
@@ -135,6 +200,11 @@ class LiveListening internal constructor(private val app: ListenFor) :
                                             current.value = started
                                         }
                                     }
+                                },
+                                raw = { data, n, endNanos ->
+                                    captureEnd = endNanos
+                                    rawPacket = data
+                                    rawCount = n
                                 },
                                 audit = { if (token == generation) route.value = it },
                             ) { pcm ->
@@ -151,7 +221,19 @@ class LiveListening internal constructor(private val app: ListenFor) :
                                 }
                                 val rows = mutableListOf<TraceRow>()
                                 roomLevel.value = meterLevel(pcm)
+                                floor =
+                                    if (packets++ == 0) roomLevel.value
+                                    else
+                                        floor +
+                                            (roomLevel.value - floor) *
+                                                (if (roomLevel.value < floor) .15f else .003f)
+                                noiseFloor.value = floor
+                                val frames = mutableListOf<Decision>()
                                 detector.feed(pcm, pcm.size) { frame ->
+                                    frames.add(frame)
+                                    lastFrame.value = frame
+                                    val peak = frame.scores.maxOrNull() ?: 0f
+                                    activityDots.value = (activityDots.value + peak).takeLast(48)
                                     val disabled = app.profiles.disabled.value
                                     val events = mutableListOf<SoundEvent>()
                                     episodes.advance(frame, { it !in disabled }) { event ->
@@ -176,8 +258,52 @@ class LiveListening internal constructor(private val app: ListenFor) :
                                             SystemClock.elapsedRealtime() - test.elapsedStart <
                                                 SELF_TEST_SECONDS * 1000L
                                     } ?: true
+                                val bins = sensor?.through(offset + pcm.size).orEmpty()
+                                if (bins.isNotEmpty()) {
+                                    binLog.add(
+                                        org.json
+                                            .JSONObject()
+                                            .put(
+                                                "timeMs",
+                                                samples.session.wallStart + bins.first().index * 10,
+                                            )
+                                            .put("kind", "motion")
+                                            .put("first10ms", bins.first().index)
+                                            .put(
+                                                "accel_mag_max",
+                                                org.json.JSONArray(bins.map { it.magnitude }),
+                                            )
+                                            .put(
+                                                "touched",
+                                                org.json.JSONArray(
+                                                    bins.map { if (it.touched) 1 else 0 }
+                                                ),
+                                            )
+                                    )
+                                    if (binLog.size >= 20) {
+                                        app.field.measurements(samples.session.wallStart, binLog)
+                                        binLog.clear()
+                                    }
+                                }
+                                if (
+                                    app.rooms.progress.value != null &&
+                                        app.rooms.packet(
+                                            rawPacket,
+                                            rawCount,
+                                            pcm,
+                                            offset,
+                                            frames,
+                                            bins,
+                                            checkNotNull(route.value),
+                                            captureEnd,
+                                        )
+                                )
+                                    app.scope.launch {
+                                        if (token == generation)
+                                            changeSession(app, !app.rooms.stopListeningAfter)
+                                    }
                                 offset += pcm.size
-                                samples.append(pcm, rows)
+                                samples.append(pcm, rows, frames)
                                 if (rows.isNotEmpty() && token == generation)
                                     app.field.log(samples.session.wallStart, rows)
                                 if (!withinLimit) {
@@ -203,6 +329,15 @@ class LiveListening internal constructor(private val app: ListenFor) :
                         }
                     }
                 } finally {
+                    sensor?.close()
+                    if (motion === sensor) motion = null
+                    if (binLog.isNotEmpty())
+                        app.field.measurements(
+                            binLog.first().getLong("timeMs") -
+                                binLog.first().getLong("first10ms") * 10,
+                            binLog,
+                        )
+                    if (token == generation) app.rooms.finish()
                     writer?.let {
                         app.selfTest.finish(
                             it,
@@ -227,6 +362,7 @@ class LiveListening internal constructor(private val app: ListenFor) :
 
     override fun stop() {
         generation++
+        app.rooms.finish()
         app.selfTest.stopping()
         worker?.cancel()
         worker = null

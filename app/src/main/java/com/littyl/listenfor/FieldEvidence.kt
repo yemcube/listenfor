@@ -114,18 +114,29 @@ internal data class FieldClip(
 )
 
 internal class CaptureWindow(val session: Session) {
-    private val pcm = PcmRing(30 * RATE)
+    private val pcm = PcmRing(180 * RATE)
     private val trace = ArrayDeque<TraceRow>()
 
     @Synchronized
-    fun append(packet: ShortArray, rows: List<TraceRow>) {
+    fun append(packet: ShortArray, rows: List<TraceRow>, frames: List<Decision> = emptyList()) {
+        decisions.addAll(frames)
+        while (
+            decisions.isNotEmpty() &&
+                decisions.first().end <= pcm.totalWritten + packet.size - 180 * RATE
+        ) decisions.removeFirst()
         pcm.append(packet, packet.size)
         trace.addAll(rows)
         while (trace.isNotEmpty() && trace.first().end <= pcm.totalWritten - 30 * RATE) trace
             .removeFirst()
     }
 
-    @Synchronized fun audio() = pcm.snapshot()
+    private val decisions = ArrayDeque<Decision>()
+
+    @Synchronized
+    fun freeze(): FrozenSound {
+        val clip = pcm.snapshot()
+        return FrozenSound(clip, pcm.totalWritten - clip.size, decisions.toList())
+    }
 
     @Synchronized
     fun mark(label: String, route: CaptureRoute, sensitivity: Int): FieldClip? {
@@ -135,7 +146,7 @@ internal class CaptureWindow(val session: Session) {
             System.currentTimeMillis(),
             session.wallStart,
             pcm.totalWritten,
-            pcm.snapshot(),
+            pcm.snapshot(30 * RATE),
             trace.toList(),
             route,
             sensitivity,
@@ -175,6 +186,14 @@ internal class FieldEvidence(private val app: ListenFor) {
             File(root, "session-$start.jsonl").appendText(lines)
         }
         recent.value = (interesting.asReversed() + recent.value).take(30)
+    }
+
+    fun measurements(start: Long, rows: List<org.json.JSONObject>) {
+        if (rows.isEmpty()) return
+        synchronized(archiveLock) {
+            root.mkdirs()
+            File(root, "session-$start.jsonl").appendText(rows.joinToString("\n", postfix = "\n"))
+        }
     }
 
     suspend fun save(clip: FieldClip) =
@@ -274,7 +293,17 @@ internal class FieldEvidence(private val app: ListenFor) {
                             .put("throughMs", now)
                             .put("captureRate", app.listening.route.value?.rate)
                             .put("input", app.listening.route.value?.input)
+                    app.listening.route.value?.let { device.put("capture", it.device(app)) }
                     entry("device.json", device.toString(2))
+                    for (room in app.rooms.sessions()) {
+                        for (name in
+                            listOf(
+                                "manifest.json",
+                                "prompts.json",
+                                "result.json",
+                                "device.json",
+                            )) entry("room-checks/${room.name}/$name", File(room, name).readText())
+                    }
                     zip.putNextEntry(ZipEntry("detector.jsonl"))
                     for ((source, length) in logs) {
                         var read = 0L

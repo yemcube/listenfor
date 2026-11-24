@@ -125,6 +125,7 @@ class ListenFor : Application() {
     var visibleActivities = 0
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     internal val microphone by lazy { PhoneMicrophone(this) }
+    internal val rooms by lazy { RoomChecks(this) }
     internal val selfTest by lazy { SelfTests(this) }
     internal val field by lazy { FieldEvidence(this) }
     val listening by lazy { LiveListening(this) }

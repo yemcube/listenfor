@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.first
 
 private const val CHANNEL_SESSION = "listening"
 private const val SESSION_ID = 101
+internal const val OPEN_MISS = "com.littyl.listenfor.MISSED"
 private const val STOP = "com.littyl.listenfor.STOP"
 
 fun channels(context: Context) {
@@ -28,7 +29,13 @@ private const val SELF_TEST = "com.littyl.listenfor.SELF_TEST"
 
 fun changeSession(context: Context, start: Boolean, selfTest: Boolean = false) {
     if (start) {
-        if (context.engine.profiles.names.value.all { it in context.engine.profiles.disabled.value }) return
+        if (
+            context.engine.rooms.progress.value == null &&
+                context.engine.profiles.names.value.all {
+                    it in context.engine.profiles.disabled.value
+                }
+        )
+            return
         try {
             context.startForegroundService(
                 Intent(context, SessionService::class.java).apply {
@@ -36,8 +43,10 @@ fun changeSession(context: Context, start: Boolean, selfTest: Boolean = false) {
                 }
             )
         } catch (_: IllegalStateException) {
+            context.engine.rooms.finish()
             context.engine.listening.fail("Open Listen For to start the phone microphone.")
         } catch (_: SecurityException) {
+            context.engine.rooms.finish()
             context.engine.listening.fail("Allow microphone access and start from Listen For.")
         }
     } else {
@@ -74,11 +83,23 @@ class SessionService : Service() {
                 Intent(this, SessionService::class.java).setAction(STOP),
                 PendingIntent.FLAG_IMMUTABLE,
             )
+        val miss =
+            PendingIntent.getActivity(
+                this,
+                3,
+                Intent(this, MainActivity::class.java)
+                    .setAction(OPEN_MISS)
+                    .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
         val notification =
             Notification.Builder(this, CHANNEL_SESSION)
                 .setSmallIcon(R.drawable.mark)
                 .setColor(0xFF204BEB.toInt())
-                .setContentTitle(if (recording) "Recording self-test" else "Listening")
+                .setContentTitle(
+                    if (engine.rooms.progress.value != null) "Recording Room check"
+                    else if (recording) "Recording self-test" else "Listening"
+                )
                 .setContentText("Phone microphone")
                 .setWhen(
                     if (selfTest) System.currentTimeMillis()
@@ -90,6 +111,7 @@ class SessionService : Service() {
                 .setOngoing(true)
                 .setContentIntent(open)
                 .addAction(Notification.Action.Builder(null, "Stop", stop).build())
+                .addAction(Notification.Action.Builder(null, "Missed a sound", miss).build())
                 .apply {
                     if (Build.VERSION.SDK_INT >= 31)
                         setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
