@@ -1,7 +1,14 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+// runway-signing — shared upload key from Watchtower secrets/
+val rwKeystoreFile = file("/home/harsha/watchtower/secrets/keystore.properties")
+val rwKeystore = Properties().apply { if (rwKeystoreFile.exists()) load(FileInputStream(rwKeystoreFile)) }
 
 android {
     namespace = "com.littyl.listenfor"
@@ -10,8 +17,8 @@ android {
         applicationId = "com.littyl.listenfor"
         minSdk = 26
         targetSdk = 37
-        versionCode = 7
-        versionName = "0.6.0"
+        versionCode = (project.findProperty("RW_CODE") as String?)?.toInt() ?: 7  // runway-versioning
+        versionName = (project.findProperty("RW_NAME") as String?) ?: "0.6.0"  // runway-versioning
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     sourceSets {
