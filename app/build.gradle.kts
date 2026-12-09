@@ -32,6 +32,26 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true; buildConfig = true }
+
+    // runway-signing — wire the shared upload key into release builds. Absent on other
+    // machines, where release falls back to the debug key.
+    signingConfigs {
+        if (rwKeystore.getProperty("storeFile") != null) {
+            create("release") {
+                storeFile = file(rwKeystore.getProperty("storeFile"))
+                storePassword = rwKeystore.getProperty("storePassword")
+                keyAlias = rwKeystore.getProperty("keyAlias")
+                keyPassword = rwKeystore.getProperty("keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        // What Runway uploads to Google Play. No minify: the build Play gets is the build that was tested.
+        release {
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+        }
+    }
 }
 
 dependencies {
