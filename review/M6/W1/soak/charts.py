@@ -35,9 +35,11 @@ def main():
     def x(minute):
         return LEFT + (W - LEFT - RIGHT) * min(minute, minutes) / minutes
 
+    # A restart by the test script enters the same phase again; draw each phase once.
+    changes = [p for i, p in enumerate(phases) if i == 0 or p["event"] != phases[i - 1]["event"]]
     spans = []
-    for i, p in enumerate(phases):
-        end = float(phases[i + 1]["minute"]) if i + 1 < len(phases) else minutes
+    for i, p in enumerate(changes):
+        end = float(changes[i + 1]["minute"]) if i + 1 < len(changes) else minutes
         spans.append((float(p["minute"]), end, p["event"]))
 
     def text(px, py, s, size=13, fill=INK, anchor="start", weight=400):
@@ -74,6 +76,8 @@ def main():
         return f'<svg width="{W}" height="{height}" viewBox="0 0 {W} {height}">{"".join(body)}</svg>'
 
     def mark(kind, px, py):
+        if kind == "void":
+            return f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4" fill="none" stroke="{MUTED}" stroke-width="2"/>'
         if kind == "alert":
             return f'<circle cx="{px:.1f}" cy="{py:.1f}" r="5" fill="{GOOD}" stroke="#fff" stroke-width="2"/>'
         if kind == "heads-up":
@@ -83,8 +87,11 @@ def main():
         return (f'<path d="M{px - 5:.1f} {py - 5:.1f}l10 10M{px + 5:.1f} {py - 5:.1f}l-10 10" '
                 f'stroke="{CRITICAL}" stroke-width="3" fill="none"/>')
 
-    wanted = [t for t in trials if not t["sound"].startswith("confuser_")]
-    false = [t for t in trials if t["sound"].startswith("confuser_") and t["tier"] in ("alert", "heads-up")]
+    # Sounds played while the emulator's microphone ran off real time are drawn apart and not counted.
+    void = [float(v[0]) for v in summary.get("void_trials", [])]
+    counted = [t for t in trials if float(t["minute"]) not in void]
+    wanted = [t for t in counted if not t["sound"].startswith("confuser_")]
+    false = [t for t in counted if t["sound"].startswith("confuser_") and t["tier"] in ("alert", "heads-up")]
     latencies = [float(t["latency_s"]) for t in wanted if t["latency_s"]]
     ceiling = max(4, 2 * int(max(latencies, default=0) / 2) + 2)
 
@@ -96,6 +103,7 @@ def main():
                 out.append(mark(t["tier"], px, y(float(t["latency_s"]))))
             else:
                 out.append(mark("missed", px, y(0) - 8))
+        out.extend(mark("void", x(minute_), y(0) - 8) for minute_ in void)
         out.extend(mark("confuser", x(float(t["minute"])), y(ceiling) + 10) for t in false)
         return out
 
@@ -127,7 +135,7 @@ def main():
     tiles = [
         ("Knocks and bells noticed", f'{t["alert"] + t["heads_up"]} of {t["injected"]}',
          f'{t["alert"]} alerts, {t["heads_up"]} heads-ups, {t["missed"]} missed'),
-        ("Delay, median", f'{latency.get("median", "–")} s', f'slowest {latency.get("max", "–")} s'),
+        ("Delay, median", f'{latency.get("median", 0):.1f} s', f'slowest {latency.get("max", 0):.1f} s'),
         ("False alerts", f'{summary["confusers"]["alerted"]} of {summary["confusers"]["injected"]}', "household noises"),
         ("Crashes and ANRs", summary["java_crashes"] + summary["native_crashes"] + summary["anrs"],
          f'{summary["process_restarts"]} process restarts'),
@@ -137,6 +145,7 @@ def main():
         f'<span><svg width="18" height="18">{mark(kind, 9, 9)}</svg>{label}</span>'
         for kind, label in [("alert", "Alert"), ("heads-up", "Heads-up"), ("missed", "Missed"),
                             ("confuser", "False alert on a household noise")]
+        + ([("void", "Emulator microphone fault, not counted")] if void else [])
     )
     page = f"""<!doctype html><meta charset="utf-8"><style>
 body{{margin:0;padding:24px;background:#fff;color:{INK};font-family:system-ui,sans-serif;width:{W}px}}
@@ -147,7 +156,7 @@ h1{{font-size:22px;margin:0 0 4px}} p{{margin:0 0 18px;color:{MUTED};font-size:1
 .legend span{{display:flex;gap:6px;align-items:center}} svg text{{font-family:system-ui,sans-serif}}
 </style>
 <h1>{hours:.1f}-hour listening run</h1>
-<p>Android 17 emulator, sound injected digitally. Shaded: forced deep Doze and Chrome playing video; the screen is off elsewhere.</p>
+<p>Android 17 emulator, sound injected digitally. Shaded: forced deep Doze and Chrome playing video; the screen is off elsewhere. The emulator's microphone ran off real time {len(summary.get("audio_pace", {}).get("listening_restarted_by_this_script", []))} times; the test script restarted listening each time.</p>
 <div class="tiles">{"".join(f'<div class="tile"><span>{html.escape(a)}</span><b>{b}</b><small>{html.escape(c)}</small></div>' for a, b, c in tiles)}</div>
 <div class="legend">{legend}</div>
 {panel("Seconds from the sound to its alert", 250, ceiling, latency_marks, True)}

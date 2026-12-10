@@ -12,8 +12,9 @@ same states.
 Writes trials.csv, samples.csv (one a minute), phases.csv, logcat.txt and summary.json.
 
 The emulator's microphone sometimes delivers audio faster than real time, which makes detection and
-CPU figures meaningless. Each sample records the pace; when it is off, listening is stopped and
-started again, and the summary counts how often.
+CPU figures meaningless. The pace is recorded every minute and checked before every sound; when it is
+off, listening is stopped and started again and the summary says so. A sound whose minute ran off real
+time is set aside whatever its result ("void"), and such minutes are left out of the CPU figure.
 """
 
 import argparse
@@ -42,6 +43,8 @@ def main():
     parser.add_argument("--sounds", default=os.path.expanduser("~/lf-evidence/sounds"))
     parser.add_argument("--video-url", default="")
     parser.add_argument("--seed", type=int, default=1)
+    # Leave fast audio alone, to see whether the app recovers from it by itself.
+    parser.add_argument("--no-restart", action="store_true")
     args = parser.parse_args()
     os.makedirs(args.out, exist_ok=True)
     adb = [ADB, "-s", f"emulator-{PORTS[args.worker]}"]
@@ -126,18 +129,28 @@ def main():
     pace_restarts = []
     rows, restarts, pids = [], 0, []
 
+    def frames():
+        text = shell("dumpsys media.audio_flinger")
+        return sum(int(n) for n in re.findall(r"(?m)^ *Frames read: (\d+)", text)), time.time()
+
+    def off(pace):
+        return pace != "" and not .8 <= pace <= 1.2
+
     def audio_pace():
         """Seconds of audio the guest captured per second since the last call."""
-        text = shell("dumpsys media.audio_flinger")
-        total = sum(int(n) for n in re.findall(r"(?m)^ *Frames read: (\d+)", text))
-        now = time.time()
+        total, now = frames()
         pace = ""
         if last_frames and total >= last_frames["total"]:
             pace = round((total - last_frames["total"]) / 48000 / (now - last_frames["at"]), 2)
         last_frames.update(total=total, at=now)
         return pace
 
-    def restart_listening():
+    def restart_listening(pace):
+        if args.no_restart:
+            print(minute(), "audio pace", pace, "left for the app to handle", flush=True)
+            return
+        pace_restarts.append({"minute": minute(), "audio_x": pace, "phase": state["phase"]})
+        print(minute(), "audio pace", pace, "so restarting listening", flush=True)
         ui = os.path.join(ROOT, "tools", "asus", "ui.py")
         shell("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
         shell(f"am start -W -n {PKG}/.MainActivity")
@@ -178,14 +191,19 @@ def main():
                screen.group(1) if screen else "", pace]
         samples.writerow(row)
         rows.append(row)
-        if pace != "" and not .8 <= pace <= 1.2:
-            pace_restarts.append({"minute": row[0], "audio_x": pace, "phase": state["phase"]})
-            print(row[0], "audio pace", pace, "so restarting listening", flush=True)
-            restart_listening()
+        if off(pace):
+            restart_listening(pace)
 
     results = []
 
     def inject(name, gain, onset):
+        first, since = frames()
+        time.sleep(3)
+        last, now = frames()
+        pace = round((last - first) / 48000 / (now - since), 2)
+        if off(pace):
+            restart_listening(pace)
+            time.sleep(8)
         before = time.time()
         offset = float(shell("date +%s.%N") or 0) - (before + time.time()) / 2
         mark = len(lines)
@@ -244,8 +262,14 @@ def main():
         logcat.terminate()
 
     log = "".join(lines)
-    wanted = [r for r in results if r[1] in ("knock.wav", "chime.wav")]
-    other = [r for r in results if r[1].startswith("confuser_")]
+
+    def pace_around(at):
+        return next((r[10] for r in rows if r[0] >= at and r[10] != ""), "")
+
+    void = [r[:6] + [pace_around(r[0])] for r in results if off(pace_around(r[0]))]
+    kept = [r for r in results if not off(pace_around(r[0]))]
+    wanted = [r for r in kept if r[1] in ("knock.wav", "chime.wav")]
+    other = [r for r in kept if r[1].startswith("confuser_")]
     latencies = sorted(r[5] for r in wanted if r[5] != "")
 
     def count(group):
@@ -256,9 +280,17 @@ def main():
             "missed": sum(r[4] == "none" for r in group),
         }
 
-    cpu = [(r[7], r[1]) for r in rows if r[7] != ""]
+    # Minutes with a fast microphone, or with this script restarting listening, are not listening CPU.
+    cpu = [(r[7], r[1]) for r in rows if r[7] != "" and r[10] != "" and not off(r[10])]
     pss = [r[4] for r in rows if r[4] != ""]
+    growth = None
+    steady = [(r[0] / 60, r[4]) for r in rows if r[4] != "" and r[0] >= 10]
+    if len(steady) > 2:
+        xs, ys = zip(*steady)
+        growth = round(statistics.linear_regression(xs, ys).slope, 2)
     summary = {
+        "pss_mb_per_hour_after_10_min": growth,
+        "void_trials": void,
         "minutes": minute(),
         "targets": count(wanted),
         "by_sound": {n: count([r for r in wanted if r[1] == n]) for n in ("knock.wav", "chime.wav")},
