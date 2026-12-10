@@ -1,0 +1,34 @@
+base-bench with household noise, round 1: 79.45 CPU s in 180.1 s = 1588 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  busiest threads (CPU s over the window):
+      58.21  DefaultDispatch
+      18.42  HeapTaskDaemon
+       2.48  Room_motion
+       0.39  ittyl.listenfor
+       0.18  ReferenceQueueD
+       0.05  FinalizerDaemon
+       0.05  DefaultExecutor
+new-bench with household noise, round 1: 48.46 CPU s in 180.1 s = 969 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  busiest threads (CPU s over the window):
+      43.26  DefaultDispatch
+       2.88  Room_motion
+       1.95  HeapTaskDaemon
+       0.38  ittyl.listenfor
+       0.05  DefaultExecutor
+       0.01  ReferenceQueueD
+       0.01  FinalizerDaemon
+base-bench with household noise, round 2: 82.41 CPU s in 180.1 s = 1648 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  busiest threads (CPU s over the window):
+      60.42  DefaultDispatch
+      19.20  HeapTaskDaemon
+       2.56  Room_motion
+       0.33  ittyl.listenfor
+       0.19  ReferenceQueueD
+       0.06  FinalizerDaemon
+       0.04  DefaultExecutor
+new-bench with household noise, round 2: 46.34 CPU s in 180.1 s = 927 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  busiest threads (CPU s over the window):
+      42.10  DefaultDispatch
+       2.23  Room_motion
+       1.87  HeapTaskDaemon
+       0.33  ittyl.listenfor
+       0.04  DefaultExecutor

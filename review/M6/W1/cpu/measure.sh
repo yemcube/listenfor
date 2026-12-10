@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # CPU time of a listening, backgrounded app on a worker emulator.
 #   measure.sh <worker> <debug.apk> <apk-to-measure> <label> [seconds]
+# NOISE=<file longer than the window> plays that into the microphone meanwhile; without it the input is silent.
 # The debug apk seeds two taught sounds (it needs run-as); the measured apk is installed over it.
 set -euo pipefail
 root=$(git -C "$(dirname "$(readlink -f "$0")")" rev-parse --show-toplevel)
@@ -24,6 +25,12 @@ pid=$(adb shell pidof "$LF_PKG")
 ticks() { adb shell "cat /proc/$pid/stat" | sed 's/.*) //' | awk '{print $12 + $13}'; }
 threads() { adb shell "for t in /proc/$pid/task/*; do cat \$t/stat; done" | sed 's/^[0-9]* (\(.*\)) /\1|/' | awk -F'|' '{split($2,f," "); n[$1]+=f[12]+f[13]} END {for (k in n) print n[k] "\t" k}'; }
 # The emulator's microphone can run fast, which inflates CPU: count the frames the guest actually captured.
+noise=
+if [ -n "${NOISE:-}" ]; then
+  "$root/tools/asus/inject.sh" "$w" "$NOISE" >/dev/null 2>&1 &
+  noise=$!
+  sleep 3
+fi
 frames() { adb shell dumpsys media.audio_flinger | awk '/^ *Frames read:/{n+=$3} END{print n+0}'; }
 threads | sort -k2 >${TMPDIR:-/tmp}/lf-threads-a.$$
 f0=$(frames)
@@ -31,6 +38,10 @@ a=$(ticks); t0=$(date +%s.%N)
 sleep "$secs"
 b=$(ticks); t1=$(date +%s.%N)
 f1=$(frames)
+if [ -n "$noise" ]; then
+  kill -0 "$noise" 2>/dev/null || echo "  warning: the noise stopped before the window ended"
+  pkill -P "$noise" 2>/dev/null || true; kill "$noise" 2>/dev/null || true
+fi
 threads | sort -k2 >${TMPDIR:-/tmp}/lf-threads-b.$$
 running=$(adb shell dumpsys activity services "$LF_PKG"/.SessionService | grep -c isForeground=true || true)
 awk -v f0="$f0" -v f1="$f1" -v a="$a" -v b="$b" -v t0="$t0" -v t1="$t1" -v l="$label" -v r="$running" 'BEGIN {

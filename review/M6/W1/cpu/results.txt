@@ -1,0 +1,74 @@
+base-debug round 1: 92.75 CPU s in 180.0 s = 1855 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  busiest threads (CPU s over the window):
+      68.04  DefaultDispatch
+      19.15  HeapTaskDaemon
+       3.89  Room_motion
+       1.48  ittyl.listenfor
+       0.22  ReferenceQueueD
+       0.20  Jit_thread_pool
+       0.12  DefaultExecutor
+       0.06  FinalizerDaemon
+new-debug round 1: 59.87 CPU s in 180.0 s = 1197 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  busiest threads (CPU s over the window):
+      51.55  DefaultDispatch
+       4.34  Room_motion
+       2.34  HeapTaskDaemon
+       1.60  ittyl.listenfor
+       0.19  Jit_thread_pool
+       0.14  DefaultExecutor
+       0.04  Profile_Saver
+       0.02  ReferenceQueueD
+base-bench round 1: 72.97 CPU s in 180.1 s = 1459 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  busiest threads (CPU s over the window):
+      54.17  DefaultDispatch
+      16.09  HeapTaskDaemon
+       2.48  Room_motion
+       0.31  ittyl.listenfor
+       0.17  ReferenceQueueD
+       0.05  FinalizerDaemon
+       0.04  DefaultExecutor
+new-bench round 1: 43.31 CPU s in 180.1 s = 866 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  busiest threads (CPU s over the window):
+      39.28  DefaultDispatch
+       2.31  Room_motion
+       1.64  HeapTaskDaemon
+       0.30  ittyl.listenfor
+       0.04  DefaultExecutor
+       0.01  ReferenceQueueD
+base-debug round 2: 88.42 CPU s in 180.3 s = 1766 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  busiest threads (CPU s over the window):
+      64.65  DefaultDispatch
+      18.45  HeapTaskDaemon
+       3.96  Room_motion
+       1.48  ittyl.listenfor
+       0.21  Jit_thread_pool
+       0.20  ReferenceQueueD
+       0.13  DefaultExecutor
+       0.06  FinalizerDaemon
+new-debug round 2: 59.49 CPU s in 180.2 s = 1189 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  busiest threads (CPU s over the window):
+      50.91  DefaultDispatch
+       4.80  Room_motion
+       2.35  HeapTaskDaemon
+       1.61  ittyl.listenfor
+       0.24  Jit_thread_pool
+       0.14  DefaultExecutor
+       0.03  Profile_Saver
+       0.01  ReferenceQueueD
+base-bench round 2: 76.52 CPU s in 180.0 s = 1530 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  busiest threads (CPU s over the window):
+      56.95  DefaultDispatch
+      16.88  HeapTaskDaemon
+       2.49  Room_motion
+       0.35  ittyl.listenfor
+       0.16  ReferenceQueueD
+       0.05  FinalizerDaemon
+       0.05  DefaultExecutor
+new-bench round 2: 45.01 CPU s in 180.0 s = 900 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  busiest threads (CPU s over the window):
+      40.50  DefaultDispatch
+       2.46  Room_motion
+       1.74  HeapTaskDaemon
+       0.34  ittyl.listenfor
+       0.05  DefaultExecutor
+       0.01  ReferenceQueueD
