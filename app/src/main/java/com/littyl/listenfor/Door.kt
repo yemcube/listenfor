@@ -194,7 +194,10 @@ fun Door(
 fun Meter(large: Boolean, quality: SampleQuality, ink: Color, level: () -> Float = { 1f }) {
     val phase = ambient(quality == SampleQuality.Recording, 4800)
     val n = if (large) 27 else 16
-    Canvas(if (large) Modifier.fillMaxWidth().height(90.dp) else Modifier.size(90.dp, 26.dp)) {
+    Canvas(
+        (if (large) Modifier.fillMaxWidth().height(90.dp) else Modifier.size(90.dp, 26.dp))
+            .graphicsLayer()
+    ) {
         val pitch = minOf(size.width / n, (if (large) 11 else 6).dp.toPx())
         val stroke = pitch * .53f
         repeat(n) { i ->
