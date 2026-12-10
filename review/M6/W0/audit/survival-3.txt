@@ -1,0 +1,37 @@
+== incoming call answered 6 s then ended
+ before:
+  pid=9519 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  | OK
+  | OK
+ after:
+  pid=9519 foreground_service=0 recording=no
+  log:   9519  9534 I ListenForMic: closed mode=1
+  log:   9519  9519 W ListenForMic: The phone microphone route or audio mode changed. Listening stopped.
+  log:    656  1967 W NotificationService: Toast already killed. pkg=com.littyl.listenfor token=android.os.BinderProxy@815beb0
+  knock injected, consumed=no
+  alerts_posted=0
+ reopen after the call:
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Listen For|Use dark theme|Ready to listen.|Start before your movie or music.|Phone microphone|Off|Start listening|The phone microphone route or audio mode changed. Listening stopped.|Hearing check|Train at your seat|Listen for|Teach a sound|Home|History|Settings|
+== POST_NOTIFICATIONS revoked (as the Settings switch does)
+ before:
+  pid=9742 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+ after:
+  pid=none foreground_service=0 recording=no
+  knock injected, consumed=no
+  alerts_posted=0
+ reopen:
+Listen For|Use dark theme|Ready to listen.|Start before your movie or music.|Phone microphone|Off|Start listening|Hearing check|Train at your seat|Listen for|Teach a sound|Knock|Doorbell|Home|History|Settings|
+ listening with notifications revoked:
+g of main
+  9864  9864 I ListenForAlert: posted Knock tier=alert fullScreen=false focus=true uptime=2185680
+  notifications shown by the app: 0
+Listen For|Use dark theme|Listening.|Your phone is listening for your sounds.|Room level|00:00:12|Stop listening|Hearing check|Train at your seat|Listening for|Teach a sound|Knock|Doorbell|Alert strength|Gentle|Home|History|Settings|
+== reopen after mic revoked:
+Listen For|Use dark theme|Ready to listen.|Start before your movie or music.|Phone microphone|Off|Start listening|Hearing check|Train at your seat|Listen for|Teach a sound|Knock|Doorbell|Home|History|Settings|
+tapped 'Start listening' at 581,1430
+Allow Listen For to record audio?|While using the app|Only this time|Don’t allow|

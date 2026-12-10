@@ -1,0 +1,46 @@
+df before:
+/dev/block/dm-6   6082144 1303080   4636852  22% /data/user/0
+df filled:
+/dev/block/dm-6   6082144 5937088      2844 100% /data/user/0
+== storage nearly full (about 3 MB free)
+ before:
+  pid=10367 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+ after:
+  pid=10367 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+ history screen with full storage:
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+tapped 'History' at 540,2288
+Listen For|Use dark theme|History.|23|alerts this week|0 marked right · 0 marked wrong|Missed a sound|Today|Knock|Alert · 3:32 PM|Unanswered|Yes, it was|Not a knock|Knock|Alert · 3:31 PM|Unanswered|Yes, it was|Not a knock|Knock|Alert · 3:31 PM|Unanswered|Yes, it was|Not a knock|Home|History|Settings|
+/dev/block/dm-6   6082144 5858360     81572  99% /data/user/0
+== storage completely full
+ before:
+  pid=10571 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+ after:
+  pid=10571 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+alive: 10571
+tapped 'Start listening' at 581,1430
+== disk at zero:
+/dev/block/dm-6   6082144 6065760     16384 100% /mnt/pass_through/0/emulated
+foreground_service=0 pid=
+   656   722 E ArtService: java.io.IOException: write failed: ENOSPC (No space left on device)
+   656   722 E ArtService: Caused by: android.system.ErrnoException: write failed: ENOSPC (No space left on device)
+   656   741 E UsageStatsDatabase: Caused by: java.io.IOException: write failed: ENOSPC (No space left on device)
+   656   741 E UsageStatsDatabase: Caused by: android.system.ErrnoException: write failed: ENOSPC (No space left on device)
+   656   741 E UsageStatsDatabase: Caused by: java.io.IOException: write failed: ENOSPC (No space left on device)
+   656   741 E UsageStatsDatabase: Caused by: android.system.ErrnoException: write failed: ENOSPC (No space left on device)
+   656   741 E UsageStatsDatabase: Caused by: java.io.IOException: write failed: ENOSPC (No space left on device)
+   656   741 E UsageStatsDatabase: Caused by: android.system.ErrnoException: write failed: ENOSPC (No space left on device)
+/dev/block/dm-6   6082144 6065764     16380 100% /mnt/pass_through/0/emulated
+/dev/block/dm-6   6082144 1221276   4718656  21% /data/user/0
