@@ -12,7 +12,7 @@ com.littyl.listenfor.SetupGrantedTest:......
 com.littyl.listenfor.SpotCalibrationTest:.
 listenfor.v51.DoorParityTest:..
 
-Time: 45.381
+Time: 54.734
 
 OK (26 tests)
 
