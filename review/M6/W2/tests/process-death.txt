@@ -1,0 +1,12 @@
+tapped 'Get started' at 581,2053
+tapped 'Next' at 580,2200
+tapped 'Skip for now' at 540,2211
+-- before:
+  554   195  Step 3 of 10
+  540   991  Know when someone’s at the door.
+pid 31910
+after am kill, pid: ''
+-- after reopening:
+pid 32054
+  554   195  Step 3 of 10
+  540   991  Know when someone’s at the door.

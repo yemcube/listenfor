@@ -1,0 +1,32 @@
+Cmdline: /system/bin/simpleperf record -p 5468 -e task-clock:u,task-clock:k -f 1000 --duration 20 -o /data/local/tmp/perf.data
+Arch: x86_64
+Event: task-clock:u (type 1, config 0x1, config1 0x0, config2: 0x0)
+Samples: 7320
+Event count: 7320000000
+
+Overhead  Command               Shared Object
+29.69%    DefaultDispatch       /data/app/~~jGE5YbERy_mL2R22WnSx1Q==/com.littyl.listenfor-uLkQoe2ddA_DnPLCTigg5g==/base.apk!/lib/x86_64/libtensorflowlite_jni.so
+15.40%    DefaultDispatch       /data/app/~~jGE5YbERy_mL2R22WnSx1Q==/com.littyl.listenfor-uLkQoe2ddA_DnPLCTigg5g==/oat/x86_64/base.odex
+12.10%    RenderThread          /system/lib64/libhwui.so
+6.38%     com.littyl.listenfor  /data/app/~~jGE5YbERy_mL2R22WnSx1Q==/com.littyl.listenfor-uLkQoe2ddA_DnPLCTigg5g==/oat/x86_64/base.odex
+5.15%     HeapTaskDaemon        /apex/com.android.art/lib64/libart.so
+3.77%     RenderThread          /apex/com.android.runtime/lib64/bionic/libc.so
+3.54%     com.littyl.listenfor  /apex/com.android.art/lib64/libart.so
+2.70%     DefaultDispatch       /apex/com.android.art/lib64/libart.so
+2.50%     DefaultDispatch       /apex/com.android.runtime/lib64/bionic/libm.so
+2.10%     DefaultDispatch       /system/framework/x86_64/boot.oat
+1.99%     com.littyl.listenfor  /system/framework/x86_64/boot-framework.oat
+1.56%     RenderThread          /vendor/lib64/libOpenglCodecCommon.so
+
+Event: task-clock:k (type 1, config 0x1, config1 0x0, config2: 0x0)
+Samples: 2923
+Event count: 2923000000
+
+Overhead  Command               Shared Object
+36.88%    RenderThread          /vendor/lib/modules/goldfish_pipe.ko
+25.56%    RenderThread          [kernel.kallsyms]
+23.09%    DefaultDispatch       [kernel.kallsyms]
+5.54%     HeapTaskDaemon        [kernel.kallsyms]
+5.30%     com.littyl.listenfor  [kernel.kallsyms]
+1.92%     binder:5468_4         [kernel.kallsyms]
+1.71%     Room motion           [kernel.kallsyms]

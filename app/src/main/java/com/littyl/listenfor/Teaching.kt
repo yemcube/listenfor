@@ -61,7 +61,7 @@ fun NameSound(
             LaunchedEffect(interaction) {
                 interaction.interactions.collect {
                     if (it is PressInteraction.Release)
-                        view.performHapticFeedback(Touch.Tap.pattern())
+                        Haptics.play(view, Haptic.Press)
                 }
             }
             BasicTextField(
@@ -122,11 +122,22 @@ fun NameSound(
 }
 
 @Composable
-fun SoundAdded(name: String, test: () -> Unit, home: () -> Unit) {
-    Page(footer = { Action("Back to Home", R.drawable.ic_home, click = home) }) {
-        Back("Teach a sound", home)
-        Door(Engraving.Idle, Modifier.fillMaxWidth().aspectRatio(400f / 199f).clip(corner))
-        Action("Test it from your seat", R.drawable.ic_ear, ButtonKind.Secondary, click = test)
+fun SoundAdded(name: String, setup: Boolean, test: () -> Unit, done: () -> Unit) {
+    var burst by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) { if (burst == 0) burst = 1 }
+    Page(
+        footer = {
+            if (setup) Action("Back to setup", R.drawable.ic_arrow, click = done)
+            else Action("Back to Home", R.drawable.ic_home, click = done)
+        }
+    ) {
+        Back("Teach a sound", done)
+        Box(contentAlignment = Alignment.Center) {
+            Door(Engraving.Idle, Modifier.fillMaxWidth().aspectRatio(400f / 199f).clip(corner))
+            Burst(burst, Modifier.matchParentSize())
+        }
+        if (!setup)
+            Action("Test it from your seat", R.drawable.ic_ear, ButtonKind.Secondary, click = test)
         Title("Sound added.", "$name is saved and armed. Start listening on Home to hear alerts.")
         Column {
             Row(

@@ -9,6 +9,7 @@ import androidx.compose.ui.*
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
@@ -59,6 +60,10 @@ val p: Paper
     @Composable get() = PaperTheme.current
 val largeType: Boolean
     @Composable get() = LocalDensity.current.fontScale >= 1.6f
+/** True on short screens (landscape, split screen), where headlines and pictures give way. */
+internal val compactHeight: Boolean
+    @Composable get() = LocalConfiguration.current.screenHeightDp < 560
+
 val Display = FontFamily(Font(R.font.instrument_serif))
 val Sans = FontFamily(Font(R.font.dm_sans))
 val corner = RoundedCornerShape(16.dp)
@@ -109,7 +114,7 @@ fun Title(s: String, subtitle: String = "", size: Int = 48, titleKey: String? = 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Label(
             s,
-            if (largeType && size > 48) 45 else size,
+            if (compactHeight) minOf(size, 32) else if (largeType && size > 48) 45 else size,
             serif = true,
             mod = Modifier.sharedTitle(titleKey).semantics { heading() },
         )

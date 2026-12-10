@@ -1,0 +1,2 @@
+hearing | frames 192 | janky 37 (19.27%) | p50 25ms | p90 32ms | p99 97ms
+seat | frames 209 | janky 37 (17.70%) | p50 23ms | p90 34ms | p99 69ms
