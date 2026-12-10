@@ -1,0 +1,30 @@
+12-10 15:35:16.386 10866 10882 I ListenForMic: closed mode=0
+12-10 15:35:16.390 10866 10866 W ListenForMic: write failed: ENOSPC (No space left on device)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: FATAL EXCEPTION: DefaultDispatcher-worker-2
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: Process: com.littyl.listenfor, PID: 10866
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: java.io.IOException: write failed: ENOSPC (No space left on device)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at libcore.io.IoBridge.write(IoBridge.java:651)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at java.io.FileOutputStream.write(FileOutputStream.java:436)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at java.io.FileOutputStream.write(FileOutputStream.java:413)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at kotlin.io.FilesKt__FileReadWriteKt.writeTextImpl(FileReadWrite.kt:156)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at kotlin.io.FilesKt__FileReadWriteKt.appendText(FileReadWrite.kt:150)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at kotlin.io.FilesKt__FileReadWriteKt.appendText$default(FileReadWrite.kt:149)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at com.littyl.listenfor.FieldEvidence.measurements(FieldEvidence.kt:204)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at com.littyl.listenfor.LiveListening$start$1.invokeSuspend(LiveListening.kt:340)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:108)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:115)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:103)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:584)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:793)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:697)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:684)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	Suppressed: kotlinx.coroutines.internal.DiagnosticCoroutineContextException: [StandaloneCoroutine{Cancelling}@98e90de, Dispatchers.IO]
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: Caused by: android.system.ErrnoException: write failed: ENOSPC (No space left on device)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at libcore.io.Linux.writeBytes(Native Method)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at libcore.io.Linux.write(Linux.java:342)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at libcore.io.ForwardingOs.write(ForwardingOs.java:970)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at libcore.io.BlockGuardOs.write(BlockGuardOs.java:463)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at libcore.io.ForwardingOs.write(ForwardingOs.java:970)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	at libcore.io.IoBridge.write(IoBridge.java:646)
+12-10 15:35:16.410 10866 10882 E AndroidRuntime: 	... 15 more
