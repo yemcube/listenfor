@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import java.util.concurrent.Executor
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
@@ -23,6 +24,7 @@ internal enum class CaptureFault {
     Route,
     Read,
     Overrun,
+    Pace,
     Other,
 }
 
@@ -38,6 +40,68 @@ internal class CaptureProbe(
 
 private fun ensure(ok: Boolean, fault: CaptureFault, message: () -> String) {
     if (!ok) throw CaptureException(fault, message())
+}
+
+/**
+ * Notices a microphone delivering audio faster than it can be recorded, as a stuck driver does by
+ * returning without waiting. Detection hears sped-up sound then, and the lost-samples check cannot tell.
+ *
+ * A false alarm costs a moment of deafness, so it is slow to speak: every one of [SLICES] ten-second
+ * slices in a row has to run above [LIMIT] times real time. Samples that arrive after a gap in the
+ * reading (a stall, Doze, the processor asleep) are the backlog, and are left out along with the gap.
+ */
+internal class PaceGuard(private val hz: Int) {
+    private var last = -1L
+    private var lastFrames = 0L
+    private var settleUntil = 0L
+    private var sliceNanos = 0L
+    private var sliceFrames = 0L
+    private var fastNanos = 0L
+    private var fastFrames = 0L
+    private var fastSlices = 0
+
+    /**
+     * Call after every read with the frames read in all and `elapsedRealtimeNanos`. Returns how many
+     * times real time the audio ran, once that has lasted a minute, and otherwise 0.
+     */
+    fun observe(frames: Long, nanos: Long): Double {
+        val took = nanos - last
+        val got = frames - lastFrames
+        val first = last < 0
+        last = nanos
+        lastFrames = frames
+        if (first) return 0.0
+        if (took > GAP) settleUntil = nanos + SETTLE
+        if (nanos < settleUntil) return 0.0
+        sliceNanos += took
+        sliceFrames += got
+        if (sliceNanos < SLICE) return 0.0
+        if (sliceFrames * 1e9 > hz * LIMIT * sliceNanos) {
+            fastNanos += sliceNanos
+            fastFrames += sliceFrames
+            fastSlices++
+        } else clear()
+        sliceNanos = 0
+        sliceFrames = 0
+        if (fastSlices < SLICES) return 0.0
+        val rate = fastFrames * 1e9 / hz / fastNanos
+        clear()
+        return rate
+    }
+
+    private fun clear() {
+        fastNanos = 0
+        fastFrames = 0
+        fastSlices = 0
+    }
+
+    private companion object {
+        const val LIMIT = 1.1
+        const val SLICES = 6
+        const val SLICE = 10_000_000_000L
+        const val GAP = 500_000_000L
+        const val SETTLE = 2_000_000_000L
+    }
 }
 
 /**
@@ -198,6 +262,7 @@ internal class PhoneMicrophone(private val context: Context) {
                     var lastRouteCheck = SystemClock.elapsedRealtime()
                     var reported: Boolean? = null
                     var holding: Pause? = null
+                    val pace = PaceGuard(hz)
                     Log.i(
                         "ListenForMic",
                         "start route=TYPE_BUILTIN_MIC id=${route.id} mode=${audio.mode} source=$source hz=$hz",
@@ -230,6 +295,16 @@ internal class PhoneMicrophone(private val context: Context) {
                             "Microphone capture was interrupted ($n)."
                         }
                         consumed += n / channels
+                        val fast = pace.observe(consumed, SystemClock.elapsedRealtimeNanos())
+                        if (fast > 0) {
+                            val found = "audio at %.2fx real time for a minute".format(Locale.US, fast)
+                            Log.w("ListenForMic", "$found; reopening")
+                            Crashes.note(context, "mic", found)
+                            throw CaptureException(
+                                CaptureFault.Pace,
+                                "Microphone audio is arriving faster than real time.",
+                            )
+                        }
                         val now = SystemClock.elapsedRealtime()
                         if (now - lastAudit >= 200) {
                             ensure(permitted(), CaptureFault.Permission) {

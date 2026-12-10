@@ -77,6 +77,67 @@ class RecoveryTest {
         assertEquals("Try again", issueText(HealthIssue.MicInUseByAnotherApp).fix)
     }
 
+    /** A microphone read in 50 ms pieces against a clock the test moves itself. */
+    private class Mic {
+        private val guard = PaceGuard(48000)
+        private var nanos = 5_000_000_000L
+        private var frames = 0L
+        val trips = mutableListOf<Double>()
+
+        fun read(count: Int, afterMs: Double) {
+            nanos += (afterMs * 1e6).toLong()
+            frames += count
+            guard.observe(frames, nanos).takeIf { it > 0 }?.let(trips::add)
+        }
+
+        /** [seconds] of audio arriving at [speed] times real time. */
+        fun run(seconds: Int, speed: Double) = repeat((seconds * 20 * speed).toInt()) {
+            read(2400, 50 / speed)
+        }
+    }
+
+    @Test
+    fun steadyAndSlowAudioNeverTripsThePaceGuard() {
+        for (speed in listOf(1.0, 1.05, 0.7, 0.3)) {
+            val mic = Mic().apply { run(600, speed) }
+            assertTrue("$speed", mic.trips.isEmpty())
+        }
+    }
+
+    @Test
+    fun fastAudioTripsThePaceGuardAfterAMinute() {
+        for (speed in listOf(1.2, 2.0, 4.0)) {
+            val early = Mic().apply { run(55, speed) }
+            assertTrue("$speed tripped before a minute", early.trips.isEmpty())
+            early.run(15, speed)
+            assertEquals("$speed", 1, early.trips.size)
+            assertEquals(speed, early.trips.single(), 0.02)
+        }
+    }
+
+    @Test
+    fun aBacklogDeliveredAfterAGapDoesNotTripThePaceGuard() {
+        val mic = Mic()
+        mic.run(30, 1.0)
+        // Every few seconds the reader stalls or the processor sleeps, then drains what piled up.
+        for (gapMs in List(40) { listOf(700.0, 3_000.0, 600_000.0)[it % 3] }) {
+            mic.read(2400, gapMs)
+            repeat(20) { mic.read(2400, 1.0) }
+            mic.run(5, 1.0)
+        }
+        assertTrue(mic.trips.isEmpty())
+    }
+
+    @Test
+    fun aShortFastSpellDoesNotAddUpToATrip() {
+        val mic = Mic()
+        repeat(10) {
+            mic.run(40, 3.0)
+            mic.run(20, 1.0)
+        }
+        assertTrue(mic.trips.isEmpty())
+    }
+
     @Test
     fun onlyARemovedPermissionEndsTheSession() {
         for (fault in CaptureFault.entries) {
