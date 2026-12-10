@@ -179,7 +179,8 @@ def main():
     # Knock and chime alternate; each hears every level.
     targets = []
     for i in range(int(length // every)):
-        targets.append((i * every + 30, ["knock.wav", "chime.wav"][i % 2], levels[(i // 2) % 4], 1.0))
+        name, onset = [("knock.wav", 1.0), ("chime.wav", 1.2)][i % 2]
+        targets.append((i * every + 30, name, levels[(i // 2) % 4], onset))
     schedule = targets + [
         (at + rng.uniform(.4, .6) * every, rng.choice(confusers), rng.choice(levels[:3]), 0.5)
         for at, *_ in targets
