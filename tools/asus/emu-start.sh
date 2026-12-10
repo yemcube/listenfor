@@ -4,7 +4,7 @@
 #   emu-start.sh <worker> [api] [--no-anim] [--wipe]
 #
 # api is 37 (default) or 29. Sound reaches the guest's microphone only through inject.sh (gRPC, API 37);
-# the emulator's own host audio is wired to the worker's private virtual devices.
+# the emulator has no host audio at all.
 # LF_GPU overrides the renderer (host | swiftshader_indirect); LF_EMU_ARGS adds emulator flags.
 set -euo pipefail
 here=$(dirname "$(readlink -f "$0")")
@@ -25,7 +25,6 @@ port=$(lf_port "$w"); serial="emulator-$port"
 dir="$XDG_RUNTIME_DIR/lf/$w"; logdir="$HOME/.cache/listenfor/$w"
 mkdir -p "$dir" "$logdir"
 
-"$here/audio.sh" up "$w" >&2
 adb start-server >&2
 
 if adb -s "$serial" get-state >/dev/null 2>&1; then
@@ -40,17 +39,16 @@ else
     [ "$i" = 60 ] && { echo "not enough free memory after 10 minutes" >&2; exit 1; }
     sleep 10
   done
-  # Needs the desktop session (Xwayland): only the windowed binary has PulseAudio support,
-  # so it runs with its window hidden. -no-window would pick the headless build, which is mute.
+  # Runs on the desktop session (Xwayland) with its window hidden, so it can render on the GPU.
   gpu=${LF_GPU:-host}
   export DISPLAY="${DISPLAY:-:0}"
   if [ -z "${XAUTHORITY:-}" ]; then
     XAUTHORITY=$(ls "$XDG_RUNTIME_DIR"/.mutter-Xwaylandauth.* 2>/dev/null | head -1 || true)
     [ -n "$XAUTHORITY" ] && export XAUTHORITY
   fi
-  stream_props="node.dont-fallback=true node.dont-reconnect=true node.dont-move=true application.name=lf-emulator-$w"
-  QEMU_AUDIO_DRV=pa PULSE_SOURCE="lf_$w" PULSE_SINK="lf_${w}_out" PULSE_PROP="$stream_props" \
-  QEMU_PA_SOURCE="lf_$w" QEMU_PA_SINK="lf_${w}_out" \
+  # No host audio at all. The PulseAudio backend leaked file descriptors in the desktop's
+  # pipewire-pulse until it ran out, and then fed the guest audio faster than real time.
+  QEMU_AUDIO_DRV=none \
   setsid nohup "${LF_EMULATOR:-emulator}" -avd "$avd" -port "$port" -memory 2048 \
     -qt-hide-window -no-boot-anim -no-snapshot -allow-host-audio -gpu "$gpu" \
     -grpc "$(lf_grpc "$w")" -grpc-use-token $wipe ${LF_EMU_ARGS:-} \
