@@ -179,7 +179,12 @@ internal fun RoomLibrary(
 ) {
     val active by app.rooms.progress.collectAsStateWithLifecycle()
     val latest by app.rooms.latest.collectAsStateWithLifecycle()
-    val sessions = remember(latest, active == null) { app.rooms.sessions() }
+    // Saved checks are files, so they are read off the main thread.
+    val sessions by
+        produceState<List<Pair<File, JSONObject>>?>(null, latest, active == null) {
+            value =
+                withContext(Dispatchers.IO) { app.rooms.sessions().map { it to it.manifest() } }
+        }
     Page {
         Back("Field test", back)
         Title("Room checks", "Listen back to what the phone heard from your seat.")
@@ -188,8 +193,7 @@ internal fun RoomLibrary(
             R.drawable.ic_mic,
             click = if (active == null) start else live,
         )
-        sessions.forEach { dir ->
-            val m = remember(dir) { dir.manifest() }
+        sessions?.forEach { (dir, m) ->
             Action(
                 m.getJSONObject("spot").getString("label") +
                     " · " +
@@ -200,13 +204,41 @@ internal fun RoomLibrary(
                 report(dir.name)
             }
         }
-        if (sessions.isEmpty()) Label("Your saved checks will appear here.", color = p.muted)
+        if (sessions?.isEmpty() == true) Label("Your saved checks will appear here.", color = p.muted)
+    }
+}
+
+/** What one report shows, read in one go. [dir] is null when the check is gone. */
+private class SavedCheck(
+    val dir: File? = null,
+    val prompts: List<JSONObject> = emptyList(),
+    val results: Map<String, JSONObject> = emptyMap(),
+    val manifest: JSONObject? = null,
+    val scored: JSONObject? = null,
+) {
+    companion object {
+        fun read(app: ListenFor, folder: String): SavedCheck {
+            val dir = app.rooms.sessions().find { it.name == folder } ?: return SavedCheck()
+            return SavedCheck(
+                dir,
+                dir.array("prompts.json"),
+                dir.array("result.json").associateBy { it.getString("id") },
+                dir.manifest(),
+                File(dir, "spot-v52.json").takeIf { it.isFile }?.let { JSONObject(it.readText()) },
+            )
+        }
     }
 }
 
 @Composable
 internal fun RoomReport(app: ListenFor, folder: String, back: () -> Unit, again: () -> Unit) {
-    val dir = remember(folder) { app.rooms.sessions().find { it.name == folder } }
+    var refresh by remember { mutableIntStateOf(0) }
+    val loaded by
+        produceState<SavedCheck?>(null, folder, refresh) {
+            value = withContext(Dispatchers.IO) { SavedCheck.read(app, folder) }
+        }
+    val saved = loaded ?: return
+    val dir = saved.dir
     if (dir == null) {
         Page {
             Back("Room checks", back)
@@ -216,16 +248,10 @@ internal fun RoomReport(app: ListenFor, folder: String, back: () -> Unit, again:
     }
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    var refresh by remember { mutableIntStateOf(0) }
-    val prompts = remember(dir, refresh) { dir.array("prompts.json") }
-    val results = remember(dir) { dir.array("result.json").associateBy { it.getString("id") } }
-    val manifest = remember(dir) { dir.manifest() }
-    var scored by
-        remember(dir) {
-            mutableStateOf(
-                File(dir, "spot-v52.json").takeIf { it.isFile }?.let { JSONObject(it.readText()) }
-            )
-        }
+    val prompts = saved.prompts
+    val results = saved.results
+    val manifest = checkNotNull(saved.manifest)
+    var scored by remember(dir) { mutableStateOf(saved.scored) }
     val selected = manifest.getJSONArray("sounds_selected")
     val names by app.profiles.names.collectAsStateWithLifecycle()
     val targets =
