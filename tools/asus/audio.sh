@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Per-worker virtual audio devices, so injected sounds never leak between emulators.
+# Per-worker virtual audio devices. No longer used to start emulators (they run with no host audio);
+# emu-stop.sh calls "down" to remove devices left by the first version of emu-start.sh.
 #
 #   audio.sh up|down|status <worker>
 #

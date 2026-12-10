@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shut down a worker's emulator and its virtual audio devices.
+# Shut down a worker's emulator (and any virtual audio devices an older emu-start.sh left).
 #
 #   emu-stop.sh <worker>
 set -euo pipefail

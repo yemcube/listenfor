@@ -40,8 +40,9 @@ tools/asus/emu-stop.sh $w
 | Script | What it does |
 | --- | --- |
 | `env.sh` | JDK, SDK, ports, `lf_serial <w>`, `lf_grpc <w>`. Source it. |
+| `cpu.sh <w> [seconds]` | CPU of the listening app, and whether audio is arriving at real-time speed. |
 | `emu-start.sh <w> [29\|37] [--no-anim] [--wipe]` | Boots `lf_<w>` hidden, waits for boot and for the 90 s settle time, prints the serial. |
-| `emu-stop.sh <w>` | Stops the emulator and its virtual audio devices. |
+| `emu-stop.sh <w>` | Stops the emulator. |
 | `inject.sh <w> <file> [gain_db]` | Plays a sound into that emulator's microphone. Something in the guest must be recording. |
 | `record.sh <w> <out.mp4> [seconds]` | Screen video (no sound), joined past the 180 s limit. |
 | `mic-probe.sh <w> [seconds]` | Prints the level the app's process records, second by second. |
@@ -62,7 +63,8 @@ AVDs: `lf_w0`, `lf_w1`, `lf_w2` (Android 17 / API 37, Pixel 8, 4 GB data) and `l
 only and is digital: a knock injected at 0 dB gain reads -3.9 dBFS in the app, silence reads -84.3. There is no
 room, speaker or microphone in the path, so results say nothing about real-world detection range.
 
-Isolation evidence: `review/M6/W0/tests/audio-isolation.txt` (4 of 4 pass).
+Isolation evidence: `review/M6/W0/tests/audio-isolation.txt` (4 of 4 pass). With no host audio, an emulator cannot
+hear the PC or another emulator at all.
 
 What to know:
 
@@ -72,17 +74,23 @@ What to know:
   Start listening (and give it a few seconds) before injecting.
 - Only the most recently opened capture stream receives the audio. Don't run `mic-probe` while testing the
   listening service.
-- The PulseAudio route (`pw-play` into a virtual source) does not reach the guest on API 37: the emulator leaves its
-  input stream paused. The virtual devices remain only so the emulator never touches the PC's real microphone.
+- **No host audio** (`QEMU_AUDIO_DRV=none`, since 2026-12-10 afternoon). The first version of `emu-start.sh` used the
+  PulseAudio backend; it leaked file descriptors in the desktop's `pipewire-pulse` until that hit its 1024 limit,
+  which stops any new program on the PC from playing sound. **If you started an emulator before merging this,
+  stop it (`emu-stop.sh`) and start it again.** Stopping it releases the descriptors.
+- **The emulator's microphone sometimes runs faster than real time** (seen up to 4x), with the guest logging
+  `timeout waiting for tinyalsa` or `RecordThread: buffer overflow`. Detections, timings and CPU measured then are
+  wrong. Check with `tools/asus/cpu.sh <w> 20` while listening; it prints the factor. Stopping and starting
+  listening gets it back to 1.0x.
 - **API 29:** injection has not been shown to reach the app on `lf_w0_api29`. Use it for install and UI checks.
 
 ## Gotchas
 
 - The adb server is shared by all workers. Without `ANDROID_SERIAL`, `gradlew installDebug` and
   `connectedAndroidTest` act on **every** running emulator.
-- The windowed emulator binary is required (the `-no-window` one has no audio backend). It runs with
-  `-qt-hide-window` on the logged-in desktop (`DISPLAY=:0`), rendering on the Intel GPU (`-gpu host`). If the desktop
-  session is gone, `LF_GPU=swiftshader_indirect` and `-no-window` boot, but injection is untested there.
+- The emulator runs with `-qt-hide-window` on the logged-in desktop (`DISPLAY=:0`), rendering on the Intel GPU
+  (`-gpu host`). If the desktop session is gone, `-no-window` with `LF_GPU=swiftshader_indirect` boots, but
+  injection is untested there.
 - API 37 raises the guest to 4 GB of RAM despite `-memory 2048`; each emulator costs about 4.6 GB on the PC.
   Expect room for two at once beside a build, not three. `emu-start.sh` waits until 6 GB is free.
 - `NotificationTest` fails on a fresh install without `POST_NOTIFICATIONS`; `adb install -g` grants it. Install
