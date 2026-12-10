@@ -105,4 +105,37 @@ class ExperienceTest {
             assertTrue(guide.steps.first().contains("Open settings"))
         }
     }
+
+    @Test
+    fun theStepCountHoldsWithGentleAlerts() {
+        val steps = setupSteps(strong = false, sdk = 37)
+        val shown = steps.drop(1).map { progressOf(it, steps) }
+        assertEquals((1..10).toList(), shown.map { it.first })
+        assertEquals(setOf(10), shown.map { it.second }.toSet())
+    }
+
+    @Test
+    fun theStepCountHoldsWithStrongAlerts() {
+        val steps = setupSteps(strong = true, sdk = 37)
+        val shown = steps.drop(1).map { progressOf(it, steps) }
+        assertEquals((1..11).toList(), shown.map { it.first })
+        assertEquals(setOf(11), shown.map { it.second }.toSet())
+        assertEquals(8 to 11, progressOf(SetupStep.FullScreen, steps))
+        assertEquals(9 to 11, progressOf(SetupStep.Battery, steps))
+    }
+
+
+    @Test
+    fun twoSeparateKnocksFillTwoDots() {
+        val impacts = Impacts()
+        val levels = listOf(0f, .5f, .3f, .05f, 0f, 0f, .5f, .02f)
+        assertEquals(2, levels.withIndex().count { impacts.heard(it.value, it.index * 50L) })
+    }
+
+    @Test
+    fun oneLongSoundIsOneImpact() {
+        val impacts = Impacts()
+        assertEquals(1, (0..40).count { impacts.heard(.4f, it * 50L) })
+    }
+
 }

@@ -3,6 +3,7 @@ package com.littyl.listenfor
 import android.Manifest
 import android.app.Activity
 import android.os.Build
+import android.os.SystemClock
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -67,6 +69,7 @@ internal fun Setup(
                 depth = { it.ordinal },
                 previous = previous,
                 onBack = previous?.let { { actions.go(it) } },
+                axis = true,
             ) { page ->
                 val next = stepAfter(page, steps)
                 val forward = { move(next, false) }
@@ -94,11 +97,10 @@ internal fun Setup(
 
 @Composable
 private fun Progress(steps: List<SetupStep>, step: SetupStep, back: () -> Unit) {
-    val shown = steps.filter { it != SetupStep.Welcome }
-    val index = shown.indexOf(step).coerceAtLeast(0)
+    val (number, total) = progressOf(step, steps)
     val filled by
         animateFloatAsState(
-            index + 1f,
+            number.toFloat(),
             if (Reduced.current) snap() else Motion.smooth(),
             label = "progress",
         )
@@ -118,12 +120,12 @@ private fun Progress(steps: List<SetupStep>, step: SetupStep, back: () -> Unit) 
         Box(
             Modifier.weight(1f)
                 .height(6.dp)
-                .clearAndSetSemantics { contentDescription = "Step ${index + 1} of ${shown.size}" }
+                .clearAndSetSemantics { contentDescription = "Step $number of $total" }
                 .drawBehind {
                     val gap = 4.dp.toPx()
-                    val width = (size.width - gap * (shown.size - 1)) / shown.size
+                    val width = (size.width - gap * (total - 1)) / total
                     val radius = CornerRadius(size.height / 2)
-                    repeat(shown.size) { i ->
+                    repeat(total) { i ->
                         val x = i * (width + gap)
                         drawRoundRect(
                             track,
@@ -142,7 +144,7 @@ private fun Progress(steps: List<SetupStep>, step: SetupStep, back: () -> Unit) 
                     }
                 }
         )
-        Label("${index + 1}/${shown.size}", 13, p.muted, mod = Modifier.clearAndSetSemantics {})
+        Label("$number/$total", 13, p.muted, mod = Modifier.clearAndSetSemantics {})
     }
 }
 
@@ -174,24 +176,6 @@ private fun Fact(icon: Int, title: String, body: String = "") {
     }
 }
 
-/** A live status line, announced when it changes. */
-@Composable
-private fun Status(done: Boolean, text: String) {
-    Row(
-        Modifier.entrance()
-            .fillMaxWidth()
-            .background(p.panel, corner)
-            .border(1.dp, if (done) p.accent else p.line, corner)
-            .padding(horizontal = 16.dp, vertical = 14.dp)
-            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Glyph(if (done) R.drawable.ic_check else R.drawable.ic_circle, p.accent, 20)
-        Label(text, bold = true, mod = Modifier.weight(1f))
-    }
-}
-
 /** Play the success haptic when something flips to done while the step is on screen. */
 @Composable
 private fun Celebrate(done: Boolean) {
@@ -214,7 +198,7 @@ private fun Welcome(next: () -> Unit, skipAll: () -> Unit) {
     ) {
         Door(
             Engraving.Live,
-            Modifier.entrance()
+            Modifier.sharedHero()
                 .fillMaxWidth()
                 .then(if (largeType) Modifier.height(96.dp) else Modifier.aspectRatio(400f / 230f))
                 .clip(corner),
@@ -256,7 +240,7 @@ private fun HowItWorks(next: () -> Unit) {
     Page(footer = { Action("Next", R.drawable.ic_arrow, click = next) }) {
         SetupScene(
             { clock.value.coerceAtMost(1f) },
-            Modifier.entrance()
+            Modifier.sharedHero()
                 .fillMaxWidth()
                 .aspectRatio(400f / 220f)
                 .clip(corner)
@@ -348,14 +332,17 @@ private fun MicrophoneStep(app: ListenFor, next: () -> Unit, skip: () -> Unit) {
         skip,
         { asked++ },
     ) {
-        Emblem(R.drawable.ic_mic, done = granted)
+        MicScene(granted, rememberMicLevel(app, granted))
         Heading(
             "Let your phone listen.",
             "To hear a knock, the microphone has to be on while you watch.",
         )
-        Fact(R.drawable.ic_lock, "Checked on this phone", "The app has no internet access.")
-        Fact(R.drawable.ic_stop, "You start and stop it", "It never switches on by itself.")
-        if (granted) Status(true, "Microphone is allowed")
+        Fact(R.drawable.ic_lock, "Heard only on this phone", "The app has no internet access.")
+        Fact(R.drawable.ic_stop, "You start and stop it", "Listening never switches on by itself.")
+        if (granted) {
+            StatusNote(true, "Microphone is allowed")
+            Label("The rings move with what it hears. Nothing is saved.", 14, p.muted)
+        }
     }
 }
 
@@ -376,11 +363,11 @@ private fun NotificationStep(app: ListenFor, next: () -> Unit, skip: () -> Unit)
         skip,
         { asked++ },
     ) {
-        Emblem(R.drawable.ic_bell, done = granted)
-        Heading("See who’s there.", "A notification shows what was heard, even over your film.")
+        BellScene(granted)
+        Heading("Know when someone’s at the door.", "A notification shows what was heard, even over your film.")
         Fact(R.drawable.ic_no, "Say when it’s wrong", "One tap on “Not a knock” helps it learn.")
         Fact(R.drawable.ic_ear, "A quiet note while listening", "It stays until you tap Stop.")
-        if (granted) Status(true, "Notifications are allowed")
+        if (granted) StatusNote(true, "Notifications are allowed")
     }
 }
 
@@ -392,6 +379,7 @@ private fun headphoneName(app: ListenFor): String? {
 @Composable
 private fun HeadphoneStep(app: ListenFor, next: () -> Unit) {
     val view = LocalView.current
+    var ticks by remember { mutableIntStateOf(0) }
     val name by
         produceState(headphoneName(app)) {
             while (true) {
@@ -405,16 +393,17 @@ private fun HeadphoneStep(app: ListenFor, next: () -> Unit) {
             Action("Play a test tick", R.drawable.ic_play, ButtonKind.Secondary) {
                 app.presenter.preview(headsUp = true)
                 Haptics.play(view, Haptic.MaybeTick)
+                ticks++
             }
             Action("Next", R.drawable.ic_arrow, click = next)
         }
     ) {
-        Emblem(R.drawable.ic_head, done = name != null)
+        HeadphoneScene(name != null, ticks)
         Heading(
             "Wear your headphones.",
             "Ticks and chimes play wherever your film plays, so you hear them inside your headphones.",
         )
-        Status(
+        StatusNote(
             name != null,
             name?.let { "Connected: $it" } ?: "No headphones yet. Connect them any time.",
         )
@@ -432,7 +421,7 @@ internal val spots = listOf("Sofa", "Bed", "Desk", "Other")
 private fun SpotStep(app: ListenFor, next: () -> Unit) {
     var spot by remember { mutableStateOf(app.preferences.getString("spot", "Sofa")!!) }
     Page(footer = { Action("Next", R.drawable.ic_arrow, click = next) }) {
-        Emblem(R.drawable.ic_map, breathe = false)
+        RoomScene(spot)
         Heading(
             "Where do you watch?",
             "Leave the phone there while you listen. It learns your door from that spot.",
@@ -504,12 +493,12 @@ private fun TeachStep(
     Page(
         footer = { if (taught) Action("Next", R.drawable.ic_arrow, click = next) }
     ) {
-        Emblem(R.drawable.ic_knock, done = taught, breathe = false)
+        DoorScene(taught)
         Heading(
             "Teach it your door.",
             "Every door sounds different. Teaching yours gives far fewer misses.",
         )
-        if (taught) Status(true, "Your door is taught")
+        if (taught) StatusNote(true, "Your door is taught")
         OptionCard(
             "Guided door check",
             "About 5 minutes. A voice in your headphones walks you through it.",
@@ -548,6 +537,7 @@ private fun AlertStep(
     }
     Page(footer = { Action("Next", R.drawable.ic_arrow, click = next) }) {
         Heading("How should it tell you?", "Try each one. You can change them later.")
+        if (remember { doorTaught(app) }) StatusNote(true, "Your door sound is taught")
         Column(Modifier.entrance()) {
             Group("Maybe a knock")
             Choice("A quiet tick", "Your film keeps playing.", heads, true) {
@@ -607,12 +597,12 @@ private fun FullScreenStep(next: () -> Unit, skip: () -> Unit) {
             }
         }
     ) {
-        Emblem(R.drawable.ic_phone, done = granted)
+        LockScreenScene(granted)
         Heading(
             "Show it over the lock screen.",
             "Android asks for this separately. Without it, a strong alert is only a notification.",
         )
-        Status(
+        StatusNote(
             granted,
             if (granted) "Full-screen alerts are allowed"
             else "Turn on full-screen notifications for Listen For.",
@@ -637,7 +627,7 @@ private fun BatteryStep(next: () -> Unit, skip: () -> Unit) {
             }
         }
     ) {
-        Emblem(R.drawable.ic_battery, done = ready)
+        ScreenOffScene(ready)
         Heading(
             "Keep listening, screen off.",
             "Phones close background apps to save battery. This stops yours closing Listen For mid-film.",
@@ -660,14 +650,14 @@ private fun BatteryStep(next: () -> Unit, skip: () -> Unit) {
                 }
             }
         }
-        Status(ready, if (ready) "Background listening is allowed" else "Not set yet")
+        StatusNote(ready, if (ready) "Background listening is allowed" else "Not set yet")
     }
 }
 
 private enum class Trial {
     Idle,
     Listening,
-    Noise,
+    Unsure,
     Heard,
 }
 
@@ -689,23 +679,63 @@ private fun TryItStep(
             if (it) actions.listen(true)
         }
     var heard by rememberSaveable { mutableStateOf("") }
-    var noise by remember { mutableStateOf(false) }
+    var knocks by remember { mutableIntStateOf(0) }
+    var impacts by remember { mutableIntStateOf(0) }
+    var unsure by remember { mutableStateOf(false) }
     var slow by remember { mutableStateOf(false) }
     var burst by remember { mutableIntStateOf(0) }
-    val level = remember { Animatable(0f) }
+    val level = remember { mutableFloatStateOf(0f) }
     val live = session != null
+    // While this screen is in front, what it hears is a test: nothing pauses and nothing is saved.
+    LifecycleResumeEffect(Unit) {
+        app.rehearsing = true
+        onPauseOrDispose { app.rehearsing = false }
+    }
+    DisposableEffect(Unit) { onDispose { app.presenter.endRehearsal() } }
     LaunchedEffect(live) {
-        if (!live) return@LaunchedEffect
-        launchLevel(app, level) { noise = true }
+        if (!live) {
+            level.floatValue = 0f
+            return@LaunchedEffect
+        }
+        val counter = Impacts()
+        var packets = 0
+        app.listening.roomLevel.collect {
+            val above = (it - app.listening.noiseFloor.value).coerceAtLeast(0f)
+            level.floatValue = (above * 3f).coerceAtMost(1f)
+            // The floor settles over the first second of capture.
+            if (packets++ > 15 && heard.isEmpty() && counter.heard(above, SystemClock.elapsedRealtime())) {
+                unsure = false
+                knocks = (knocks + 1).coerceAtMost(2)
+                impacts++
+                Haptics.impact(view)
+            }
+        }
+    }
+    // Sounds, then quiet, and the detector didn't take them for a knock.
+    LaunchedEffect(impacts) {
+        if (impacts == 0) return@LaunchedEffect
+        delay(1600)
+        if (heard.isEmpty()) {
+            unsure = true
+            knocks = 0
+        }
     }
     LaunchedEffect(Unit) {
+        var done = false
         app.listening.events.collect {
-            if (heard.isEmpty() && !it.update) {
+            if (!done && heard.isEmpty() && !it.update) {
+                done = true
+                knocks = 2
+                // Let the second dot be seen filling before the celebration.
+                delay(260)
                 heard = it.name
                 burst++
                 Haptics.play(view, Haptic.Success)
-                delay(450)
-                Haptics.play(view, Haptic.Knock)
+                // The notification vibrates the knock itself; without one, the app plays it.
+                if (!Access.notifications(context)) {
+                    delay(700)
+                    Haptics.play(view, Haptic.Knock)
+                }
             }
         }
     }
@@ -720,10 +750,11 @@ private fun TryItStep(
         when {
             heard.isNotEmpty() -> Trial.Heard
             !live -> Trial.Idle
-            noise -> Trial.Noise
+            unsure -> Trial.Unsure
             else -> Trial.Listening
         }
     Page(
+        gap = 16,
         footer = {
             when {
                 trial == Trial.Heard -> Action("Next", R.drawable.ic_arrow, click = next)
@@ -740,15 +771,6 @@ private fun TryItStep(
                 }
         }
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Emblem(
-                if (live) R.drawable.ic_ear else R.drawable.ic_mic,
-                done = trial == Trial.Heard,
-                breathe = live,
-                level = { level.value },
-            )
-            Burst(burst, Modifier.matchParentSize())
-        }
         Heading(
             when (trial) {
                 Trial.Heard -> if (heard == "Doorbell") "Heard your bell." else "Heard your knock."
@@ -760,12 +782,38 @@ private fun TryItStep(
                     "Put the phone down. Knock twice on a door or wall nearby, without touching the phone."
             },
         )
-        when (trial) {
-            Trial.Idle ->
-                if (!mic && asked) Status(false, "Allow the microphone to try it.")
-            Trial.Listening -> Status(false, "Listening… knock twice.")
-            Trial.Noise -> Status(false, "I can hear you. Knock twice, a bit firmer.")
-            Trial.Heard -> Status(true, "Alerts are working")
+        LiveRings(
+            live,
+            trial == Trial.Heard,
+            { level.floatValue },
+            if (trial == Trial.Heard) 2 else knocks,
+            burst,
+        )
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            when (trial) {
+                Trial.Idle ->
+                    if (!mic && asked) StatusNote(false, "Allow the microphone to try it.")
+                Trial.Listening ->
+                    StatusNote(
+                        false,
+                        when (knocks) {
+                            0 -> "Listening… knock twice."
+                            1 -> "One. Knock again."
+                            else -> "Two. Checking…"
+                        },
+                    )
+                Trial.Unsure ->
+                    StatusNote(false, "I heard something, but not a knock. Try a bit firmer.")
+                Trial.Heard ->
+                    StatusNote(
+                        true,
+                        when (heard) {
+                            "Knock" -> "Matched the built-in knock"
+                            "Doorbell" -> "Matched the doorbell"
+                            else -> "Matched your own sound: $heard"
+                        },
+                    )
+            }
         }
         if (slow && trial != Trial.Heard)
             Label(
@@ -774,21 +822,6 @@ private fun TryItStep(
                 p.muted,
                 mod = Modifier.entrance(),
             )
-    }
-}
-
-/** Follow the room level into the rings, and report the first clear sound above the room's floor. */
-private suspend fun launchLevel(
-    app: ListenFor,
-    level: Animatable<Float, AnimationVector1D>,
-    loud: () -> Unit,
-) {
-    var packets = 0
-    app.listening.roomLevel.collect {
-        val above = (it - app.listening.noiseFloor.value).coerceAtLeast(0f)
-        // The floor settles over the first second of capture.
-        if (packets++ > 15 && above > .2f) loud()
-        level.snapTo((above * 3f).coerceAtMost(1f))
     }
 }
 
@@ -819,7 +852,7 @@ private fun DoneStep(app: ListenFor, actions: SetupActions) {
             } else Action("Go to Home", R.drawable.ic_home) { actions.finish(false) }
         }
     ) {
-        Box(contentAlignment = Alignment.Center) {
+        Box(Modifier.sharedHero(), contentAlignment = Alignment.Center) {
             Emblem(R.drawable.ic_check)
             Burst(burst, Modifier.matchParentSize())
         }

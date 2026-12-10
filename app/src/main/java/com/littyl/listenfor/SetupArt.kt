@@ -18,21 +18,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import kotlin.math.*
 
-/**
- * A step's picture: a cobalt disc inside breathing rings, the same rhythm as the door arches.
- * `level` pushes the rings out while the microphone hears something.
- */
+/** A cobalt disc inside breathing rings, the same rhythm as the door arches. */
 @Composable
-internal fun Emblem(
-    icon: Int,
-    done: Boolean = false,
-    breathe: Boolean = true,
-    level: () -> Float = { 0f },
-) {
+internal fun Emblem(icon: Int) {
     val reduced = Reduced.current
     val accent = p.accent
     val phase =
-        if (breathe && !reduced)
+        if (!reduced)
             rememberInfiniteTransition(label = "emblem")
                 .animateFloat(
                     0f,
@@ -41,42 +33,27 @@ internal fun Emblem(
                     label = "breath",
                 )
         else remember { mutableFloatStateOf(.25f) }
-    val pop = remember { Animatable(1f) }
-    var wasDone by remember { mutableStateOf(done) }
-    LaunchedEffect(done) {
-        if (done && !wasDone && !reduced) {
-            pop.snapTo(.7f)
-            pop.animateTo(1f, Motion.lively())
-        }
-        wasDone = done
-    }
-    val height = if (largeType) 128.dp else 196.dp
+    val height = if (largeType || compactHeight) 128.dp else 196.dp
     Box(Modifier.fillMaxWidth().height(height), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val base = size.height / 2
-            val heard = level().coerceIn(0f, 1f)
             repeat(3) { i ->
                 val wave = .5f - .5f * cos(2 * PI.toFloat() * (phase.value - i * .14f))
-                val radius = base * (.58f + i * .17f) + wave * 5.dp.toPx() + heard * (i + 1) * 9.dp.toPx()
                 drawCircle(
                     accent,
-                    radius,
+                    base * (.58f + i * .17f) + wave * 5.dp.toPx(),
                     center,
-                    alpha = (.34f - i * .1f) + heard * .2f,
+                    alpha = .34f - i * .1f,
                     style = Stroke(1.5.dp.toPx()),
                 )
             }
         }
         Box(
-            Modifier.size(if (largeType) 72.dp else 96.dp)
-                .graphicsLayer {
-                    scaleX = pop.value
-                    scaleY = pop.value
-                }
+            Modifier.size(if (largeType || compactHeight) 72.dp else 96.dp)
                 .background(accent, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Glyph(if (done) R.drawable.ic_check else icon, p.ink, 44)
+            Glyph(icon, p.ink, 44)
         }
     }
 }

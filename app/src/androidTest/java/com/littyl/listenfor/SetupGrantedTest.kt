@@ -77,7 +77,7 @@ class SetupGrantedTest {
             activity.onActivity { it.onBackPressedDispatcher.onBackPressed() }
             compose.await("Wear your headphones.")
             compose.onNodeWithContentDescription("Back").performClick()
-            compose.await("See who’s there.")
+            compose.await("Know when someone’s at the door.")
         }
     }
 

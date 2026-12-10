@@ -158,6 +158,9 @@ class ListenFor : Application() {
     internal val profiles by lazy { Profiles(this) }
     val preferences by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
 
+    /** True while setup's Try it is on screen. */
+    @Volatile internal var rehearsing = false
+
     private val answering = Mutex()
 
     suspend fun feedback(id: String, value: String) =
@@ -195,6 +198,11 @@ class ListenFor : Application() {
         scope.launch {
             source.events.collect {
                 val session = listening.session.value ?: return@collect
+                // Setup's Try it: show what an alert is like without it counting as a visit.
+                if (rehearsing) {
+                    if (!it.update) presenter.rehearse(it)
+                    return@collect
+                }
                 if (!it.update) {
                     try {
                         history.insert(

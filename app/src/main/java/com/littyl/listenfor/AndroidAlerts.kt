@@ -16,6 +16,7 @@ internal const val GENTLE = "gentle_v3"
 internal const val STRONG = "strong_v3"
 internal const val OPEN_ALERT = "com.littyl.listenfor.OPEN_ALERT"
 private const val ALERT_ID = 102
+private const val TEST_ID = 103
 
 internal fun alertChannel(id: String, title: String, pattern: LongArray) =
     NotificationChannel(id, title, NotificationManager.IMPORTANCE_HIGH).apply {
@@ -181,6 +182,42 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
             audio.abandonAudioFocusRequest(request)
         }
     }
+
+    /**
+     * The alert as setup's Try it shows it: labelled a test, with no audio focus (so nothing pauses
+     * or ducks), no full screen, no actions and nothing remembered.
+     */
+    internal fun rehearse(event: SoundEvent) {
+        val playback = app.preferences.getString("playback", "Pause + chime")
+        if (event.headsUp) playChime(tickPcm)
+        else if (playback != "Vibrate only") playChime()
+        val open =
+            PendingIntent.getActivity(
+                app,
+                1,
+                Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+        val notification =
+            Notification.Builder(app, if (event.headsUp) "maybe-door" else GENTLE)
+                .setSmallIcon(R.drawable.mark)
+                .setColor(0xff204beb.toInt())
+                .setContentTitle("Test: ${event.headline}")
+                .setContentText("From setup. Nothing was paused or saved.")
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .setTimeoutAfter(8_000)
+                .build()
+        // A beat after the success haptic, so the two don't run into each other.
+        app.scope.launch {
+            delay(700)
+            manager.notify(TEST_ID, notification)
+        }
+        Log.i("ListenForAlert", "posted test ${event.name}")
+    }
+
+    internal fun endRehearsal() = manager.cancel(TEST_ID)
 
     internal fun playClip(id: String) {
         app.listening.clip(id)?.let { playChime(it, RATE) }

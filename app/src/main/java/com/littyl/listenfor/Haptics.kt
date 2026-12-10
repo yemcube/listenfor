@@ -118,6 +118,20 @@ internal fun viewConstant(haptic: Haptic): Int? =
 object Haptics {
     private const val TAG = "ListenForHaptics"
 
+    /**
+     * Sensor time (elapsedRealtimeNanos) of our own light tick. The motion gate ignores it, so the
+     * tick for a first knock can't make the detector discard the second one as "phone was handled".
+     */
+    @Volatile internal var shakingFrom = 0L
+    @Volatile internal var shakingUntil = 0L
+
+    /** The tick for one knock being heard, while the microphone is listening. */
+    fun impact(view: View) {
+        shakingFrom = android.os.SystemClock.elapsedRealtimeNanos()
+        shakingUntil = shakingFrom + 120_000_000L
+        play(view, Haptic.Press)
+    }
+
     fun enabled(context: Context) = context.engine.preferences.getBoolean("haptics", true)
 
     fun setEnabled(context: Context, value: Boolean) {

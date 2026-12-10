@@ -28,6 +28,35 @@ internal fun stepAfter(step: SetupStep, steps: List<SetupStep>): SetupStep =
 internal fun stepBefore(step: SetupStep, steps: List<SetupStep>): SetupStep? =
     steps.lastOrNull { it.ordinal < step.ordinal }
 
+/**
+ * "3 of 10". Welcome isn't counted, and the total is the number of steps this run has, so it only
+ * changes when the user adds the full-screen step by turning Strong alerts on.
+ */
+internal fun progressOf(step: SetupStep, steps: List<SetupStep>): Pair<Int, Int> {
+    val shown = steps.filter { it != SetupStep.Welcome }
+    return (shown.indexOf(step) + 1).coerceAtLeast(1) to shown.size
+}
+
+/**
+ * Picks single knocks out of the room level, for the two dots on Try it: a sharp rise above the
+ * floor, then quiet before the next one counts. It only drives the picture; the detector decides
+ * what was a knock.
+ */
+internal class Impacts(private val rise: Float = .18f, private val gapMs: Long = 150) {
+    private var ready = true
+    private var last = Long.MIN_VALUE / 2
+
+    fun heard(aboveFloor: Float, nowMs: Long): Boolean {
+        if (ready && aboveFloor > rise && nowMs - last >= gapMs) {
+            ready = false
+            last = nowMs
+            return true
+        }
+        if (aboveFloor < rise * .6f) ready = true
+        return false
+    }
+}
+
 /** Where to resume. A saved step that no longer applies falls back to the one before it. */
 internal fun resumeStep(saved: String?, steps: List<SetupStep>): SetupStep {
     val step = SetupStep.entries.firstOrNull { it.name == saved } ?: return SetupStep.Welcome

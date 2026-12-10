@@ -102,6 +102,25 @@ fun Modifier.sharedTitle(key: String?): Modifier = composed {
     }
 }
 
+/**
+ * The one picture frame carried from step to step: its bounds morph while the pictures cross-fade,
+ * so only the words slide past.
+ */
+fun Modifier.sharedHero(): Modifier = composed {
+    val scopes = LocalTitles.current
+    if (scopes == null || Reduced.current) return@composed this
+    with(scopes.shared) {
+        this@composed.sharedBounds(
+            rememberSharedContentState("setup-hero"),
+            scopes.page,
+            enter = fadeIn(tween(260)),
+            exit = fadeOut(tween(180)),
+            boundsTransform = { _, _ -> Motion.smooth() },
+            resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds(),
+        )
+    }
+}
+
 private class Entrance {
     private val born = android.os.SystemClock.uptimeMillis()
     private var count = 0
@@ -191,6 +210,8 @@ fun <T> MovingPage(
     alert: (T) -> Boolean = { false },
     previous: T? = null,
     onBack: (() -> Unit)? = null,
+    /** Steps of one flow: both pages move together along x, as one strip. */
+    axis: Boolean = false,
     content: @Composable (T) -> Unit,
 ) {
     val reduced = Reduced.current
@@ -224,7 +245,14 @@ fun <T> MovingPage(
         transition.AnimatedContent(
             transitionSpec = {
                 if (reduced) EnterTransition.None togetherWith ExitTransition.None
-                else if (depth(targetState) < depth(initialState)) {
+                else if (axis) {
+                    // Shared axis: the same short travel for both, fading through the middle.
+                    val way = if (depth(targetState) < depth(initialState)) -edge else edge
+                    (slideInHorizontally(Motion.smooth()) { way * it / 5 } +
+                        fadeIn(tween(220, delayMillis = 70))) togetherWith
+                        (slideOutHorizontally(Motion.smooth()) { -way * it / 5 } +
+                            fadeOut(tween(100)))
+                } else if (depth(targetState) < depth(initialState)) {
                     // Going back: the page underneath comes forward as this one leaves.
                     ((slideInHorizontally(Motion.smooth()) { -edge * it / 4 } +
                             scaleIn(Motion.smooth(), .94f) +
