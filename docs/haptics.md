@@ -12,6 +12,11 @@ Every vibration the app can make, and when. The code is `app/src/main/java/com/l
 - **Door alerts** vibrate through their notification channel. They follow Android's notification settings and Do Not Disturb, not the Haptics switch: they are the alert.
 - Debug builds log each event: `adb logcat -s ListenForHaptics`.
 
+## Setup's *Try it*
+
+- Each knock the microphone picks up gives one `Press` tick as its dot fills. The tick would shake the accelerometer that the detector uses to reject phone movement, so motion samples from the 120 ms of each tick are ignored (`Haptics.impact`, `MotionSamples`). Counting stops once the detector fires.
+- The knock that is heard gives `Success`. Setup posts a test notification, which vibrates through its channel; the app adds its own `Knock` only when notifications are off.
+
 ## Map
 
 Scale is the primitive's strength; "+40" is the pause in ms before it. Waveforms read `off/on` in ms @ amplitude (0–255).

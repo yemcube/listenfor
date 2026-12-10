@@ -24,6 +24,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
@@ -265,12 +268,7 @@ private fun HowItWorks(next: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(
-                        Modifier.size(32.dp).background(if (on) p.accent else p.panel, CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Label("${i + 1}", 14, if (on) p.ink else p.accent, true)
-                    }
+                    NumberBadge(i + 1, if (on) p.accent else p.panel, if (on) p.ink else p.accent)
                     Label(text, 17, if (on || reduced) p.fg else p.muted, on, Modifier.weight(1f))
                 }
             }
@@ -651,12 +649,7 @@ private fun BatteryStep(next: () -> Unit, skip: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(
-                        Modifier.size(32.dp).background(p.panel, CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Label("${i + 1}", 14, p.accent, true)
-                    }
+                    NumberBadge(i + 1, p.panel, p.accent)
                     Label(text, mod = Modifier.weight(1f))
                 }
             }
@@ -904,5 +897,14 @@ private fun Tick(done: Boolean, text: String) {
         Glyph(if (done) R.drawable.ic_check else R.drawable.ic_circle, if (done) p.accent else p.muted, 20)
         Label(text, bold = done, color = if (done) p.fg else p.muted, mod = Modifier.weight(1f))
         if (!done) Label("Later", 13, p.muted)
+    }
+}
+
+/** A step number in a circle that grows with the text size, so large fonts aren't clipped. */
+@Composable
+private fun NumberBadge(number: Int, fill: Color, ink: Color) {
+    val across = with(LocalDensity.current) { 32.sp.toDp() }.coerceAtLeast(32.dp)
+    Box(Modifier.size(across).background(fill, CircleShape), contentAlignment = Alignment.Center) {
+        Label("$number", 14, ink, true)
     }
 }
