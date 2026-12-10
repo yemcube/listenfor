@@ -142,7 +142,9 @@ internal class Reliability(private val app: ListenFor) {
     }
 
     /** Tell the owner once, with a one-tap way back. */
-    fun stoppedBySystem(cause: StopCause, quiet: Boolean = false) {
+    fun stoppedBySystem(seen: StopCause, quiet: Boolean = false) {
+        // Android 10 tears the service down as the permission goes, and the notice must say which.
+        val cause = if (permitted()) seen else StopCause.Permission
         store.edit().putBoolean("wanted", false).putString("stopped", cause.name).apply()
         capturing = false
         pause.value = null
