@@ -24,6 +24,7 @@ Evidence paths are under `review/M6/W0/audit/` unless they start with `~`.
 - Suspects (allocation per audio packet): `DoorListening.feed` (`tail += pcm`, `copyOf`, `copyOfRange`),
   `LiveListening.kt:231-262` (per-frame lists, `Decision.trace` builds a row per class and `log` then drops
   most), the JSON motion rows of F1.
+- W1 reports that the TFLite doorbell model (`ModelDetector`) is about 60% of listening CPU (not re-measured here).
 
 ### F3. Tab changes and opening Hearing check or Train at your seat drop frames
 - Area: smoothness. Severity: jank.
@@ -105,15 +106,15 @@ Evidence paths are under `review/M6/W0/audit/` unless they start with `~`.
 - Evidence: `lifecycle.txt` (`room-confirm`).
 - Code: `RoomScreens.kt` (dialog state is not saved).
 
-### F13. The APK carries a model and native libraries the app never uses
+### F13. APK size (corrected: nothing in it is unused)
 - Area: size. Severity: polish.
-- Debug APK 41.8 MB: native TensorFlow Lite libraries 20.0 MB (four ABIs), code 10.3 MB, detector assets 9.7 MB (of
-  which `listener-v2.tflite` is 9.2 MB), room prompts 0.4 MB, other 0.6 MB.
-- Only the old `com.littyl.listenfor.Detector` opens that model with the TFLite interpreter, and nothing in app code
-  constructs it; listening uses `listenfor.v51`. `FieldEvidence.modelHash` still hashes the unused model into
-  diagnostics. Play would deliver one ABI, so a phone saves about 9.2 MB of model plus 4.5 MB (arm64) of library.
-- Check the instrumentation tests before removing it.
-- Code: `Detector.kt:16-98`, `app/build.gradle.kts:58`.
+- **An earlier version of this finding was wrong. Do not remove the TFLite model or libraries.** `DoorListening.kt:14`
+  constructs `ModelDetector` (`Detector.kt:74`), which loads `listener-v2.tflite`, is fed every packet and supplies
+  the generic Doorbell alert and score. My search matched `Detector(` and missed `ModelDetector(`. Caught by W1.
+- Debug APK 41.8 MB: native TensorFlow Lite libraries 20.0 MB (four ABIs), code 10.3 MB (not minified), detector
+  assets 9.7 MB (the model is 9.2 MB), room prompts 0.4 MB, other 0.6 MB.
+- Only possible saving seen: the two x86 libraries (12.9 MB) are dead weight in an APK installed on a phone; Play
+  delivers one ABI anyway.
 
 ## Survived (no finding)
 Each kept the service, recorded unsilenced and alerted on a knock afterwards: screen off 60 s, `deviceidle
