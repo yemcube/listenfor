@@ -33,8 +33,14 @@ internal class Detector(
     private val front = Signatures.State()
     private var origin = 0L
     private var samples = 0L
-    private var raw = DoubleArray(0)
-    private var motion = BooleanArray(0)
+    // Recent audio and motion in buffers that are shifted in place, never rebuilt per packet.
+    private var raw = DoubleArray(1 shl 16)
+    private var held = 0
+    private var motion = BooleanArray(512)
+    private var cellsHeld = 0
+    private val framer = Landmarks.Framer()
+    private val frames = ArrayList<Landmarks.Frame>()
+    private var framesAt = 0L
 
     private data class Hit(val hop: Long, val value: Double, val vector: DoubleArray)
 
@@ -85,6 +91,20 @@ internal class Detector(
         return out
     }
 
+    /** Frames from [from] to the newest sample. Only the new ones are computed. */
+    private fun landmarkFrames(from: Long): List<Landmarks.Frame> {
+        val drop = (from - framesAt) / 320
+        if (drop < 0 || drop > frames.size) frames.clear()
+        else frames.subList(0, drop.toInt()).clear()
+        framesAt = from
+        var at = from + 320L * frames.size
+        while (at + 512 <= samples) {
+            frames.add(framer.frame(raw, (at - origin).toInt()))
+            at += 320
+        }
+        return frames
+    }
+
     private fun fused(key: String, a: Map<Long, Double>, b: Map<Long, Double>): Map<Long, Double> {
         val result = mutableMapOf<Long, Double>()
         val memory = support.getValue(key)
@@ -113,18 +133,27 @@ internal class Detector(
         require(touched == null || touched.size == cells)
         val old = samples
         val first = front.frames
-        val buffer = raw + pcm
-        val movement =
-            motion +
-                BooleanArray(cells) { (accel?.get(it) ?: 0.0) >= 1.5 || touched?.get(it) == true }
+        if (raw.size < held + pcm.size) raw = raw.copyOf(2 * (held + pcm.size))
+        pcm.copyInto(raw, held)
+        held += pcm.size
+        if (motion.size < cellsHeld + cells) motion = motion.copyOf(2 * (cellsHeld + cells))
+        for (i in 0 until cells)
+            motion[cellsHeld + i] = (accel?.get(i) ?: 0.0) >= 1.5 || touched?.get(i) == true
+        cellsHeld += cells
         val events = front.push(pcm)
-        val audio = Signatures.baseband(buffer)
+        // Coherence windows depend on the event alone, so every profile shares them.
+        val windows = java.util.IdentityHashMap<Signatures.Event, List<DoubleArray>>()
         samples += pcm.size
         val outputs = mutableMapOf<String, Output>()
         val landmarkStart = max(0, ((old - origin - 15712).toInt().floorDiv(2560) - 4) * 2560)
-        val landmarkFrames = if (profiles.values.any { it.kind == "tonal" } && samples >= 15712 &&
-            (samples - 15712).floorDiv(2560L) > (old - 15712).floorDiv(2560L))
-            Landmarks.frames(buffer.copyOfRange(landmarkStart, buffer.size)) else emptyList()
+        val landmarkFrames =
+            if (
+                profiles.values.any { it.kind == "tonal" } &&
+                    samples >= 15712 &&
+                    (samples - 15712).floorDiv(2560L) > (old - 15712).floorDiv(2560L)
+            )
+                landmarkFrames(origin + landmarkStart)
+            else emptyList()
         val generic = events.filter { it.hit }.associate { it.hop to semantic(it.vector) }
         for ((key, profile) in profiles) {
             val knock = profile.kind != "tonal"
@@ -134,14 +163,18 @@ internal class Detector(
                 if (e.hit != knock) continue
                 val end = 512 + 160L * e.hop
                 val cell = ((end - 1) / 160 - origin / 160).toInt()
-                if (knock && (max(0, cell - 18) until cell).any { movement[it] }) {
+                if (knock && (max(0, cell - 18) until cell).any { motion[it] }) {
                     history.clear()
                     continue
                 }
                 var personal = 0.0
                 profile.references?.let { refs ->
-                    val local = e.copy(hop = e.hop - origin / 160)
-                    val corr = Signatures.coherence(Signatures.atom(audio, local), refs.wave)
+                    val aligned =
+                        windows.getOrPut(e) {
+                            val local = e.copy(hop = e.hop - origin / 160)
+                            Signatures.windows(Signatures.atom(raw, held, local))
+                        }
+                    val corr = Signatures.coherence(aligned, refs.wave)
                     val shape = Signatures.shape(e.vector, refs.shape)
                     personal = corr.pow(.6) * shape.pow(.4)
                 }
@@ -198,8 +231,13 @@ internal class Detector(
             outputs[key] = Output(scores, alerts)
         }
         val keep = max(0L, (samples / 2560 - 16) * 2560)
-        raw = buffer.copyOfRange((keep - origin).toInt(), buffer.size)
-        motion = movement.copyOfRange(((keep - origin) / 160).toInt(), movement.size)
+        val gone = (keep - origin).toInt()
+        if (gone > 0) {
+            raw.copyInto(raw, 0, gone, held)
+            held -= gone
+            motion.copyInto(motion, 0, gone / 160, cellsHeld)
+            cellsHeld -= gone / 160
+        }
         origin = keep
         return outputs
     }

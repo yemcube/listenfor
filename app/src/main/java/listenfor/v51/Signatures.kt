@@ -23,7 +23,9 @@ internal object Signatures {
         private val rise = DoubleArray(24)
         private val sections = intArrayOf(0, 8, 24, 64, 128)
         private val delays = intArrayOf(-4, -2, 0, 2, 4, 7)
-        private var tail = DoubleArray(0)
+        // Unconsumed samples, kept in one buffer so a packet allocates nothing here.
+        private var x = DoubleArray(2048)
+        private var held = 0
         private var last = -100L
         var frames = 0L
             private set
@@ -31,10 +33,12 @@ internal object Signatures {
         private fun slot(hop: Long) = (hop % 24).toInt()
 
         fun push(pcm: DoubleArray): List<Event> {
-            val x = tail + pcm
+            val n = held + pcm.size
+            if (x.size < n) x = x.copyOf(n)
+            pcm.copyInto(x, held)
             val events = mutableListOf<Event>()
             var offset = 0
-            while (offset + 512 <= x.size) {
+            while (offset + 512 <= n) {
                 val h = frames
                 TrainingFeatures.spectrum(x, offset, re, im, spectrum)
                 val i = slot(h)
@@ -103,7 +107,8 @@ internal object Signatures {
                 frames++
                 offset += 160
             }
-            tail = x.copyOfRange(offset, x.size)
+            held = n - offset
+            x.copyInto(x, 0, offset, n)
             return events
         }
     }
@@ -119,16 +124,41 @@ internal object Signatures {
         }
     }
 
-    fun atom(a: DoubleArray, e: Event): DoubleArray {
+    /** Element [i] of baseband(x), without building the rest of it. */
+    fun basebandAt(x: DoubleArray, i: Int): Double {
+        val j = 4 * i
+        val a = .125 * (x[j] + x[j + 3]) + .375 * (x[j + 1] + x[j + 2])
+        val previous =
+            if (i == 0) 0.0 else .125 * (x[j - 4] + x[j - 1]) + .375 * (x[j - 3] + x[j - 2])
+        return a - previous + .12 * a
+    }
+
+    fun atom(a: DoubleArray, e: Event): DoubleArray = atom(e, a.size) { a[it] }
+
+    /** The same atom read from the first [length] raw samples of [x]. */
+    fun atom(x: DoubleArray, length: Int, e: Event): DoubleArray =
+        atom(e, length / 4) { basebandAt(x, it) }
+
+    private inline fun atom(e: Event, size: Int, at: (Int) -> Double): DoubleArray {
         val width = if (e.hit) 192 else 384
         val start =
             if (e.hit) {
                 val c = ((e.hop - 7) * 40).toInt()
                 var best = c
-                for (i in c until c + 160) if (abs(a[i]) > abs(a[best])) best = i
+                var peak = abs(at(c))
+                for (i in c + 1 until c + 160) {
+                    val value = abs(at(i))
+                    if (value > peak) {
+                        best = i
+                        peak = value
+                    }
+                }
                 best - 24
             } else (e.hop * 40 + 128 - width - 24).toInt()
-        return DoubleArray(width + 24) { a.getOrElse(start + it) { 0.0 } }
+        return DoubleArray(width + 24) {
+            val i = start + it
+            if (i in 0 until size) at(i) else 0.0
+        }
     }
 
     fun normalized(x: DoubleArray): DoubleArray {
@@ -184,13 +214,13 @@ internal object Signatures {
         return best.coerceIn(0.0, 1.0)
     }
 
-    fun coherence(row: DoubleArray, refs: List<DoubleArray>): Double {
+    /** Every alignment of an atom, normalized. One event's windows serve every profile. */
+    fun windows(row: DoubleArray): List<DoubleArray> =
+        List(25) { j -> normalized(row.copyOfRange(j, j + row.size - 24)) }
+
+    fun coherence(windows: List<DoubleArray>, refs: List<DoubleArray>): Double {
         var best = 0.0
-        val width = row.size - 24
-        for (j in 0..24) {
-            val q = normalized(row.copyOfRange(j, j + width))
-            for (r in refs) best = max(best, abs(dot(q, r)))
-        }
+        for (q in windows) for (r in refs) best = max(best, abs(dot(q, r)))
         return best.coerceIn(0.0, 1.0)
     }
 }
