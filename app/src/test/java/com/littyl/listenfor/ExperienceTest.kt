@@ -151,4 +151,12 @@ class ExperienceTest {
         assertEquals(2, levels.withIndex().count { impacts.heard(it.value, it.index * 50L) })
     }
 
+    @Test
+    fun doorArtNeverAsksForAnImpossibleShift() {
+        // Float rounding once made the lower bound a hair above zero, which crashed Home.
+        for (w in 200..1600) for (h in 60..1200 step 7) {
+            val down = maxOf(h / 199f, w / 400f)
+            assertTrue(doorShift(h.toFloat(), down) <= 0f)
+        }
+    }
 }
