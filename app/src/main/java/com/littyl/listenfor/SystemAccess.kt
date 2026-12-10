@@ -24,6 +24,15 @@ internal object Access {
     fun notifications(context: Context) =
         context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
 
+    /** Notifications on, and neither of the door alert channels switched off. */
+    fun alerts(context: Context): Boolean {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        return manager.areNotificationsEnabled() &&
+            listOf(GENTLE, "maybe-door").none {
+                manager.getNotificationChannel(it)?.importance == NotificationManager.IMPORTANCE_NONE
+            }
+    }
+
     fun fullScreen(context: Context) =
         Build.VERSION.SDK_INT < 34 ||
             context.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()

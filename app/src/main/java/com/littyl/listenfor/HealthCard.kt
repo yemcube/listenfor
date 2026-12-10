@@ -105,9 +105,9 @@ internal fun cardIssues(
     snoozed: Set<HealthIssue> = emptySet(),
 ): List<HealthIssue> {
     val reminders = buildList {
-        if (SetupStep.Microphone in skipped && !allowed.mic) add(HealthIssue.MicPermissionMissing)
-        if (SetupStep.Notifications in skipped && !allowed.notifications)
-            add(HealthIssue.NotificationsBlocked)
+        // Without these nothing works, so they show however they came to be off.
+        if (!allowed.mic) add(HealthIssue.MicPermissionMissing)
+        if (!allowed.notifications) add(HealthIssue.NotificationsBlocked)
         if (strong && SetupStep.FullScreen in skipped && !allowed.fullScreen)
             add(HealthIssue.FullScreenAlertsBlocked)
         if (SetupStep.Battery in skipped && !allowed.battery) add(HealthIssue.BatteryRestricted)
@@ -137,16 +137,17 @@ internal fun rememberCardIssues(app: ListenFor, strong: Boolean): List<HealthIss
     val names by app.profiles.names.collectAsStateWithLifecycle()
     var tick by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { tick++ }
-    return remember(health, names, strong, tick) {
+    val taught = rememberDoorTaught(app)
+    return remember(health, names, strong, tick, taught) {
         cardIssues(
             health.issues,
             app.preferences.skippedSteps(),
             Allowed(
                 Access.mic(context),
-                Access.notifications(context),
+                Access.alerts(context),
                 Access.fullScreen(context),
                 Access.battery(context),
-                doorTaught(app),
+                taught,
             ),
             strong,
             snoozed(context),

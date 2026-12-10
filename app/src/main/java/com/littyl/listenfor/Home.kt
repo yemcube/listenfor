@@ -99,6 +99,17 @@ fun Home(
             56,
         )
         if (urgent) attention()
+        val listenButton =
+            @Composable {
+                Action(
+                    if (live) "Stop listening" else "Start listening",
+                    if (live) R.drawable.ic_stop else R.drawable.ic_play,
+                    kind = if (live) Touch.ListenOff else Touch.ListenOn,
+                    click = toggle,
+                )
+            }
+        // On a short screen the button comes before the picture, so it never needs a scroll.
+        if (compactHeight) listenButton()
         Column(
             Modifier.entrance()
                 .fillMaxWidth()
@@ -107,7 +118,7 @@ fun Home(
         ) {
             Door(
                 if (live) Engraving.Live else Engraving.Idle,
-                (if (largeType) Modifier.fillMaxWidth().height(96.dp)
+                (if (largeType || compactHeight) Modifier.fillMaxWidth().height(96.dp)
                     else Modifier.fillMaxWidth().aspect { ratio.value })
                     // A little delight: tap the door to see and feel a knock.
                     .clickable(
@@ -143,12 +154,7 @@ fun Home(
                 if (session != null) Elapsed(session, ink) else Label("Off", 14, ink, true)
             }
         }
-        Action(
-            if (live) "Stop listening" else "Start listening",
-            if (live) R.drawable.ic_stop else R.drawable.ic_play,
-            kind = if (live) Touch.ListenOff else Touch.ListenOn,
-            click = toggle,
-        )
+        if (!compactHeight) listenButton()
         if (message.isNotEmpty()) Label(message, color = p.accent)
         if (!urgent) attention()
         Action("Hearing check", R.drawable.ic_ear, ButtonKind.Secondary, click = hearing)

@@ -38,22 +38,23 @@ internal fun progressOf(step: SetupStep, steps: List<SetupStep>): Pair<Int, Int>
 }
 
 /**
- * Picks single knocks out of the room level, for the two dots on Try it: a sharp rise above the
- * floor, then quiet before the next one counts. It only drives the picture; the detector decides
- * what was a knock.
+ * Picks single knocks out of the room level, for the two dots on Try it. A knock is a sharp jump up
+ * from the packet before; the ring-out of the last one only falls, so it never counts again. It only
+ * drives the picture; the detector decides what was a knock.
  */
-internal class Impacts(private val rise: Float = .18f, private val gapMs: Long = 150) {
-    private var ready = true
+internal class Impacts(
+    private val rise: Float = .18f,
+    private val jump: Float = .12f,
+    private val gapMs: Long = 150,
+) {
+    private var before = 0f
     private var last = Long.MIN_VALUE / 2
 
     fun heard(aboveFloor: Float, nowMs: Long): Boolean {
-        if (ready && aboveFloor > rise && nowMs - last >= gapMs) {
-            ready = false
-            last = nowMs
-            return true
-        }
-        if (aboveFloor < rise * .6f) ready = true
-        return false
+        val sharp = aboveFloor > rise && aboveFloor - before > jump && nowMs - last >= gapMs
+        before = aboveFloor
+        if (sharp) last = nowMs
+        return sharp
     }
 }
 

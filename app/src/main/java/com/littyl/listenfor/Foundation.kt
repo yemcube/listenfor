@@ -188,6 +188,8 @@ class ListenFor : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Read settings off the main thread before the first screen asks for them.
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) { preferences.all }
         channels(this)
         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
             profiles.revision.collect {

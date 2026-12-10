@@ -18,6 +18,7 @@ mkdir -p "$out"
 shots="00 welcome Welcome false none
 01 how How false none
 02 microphone Microphone false none
+02b microphone-allowed Microphone false mic
 03 notifications Notifications false mic
 04 headphones Headphones false both
 05 spot Spot false both
@@ -27,6 +28,9 @@ shots="00 welcome Welcome false none
 09 background Battery false both
 10 try-it TryIt false both
 11 done Done false both
+09s background-strong Battery true both
+10s try-it-strong TryIt true both
+11s done-strong Done true both
 12 home-reminders Home false none"
 
 state() { # dark step strong permissions
@@ -76,9 +80,14 @@ for theme in light dark; do
     adb shell input tap 540 2055
     sleep 5
     adb exec-out screencap -p >"$out/$theme-10b-try-it-listening.png"
+    # A clap is heard but isn't a knock.
+    "$root/tools/asus/inject.sh" w2 "$HOME/lf-evidence/sounds/confuser_clap.wav" </dev/null
+    sleep 2
+    adb exec-out screencap -p >"$out/$theme-10c-try-it-not-a-knock.png"
+    sleep 1
     "$root/tools/asus/inject.sh" w2 "$HOME/lf-evidence/sounds/knock.wav" </dev/null
     sleep 2
-    adb exec-out screencap -p >"$out/$theme-10c-try-it-heard.png"
+    adb exec-out screencap -p >"$out/$theme-10d-try-it-heard.png"
   fi
 done
 demo exit

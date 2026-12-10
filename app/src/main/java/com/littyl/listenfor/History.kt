@@ -131,7 +131,10 @@ fun HistoryScreen(records: List<Entry>, message: String, missed: () -> Unit) {
                     if (entry.answer == "Unanswered")
                         Row {
                             for ((label, value) in
-                                listOf("Yes, it was" to "Yes", "Not a knock" to "No")) Action(
+                                listOf(
+                                    "Yes, it was" to "Yes",
+                                    rejectLabel(entry.name, entry.headsUp) to "No",
+                                )) Action(
                                 label,
                                 style = ButtonKind.Link,
                                 kind = if (value == "Yes") Touch.Confirm else Touch.Reject,

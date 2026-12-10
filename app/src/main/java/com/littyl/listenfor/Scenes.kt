@@ -15,7 +15,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalConfiguration
 import android.util.Log
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -45,10 +44,6 @@ private fun paint(): Paint =
         if (p.dark) hex(0x27344E) else hex(0xDDE6F8),
         if (p.dark) hex(0x101A32) else Color.White,
     )
-
-/** True on short screens (landscape, split screen), where the picture has to give way. */
-internal val compactHeight: Boolean
-    @Composable get() = LocalConfiguration.current.screenHeightDp < 560
 
 /** The frame every setup picture sits in. */
 @Composable
@@ -326,7 +321,7 @@ internal fun RoomScene(spot: String, modifier: Modifier = Modifier) {
     val clock = loop(2800, .3f)
     val where = if (spot == "Other") "somewhere else" else "on the ${spot.lowercase()}"
     Hero("A room, with the phone $where.", modifier) {
-        fun tint(name: String) = if (spot == name) paint.accent.copy(alpha = .5f) else paint.soft
+        fun tint(name: String) = paint.accent.copy(alpha = if (spot == name) .55f else .22f)
         val line = Stroke(3f, join = StrokeJoin.Round, cap = StrokeCap.Round)
         fun block(color: Color, x: Float, y: Float, w: Float, h: Float, r: Float = 8f) {
             drawRoundRect(color, Offset(x, y), Size(w, h), CornerRadius(r))
@@ -452,7 +447,16 @@ internal fun LockScreenScene(allowed: Boolean, modifier: Modifier = Modifier) {
         if (rise > 0f) {
             val top = 40f + (1f - rise) * 60f
             drawRoundRect(paint.accent, Offset(169f, top), Size(62f, 140f - (top - 40f)), CornerRadius(8f), alpha = rise)
-            drawRoundRect(paint.light, Offset(188f, top + 26f), Size(24f, 36f), CornerRadius(12f), alpha = rise)
+            val door =
+                Path().apply {
+                    moveTo(186f, top + 62f)
+                    lineTo(186f, top + 36f)
+                    arcTo(androidx.compose.ui.geometry.Rect(186f, top + 22f, 214f, top + 50f), 180f, 180f, false)
+                    lineTo(214f, top + 62f)
+                    close()
+                }
+            drawPath(door, paint.light, alpha = rise)
+            drawCircle(paint.accent, 2.5f, Offset(192f, top + 46f), alpha = rise)
             drawRoundRect(paint.light, Offset(180f, top + 76f), Size(40f, 7f), CornerRadius(3.5f), alpha = rise)
             sides(paint.accent, Offset(200f, 110f), 54f + t * 40f, rise * (1f - t))
         }
@@ -483,7 +487,7 @@ internal fun LiveRings(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            Modifier.fillMaxWidth().height(if (small) 140.dp else 232.dp),
+            Modifier.fillMaxWidth().height(if (small) 140.dp else 256.dp),
             contentAlignment = Alignment.Center,
         ) {
             Canvas(Modifier.fillMaxSize()) {

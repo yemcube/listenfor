@@ -34,8 +34,12 @@ private val SoundEvent.evidence: String
                 }
             else -> if (count == 1) name else "$name × $count"
         }
+/** What "no, that was wrong" is called, here, in History and on the notification. */
+internal fun rejectLabel(name: String, headsUp: Boolean) =
+    if (headsUp || name == "Knock") "Not a knock" else "False alert"
+
 private val SoundEvent.rejectLabel: String
-    get() = if (headsUp || name == "Knock") "Not a knock" else "False alert"
+    get() = rejectLabel(name, headsUp)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

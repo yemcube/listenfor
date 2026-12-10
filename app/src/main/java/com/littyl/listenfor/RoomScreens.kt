@@ -27,7 +27,7 @@ internal fun RoomSetupScreen(app: ListenFor, back: () -> Unit, started: () -> Un
         mutableStateOf(app.preferences.getString("spot", "Sofa")!!)
     }
     var distance by rememberSaveable { mutableStateOf("Next room") }
-    var warning by remember { mutableStateOf(false) }
+    var warning by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     val phones by
         produceState(headphoneKind(app)) {
@@ -181,7 +181,10 @@ internal fun RoomLibrary(
 ) {
     val active by app.rooms.progress.collectAsStateWithLifecycle()
     val latest by app.rooms.latest.collectAsStateWithLifecycle()
-    val sessions = remember(latest, active == null) { app.rooms.sessions() }
+    val sessions by
+        produceState<List<java.io.File>?>(null, latest, active == null) {
+            value = withContext(Dispatchers.IO) { app.rooms.sessions() }
+        }
     Page {
         Back("Field test", back)
         Title("Room checks", "Listen back to what the phone heard from your seat.")
@@ -190,7 +193,7 @@ internal fun RoomLibrary(
             R.drawable.ic_mic,
             click = if (active == null) start else live,
         )
-        sessions.forEach { dir ->
+        sessions.orEmpty().forEach { dir ->
             val m = remember(dir) { dir.manifest() }
             Action(
                 m.getJSONObject("spot").getString("label") +
@@ -202,7 +205,7 @@ internal fun RoomLibrary(
                 report(dir.name)
             }
         }
-        if (sessions.isEmpty()) Label("Your saved checks will appear here.", color = p.muted)
+        if (sessions?.isEmpty() == true) Label("Your saved checks will appear here.", color = p.muted)
     }
 }
 

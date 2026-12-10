@@ -26,7 +26,9 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
 
 /** Everything a setup step can ask the app to do. */
@@ -476,6 +478,16 @@ internal fun OptionCard(
     }
 }
 
+/** [doorTaught] for composition: the names answer at once, the saved checks are listed off-main. */
+@Composable
+internal fun rememberDoorTaught(app: ListenFor): Boolean {
+    val names by app.profiles.names.collectAsStateWithLifecycle()
+    return produceState(names.any { it !in detectableSounds }, names) {
+            value = withContext(Dispatchers.IO) { doorTaught(app) }
+        }
+        .value
+}
+
 /** True once the app has a sound of the user's own: a taught sound or a finished door check. */
 internal fun doorTaught(app: ListenFor) =
     app.profiles.names.value.any { it !in detectableSounds } || app.rooms.sessions().isNotEmpty()
@@ -487,8 +499,7 @@ private fun TeachStep(
     next: () -> Unit,
     skip: () -> Unit,
 ) {
-    val names by app.profiles.names.collectAsStateWithLifecycle()
-    val taught = remember(names) { doorTaught(app) }
+    val taught = rememberDoorTaught(app)
     Celebrate(taught)
     Page(
         footer = { if (taught) Action("Next", R.drawable.ic_arrow, click = next) }
@@ -537,7 +548,7 @@ private fun AlertStep(
     }
     Page(footer = { Action("Next", R.drawable.ic_arrow, click = next) }) {
         Heading("How should it tell you?", "Try each one. You can change them later.")
-        if (remember { doorTaught(app) }) StatusNote(true, "Your door sound is taught")
+        if (rememberDoorTaught(app)) StatusNote(true, "Your door sound is taught")
         Column(Modifier.entrance()) {
             Group("Maybe a knock")
             Choice("A quiet tick", "Your film keeps playing.", heads, true) {
@@ -681,6 +692,8 @@ private fun TryItStep(
     var heard by rememberSaveable { mutableStateOf("") }
     var knocks by remember { mutableIntStateOf(0) }
     var impacts by remember { mutableIntStateOf(0) }
+    // Set the instant the detector fires, a moment before the screen says so.
+    var caught by remember { mutableStateOf(false) }
     var unsure by remember { mutableStateOf(false) }
     var slow by remember { mutableStateOf(false) }
     var burst by remember { mutableIntStateOf(0) }
@@ -698,12 +711,14 @@ private fun TryItStep(
             return@LaunchedEffect
         }
         val counter = Impacts()
-        var packets = 0
+        // Timed, not counted: a silent room repeats the same level, which a StateFlow only sends once.
+        val settled = SystemClock.elapsedRealtime() + 800
         app.listening.roomLevel.collect {
             val above = (it - app.listening.noiseFloor.value).coerceAtLeast(0f)
             level.floatValue = (above * 3f).coerceAtMost(1f)
             // The floor settles over the first second of capture.
-            if (packets++ > 15 && heard.isEmpty() && counter.heard(above, SystemClock.elapsedRealtime())) {
+            val now = SystemClock.elapsedRealtime()
+            if (now > settled && !caught && heard.isEmpty() && counter.heard(above, now)) {
                 unsure = false
                 knocks = (knocks + 1).coerceAtMost(2)
                 impacts++
@@ -721,10 +736,9 @@ private fun TryItStep(
         }
     }
     LaunchedEffect(Unit) {
-        var done = false
         app.listening.events.collect {
-            if (!done && heard.isEmpty() && !it.update) {
-                done = true
+            if (!caught && heard.isEmpty() && !it.update) {
+                caught = true
                 knocks = 2
                 // Let the second dot be seen filling before the celebration.
                 delay(260)
@@ -771,6 +785,13 @@ private fun TryItStep(
                 }
         }
     ) {
+        LiveRings(
+            live,
+            trial == Trial.Heard,
+            { level.floatValue },
+            if (trial == Trial.Heard) 2 else knocks,
+            burst,
+        )
         Heading(
             when (trial) {
                 Trial.Heard -> if (heard == "Doorbell") "Heard your bell." else "Heard your knock."
@@ -781,13 +802,6 @@ private fun TryItStep(
                 else ->
                     "Put the phone down. Knock twice on a door or wall nearby, without touching the phone."
             },
-        )
-        LiveRings(
-            live,
-            trial == Trial.Heard,
-            { level.floatValue },
-            if (trial == Trial.Heard) 2 else knocks,
-            burst,
         )
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             when (trial) {
@@ -833,7 +847,7 @@ private fun DoneStep(app: ListenFor, actions: SetupActions) {
     val mic by rememberOnResume(Access::mic)
     val notify by rememberOnResume(Access::notifications)
     val battery by rememberOnResume(Access::battery)
-    val taught = remember { doorTaught(app) }
+    val taught = rememberDoorTaught(app)
     var burst by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) {
         delay(250)

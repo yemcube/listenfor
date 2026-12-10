@@ -45,13 +45,18 @@ class ExperienceTest {
         assertEquals(
             listOf(
                 HealthIssue.MicPermissionMissing,
+                HealthIssue.NotificationsBlocked,
                 HealthIssue.BatteryRestricted,
                 HealthIssue.NoDoorSoundTaught,
             ),
             cardIssues(emptyList(), skipped, nothing, strong = false),
         )
         assertEquals(emptyList<HealthIssue>(), cardIssues(emptyList(), skipped, Allowed(), false))
-        assertEquals(emptyList<HealthIssue>(), cardIssues(emptyList(), emptySet(), nothing, false))
+        // Mic and notifications show even when no step was skipped; nothing else does.
+        assertEquals(
+            listOf(HealthIssue.MicPermissionMissing, HealthIssue.NotificationsBlocked),
+            cardIssues(emptyList(), emptySet(), nothing, false),
+        )
     }
 
     @Test
@@ -67,7 +72,7 @@ class ExperienceTest {
             cardIssues(
                 reported,
                 setOf(SetupStep.Battery),
-                nothing,
+                nothing.copy(mic = true, notifications = true),
                 strong = false,
                 snoozed = setOf(HealthIssue.BatteryRestricted, HealthIssue.StoppedBySystem),
             ),
@@ -136,6 +141,14 @@ class ExperienceTest {
     fun oneLongSoundIsOneImpact() {
         val impacts = Impacts()
         assertEquals(1, (0..40).count { impacts.heard(.4f, it * 50L) })
+    }
+
+
+    @Test
+    fun knocksStillRingingOutAreCountedByTheirAttack() {
+        val impacts = Impacts()
+        val levels = listOf(0f, .9f, .6f, .45f, .35f, .92f, .6f, .4f)
+        assertEquals(2, levels.withIndex().count { impacts.heard(it.value, it.index * 50L) })
     }
 
 }
