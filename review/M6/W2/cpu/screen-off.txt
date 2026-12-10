@@ -1,0 +1,5 @@
+# Frames drawn in 20 s while listening (display-rate build)
+screen on, app showing: 1205
+screen off: 0
+screen back on: 1203
+app hidden: 0

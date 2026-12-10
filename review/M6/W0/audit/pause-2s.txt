@@ -1,0 +1,16 @@
+# Pause the listening app for 2 s (kill -STOP, sleep 2, kill -CONT), 2026-12-10T18:56:54+05:30
+pid 7358
+service after: 3
+pid after: 7358
+# pause 2s
+State:	T (stopped)
+State:	S (sleeping)
+service entries after: 3
+audio rows: 82531
+audio rows 5 s later: 82631
+# pause 6s
+State:	T (stopped)
+State:	R (running)
+service entries after: 3
+audio rows: 82831
+audio rows 5 s later: 82931

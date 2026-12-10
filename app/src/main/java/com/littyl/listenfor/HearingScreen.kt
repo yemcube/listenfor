@@ -114,6 +114,17 @@ internal fun DropChoice(
 
 @Composable
 internal fun LevelBar(value: Float, mark: Float, label: String, soft: Float = mark) {
+    LevelBar({ value }, { mark }, label, { soft })
+}
+
+/** Reads its numbers while drawing, so a live level never recomposes anything. */
+@Composable
+internal fun LevelBar(
+    value: () -> Float,
+    mark: () -> Float,
+    label: String,
+    soft: () -> Float = mark,
+) {
     val ink = p.accent
     val track = p.panel
     val line = p.fg
@@ -122,16 +133,16 @@ internal fun LevelBar(value: Float, mark: Float, label: String, soft: Float = ma
         drawRect(
             ink,
             Offset(0f, center.y - 4.dp.toPx()),
-            Size(size.width * value.coerceIn(0f, 1f), 8.dp.toPx()),
+            Size(size.width * value().coerceIn(0f, 1f), 8.dp.toPx()),
         )
-        val sx = size.width * soft.coerceIn(0f, 1f)
+        val sx = size.width * soft().coerceIn(0f, 1f)
         drawLine(
             line.copy(alpha = .55f),
             Offset(sx, center.y),
             Offset(sx, size.height),
             2.dp.toPx(),
         )
-        val x = size.width * mark.coerceIn(0f, 1f)
+        val x = size.width * mark().coerceIn(0f, 1f)
         drawLine(line, Offset(x, 0f), Offset(x, size.height), 2.dp.toPx())
     }
 }
@@ -139,57 +150,79 @@ internal fun LevelBar(value: Float, mark: Float, label: String, soft: Float = ma
 @Composable
 internal fun HearingScreen(app: ListenFor, back: () -> Unit, start: () -> Unit, message: String) {
     val session by app.listening.session.collectAsStateWithLifecycle()
-    val level by app.listening.roomLevel.collectAsStateWithLifecycle()
-    val floor by app.listening.noiseFloor.collectAsStateWithLifecycle()
-    val frame by app.listening.lastFrame.collectAsStateWithLifecycle()
-    val dots by app.listening.activityDots.collectAsStateWithLifecycle()
     Page {
         Back("Hearing check", back)
         Title("Knock now to test", "Leave the phone at your seat.")
         if (message.isNotBlank()) Label(message, color = p.accent)
         if (session == null) Action("Start listening", R.drawable.ic_mic, click = start)
         else {
-            Column(Modifier.entrance()) {
-                Group("Room loudness")
-                Label(
-                    "${(level*65-65).roundToInt()} dBFS · floor ${(floor*65-65).roundToInt()} dBFS"
-                )
-                LevelBar(level, floor, "Room level and noise floor")
+            // Each section follows its own stream, so one update doesn't rebuild the page.
+            RoomLoudness(app)
+            RecentSounds(app)
+            SoundScores(app)
+        }
+    }
+}
+
+@Composable
+private fun RoomLoudness(app: ListenFor) {
+    val level = app.listening.roomLevel.collectAsStateWithLifecycle()
+    val bar = rememberLevel(app.listening.roomLevel, 0f)
+    val floor = app.listening.noiseFloor.collectAsStateWithLifecycle()
+    // Rounded, so the text changes only when the number does.
+    val reading by remember {
+        derivedStateOf {
+            "${(level.value*65-65).roundToInt()} dBFS · floor ${(floor.value*65-65).roundToInt()} dBFS"
+        }
+    }
+    Column(Modifier.entrance()) {
+        Group("Room loudness")
+        Label(reading)
+        LevelBar({ bar.value }, { floor.value }, "Room level and noise floor")
+    }
+}
+
+@Composable
+private fun RecentSounds(app: ListenFor) {
+    val dots = app.listening.activityDots.collectAsStateWithLifecycle()
+    Column {
+        Group("Recent sounds")
+        val ink = p.accent
+        val base = p.line
+        Canvas(
+            Modifier.fillMaxWidth().height(52.dp).semantics {
+                contentDescription = "Recent detector activity"
             }
+        ) {
+            drawLine(base, Offset(0f, center.y), Offset(size.width, center.y))
+            val values = dots.value
+            values.forEachIndexed { i, v ->
+                if (v > .015f)
+                    drawCircle(
+                        ink,
+                        (2 + 6 * v).dp.toPx(),
+                        Offset((48 - values.size + i + .5f) * size.width / 48, center.y),
+                    )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SoundScores(app: ListenFor) {
+    val frame by app.listening.lastFrame.collectAsStateWithLifecycle()
+    Group("Sound scores")
+    Label("The short line marks a heads-up. The tall line marks an alert.", 14, p.muted)
+    frame?.let { f ->
+        f.labels.forEachIndexed { i, n ->
             Column {
-                Group("Recent sounds")
-                val ink = p.accent
-                val base = p.line
-                Canvas(
-                    Modifier.fillMaxWidth().height(52.dp).semantics {
-                        contentDescription = "Recent detector activity"
-                    }
-                ) {
-                    drawLine(base, Offset(0f, center.y), Offset(size.width, center.y))
-                    dots.forEachIndexed { i, v ->
-                        if (v > .015f)
-                            drawCircle(
-                                ink,
-                                (2 + 6 * v).dp.toPx(),
-                                Offset((48 - dots.size + i + .5f) * size.width / 48, center.y),
-                            )
-                    }
-                }
-            }
-            Group("Sound scores")
-            Label("The short line marks a heads-up. The tall line marks an alert.", 14, p.muted)
-            frame?.let { f ->
-                f.labels.forEachIndexed { i, n ->
-                    Column {
-                        Label("$n · ${(f.scores[i]*100).roundToInt()}%", bold = true)
-                        LevelBar(
-                            f.scores[i],
-                            f.thresholds[i].toFloat(),
-                            "Heads-up at ${f.softThresholds[i]}, alert at ${f.thresholds[i]}",
-                            f.softThresholds[i].toFloat(),
-                        )
-                    }
-                }
+                Label("$n · ${(f.scores[i]*100).roundToInt()}%", bold = true)
+                LevelBar(
+                    f.scores[i],
+                    f.thresholds[i].toFloat(),
+                    "Heads-up at ${f.softThresholds[i]}, alert at ${f.thresholds[i]}",
+                    f.softThresholds[i].toFloat(),
+                )
             }
         }
     }

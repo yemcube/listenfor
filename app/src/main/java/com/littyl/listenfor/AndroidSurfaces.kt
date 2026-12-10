@@ -27,10 +27,12 @@ fun channels(context: Context) {
                     setSound(null, null)
                     enableVibration(false)
                 },
-            alertChannel(GENTLE, "Gentle alerts", longArrayOf(0, 100, 90, 130)),
-            alertChannel(STRONG, "Strong alerts", longArrayOf(0, 500, 150, 700)),
+            alertChannel(GENTLE, "Gentle alerts", knockPattern),
+            alertChannel(STRONG, "Strong alerts", strongKnockPattern),
         )
     )
+    // A channel's vibration is fixed once created, so the knock-knock pattern needed new ids.
+    listOf("gentle_v2", "strong_v2").forEach(manager::deleteNotificationChannel)
 }
 
 private const val SELF_TEST = "com.littyl.listenfor.SELF_TEST"
@@ -74,6 +76,9 @@ fun changeSession(context: Context, start: Boolean, selfTest: Boolean = false) {
     }
 }
 
+private const val TOLD_LOCK = "told-lock"
+internal const val LOCK_HINT = "You can lock the phone and put it face-down"
+
 class SessionService : Service() {
     companion object {
         /** The service is alive in this process. */
@@ -85,6 +90,13 @@ class SessionService : Service() {
     private var deadline: Job? = null
     private var watch: Job? = null
     private var foreground = false
+
+    /** The first listening notification ever says the phone can be locked, for that session. */
+    private val lockHint by lazy {
+        val first = !engine.preferences.getBoolean(TOLD_LOCK, false)
+        if (first) engine.preferences.edit().putBoolean(TOLD_LOCK, true).apply()
+        first
+    }
 
     override fun onBind(intent: Intent?) = null
 
@@ -155,6 +167,15 @@ class SessionService : Service() {
             .apply {
                 if (Build.VERSION.SDK_INT >= 31)
                     setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+                // The lock hint never covers a reason the phone is not hearing, or a warning.
+                if (
+                    !recording &&
+                        pause == null &&
+                        warning == null &&
+                        engine.rooms.progress.value == null &&
+                        lockHint
+                )
+                    setContentText(LOCK_HINT)
             }
             .build()
     }

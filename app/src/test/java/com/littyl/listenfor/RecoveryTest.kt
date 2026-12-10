@@ -67,6 +67,17 @@ class RecoveryTest {
     }
 
     @Test
+    fun theHomeCardOffersNoButtonWhilePaused() {
+        // The card's button is the Home toggle, which would stop a session that is only paused.
+        for (pause in Pause.entries) {
+            val text = issueText(HealthIssue.MicInUseByAnotherApp, pause = pause)
+            assertEquals(pause.title, text.title)
+            assertEquals("", text.fix)
+        }
+        assertEquals("Try again", issueText(HealthIssue.MicInUseByAnotherApp).fix)
+    }
+
+    @Test
     fun onlyARemovedPermissionEndsTheSession() {
         for (fault in CaptureFault.entries) {
             val script = Script(fault)

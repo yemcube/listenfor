@@ -1,0 +1,8 @@
+Python reference (model/reference/v5_2/fixture.py) regenerated into an empty folder, compared with the committed fixtures
+Python 3.13.3
+numba             0.68.1
+numpy             2.5.5
+scipy             1.18.1
+pcm-fixture.dat: same content
+pcm-tiers.csv identical
+tier-clock.csv: same content

@@ -1,0 +1,56 @@
+# Listening CPU, benchmark builds on lf_w2 (API 37, host GPU), recorded room noise into the mic, 120 s windows
+before-background: 59.40 CPU s in 120.1 s = 1781 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  frames drawn: 0
+  busiest threads (CPU s over the window):
+      43.79  DefaultDispatch
+      13.79  HeapTaskDaemon
+       1.97  Room_motion
+       0.25  ittyl.listenfor
+       0.13  ReferenceQueueD
+       0.04  FinalizerDaemon
+       0.03  DefaultExecutor
+before-visible: 160.78 CPU s in 120.1 s = 4820 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  frames drawn: 7263
+  busiest threads (CPU s over the window):
+      79.28  RenderThread
+      50.24  DefaultDispatch
+      12.24  ittyl.listenfor
+       5.89  hwuiTask1
+       5.82  hwuiTask0
+       5.71  HeapTaskDaemon
+       1.57  Room_motion
+       0.52  binder:3871_5
+after-background: 60.77 CPU s in 120.1 s = 1822 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  frames drawn: 0
+  busiest threads (CPU s over the window):
+      45.00  DefaultDispatch
+      13.99  HeapTaskDaemon
+       1.90  Room_motion
+       0.27  ittyl.listenfor
+       0.14  ReferenceQueueD
+       0.04  FinalizerDaemon
+       0.03  DefaultExecutor
+after-visible: 103.78 CPU s in 120.1 s = 3112 CPU s per listening hour (service foreground: 1, audio 2.13x real time)
+  frames drawn: 2442
+  busiest threads (CPU s over the window):
+      69.50  DefaultDispatch
+      17.68  RenderThread
+       7.75  HeapTaskDaemon
+       4.66  ittyl.listenfor
+       1.62  Room_motion
+       1.03  hwuiTask0
+       1.01  hwuiTask1
+       0.71  DefaultExecutor
+
+# after-visible above ran the microphone at 2.13x, so it is not usable. after2 is the final build (breathing arches as textures), same conditions:
+after2-visible: 69.48 CPU s in 120.1 s = 2083 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  frames drawn: 2567
+  busiest threads (CPU s over the window):
+      45.87  DefaultDispatch
+      11.72  RenderThread
+       5.17  HeapTaskDaemon
+       4.33  ittyl.listenfor
+       1.49  Room_motion
+       0.64  DefaultExecutor
+       0.34  binder:3455_5
+       0.27  binder:3455_1

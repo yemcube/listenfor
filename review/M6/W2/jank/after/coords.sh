@@ -1,0 +1,6 @@
+home="194 2288"
+history="540 2288"
+settings="886 2288"
+hearing="581 1619"
+seat="581 1808"
+teach="860 1987"

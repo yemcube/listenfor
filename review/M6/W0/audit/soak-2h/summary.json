@@ -1,0 +1,35 @@
+{
+  "note": "recomputed from trials.csv and samples.csv; the script's own summary counted not-listening confusers as alerts (fixed since)",
+  "minutes_run": 121.02,
+  "listening_stopped_at_minute": 64.6,
+  "knocks_while_listening": {
+    "0.0": {
+      "injected": 7,
+      "alert": 7
+    },
+    "-20.0": {
+      "injected": 6,
+      "alert": 5
+    }
+  },
+  "knocks_after_it_stopped": 12,
+  "latency_s_median": 1.0150000000000001,
+  "latency_s_max": 1.2,
+  "confusers_while_listening": 13,
+  "confusers_alerted": 0,
+  "pss_mb_while_listening_min_max": [
+    104.0,
+    114.6
+  ],
+  "cpu_pct_while_listening_median": 37.5,
+  "restarts_by_the_script_for_fast_emulator_audio": [
+    [
+      40.17,
+      2.78
+    ],
+    [
+      60.18,
+      1.65
+    ]
+  ]
+}

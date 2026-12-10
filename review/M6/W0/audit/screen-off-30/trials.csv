@@ -1,0 +1,14 @@
+minute,sound,gain_db,tier,latency_s,log
+0.15,knock.wav,0.0,alert,0.69,posted Knock tier=alert fullScreen=false focus=true uptime=1184553
+1.75,confuser_clap.wav,-20.0,none,,
+5.14,knock.wav,-20.0,alert,0.62,posted Knock tier=alert fullScreen=false focus=true uptime=1484253
+6.72,confuser_slam.wav,-20.0,none,,
+10.14,knock.wav,0.0,alert,0.57,posted Knock tier=alert fullScreen=false focus=true uptime=1784151
+12.98,confuser_clink.wav,0.0,none,,
+15.14,knock.wav,-20.0,alert,0.67,posted Knock tier=alert fullScreen=false focus=true uptime=2084308
+17.58,confuser_slam.wav,-20.0,none,,
+20.15,knock.wav,0.0,none,,
+22.86,confuser_clap.wav,-20.0,none,,
+25.15,knock.wav,-20.0,heads-up,1.02,posted Knock tier=heads-up fullScreen=false focus=false uptime=2684905
+27.09,confuser_clink.wav,0.0,none,,
+30.15,knock.wav,0.0,heads-up,0.99,posted Knock tier=heads-up fullScreen=false focus=false uptime=2984896

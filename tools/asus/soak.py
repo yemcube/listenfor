@@ -10,8 +10,13 @@ a random time in between. Writes into out_dir:
 
   trials.csv    one row per injection: what it was, whether an alert or heads-up was posted, latency
   samples.csv   every interval: process alive, service running, PSS (MB), CPU (% of one core)
+
+The emulator's microphone sometimes runs faster than real time, which makes a trial meaningless.
+Before each target injection the rate is measured; above 1.15x, --restart is run (it should restart
+listening) and the event is counted. Each trial records the rate it started at.
   logcat.txt    the app's own log lines for the whole run
-  summary.json  totals
+  summary.json  totals; a "not-listening" trial (nothing in the guest was recording) is neither a miss
+                nor a false alert, so confuser counts leave those out
 
 Latency is from the sound's onset in the emulator mic (host clock, corrected to device time) to
 the notification post logged by the app. It includes the time ffmpeg and the gRPC call take to
@@ -46,6 +51,7 @@ def main():
     parser.add_argument("--levels", default="0,-20")
     parser.add_argument("--onset", type=float, default=1.0, help="silence before the sound in --wav")
     parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--restart", help="shell command that restarts listening")
     args = parser.parse_args()
     os.makedirs(args.out, exist_ok=True)
     adb = [ADB, "-s", f"emulator-{PORTS[args.worker]}"]
@@ -76,9 +82,9 @@ def main():
 
     threading.Thread(target=pump, daemon=True).start()
 
-    trials = csv.writer(open(os.path.join(args.out, "trials.csv"), "w"))
-    samples = csv.writer(open(os.path.join(args.out, "samples.csv"), "w"))
-    trials.writerow(["minute", "sound", "gain_db", "tier", "latency_s", "log"])
+    trials = csv.writer(open(os.path.join(args.out, "trials.csv"), "w", buffering=1))
+    samples = csv.writer(open(os.path.join(args.out, "samples.csv"), "w", buffering=1))
+    trials.writerow(["minute", "sound", "gain_db", "tier", "latency_s", "log", "audio_rate"])
     samples.writerow(["minute", "pid", "service", "pss_mb", "cpu_pct"])
     rows, mems, cpus = [], [], []
     rng = random.Random(args.seed)
@@ -110,23 +116,32 @@ def main():
                 last_cpu = (pid, used, now)
         samples.writerow([minute(), pid, int(service), pss, cpu])
 
-    def inject(name, gain, onset):
+    def audio_rate(window=8):
+        """Seconds of audio the app took in per second of wall clock (20 motion rows = 1 s)."""
+        def rows():
+            return int(shell(f"run-as {PKG} sh -c 'cat files/field-test/session-*.jsonl' | grep -c motion") or 0)
+        a, t = rows(), time.time()
+        time.sleep(window)
+        return round((rows() - a) / 20 / (time.time() - t), 2)
+
+    resets = []
+
+    def inject(name, gain, onset, rate=""):
         offset = device_offset()
         mark = len(lines)
         began = time.time() + offset
-        subprocess.run(
-            [os.path.join(HERE, "inject.sh"), args.worker, os.path.join(args.sounds, name), str(gain)],
-            check=True,
-        )
+        code = subprocess.run(
+            [os.path.join(HERE, "inject.sh"), args.worker, os.path.join(args.sounds, name), str(gain)]
+        ).returncode
         time.sleep(5)
-        tier, latency, text = "none", "", ""
+        tier, latency, text = "none" if code == 0 else "not-listening", "", ""
         for line in lines[mark:]:
             if "ListenForAlert" in line and " posted " in line:
                 tier = "heads-up" if "tier=heads-up" in line else "alert"
                 latency = round(float(line.split()[0]) - began - onset, 2)
                 text = line.split(": ", 1)[1].strip()
                 break
-        row = [minute(), name, gain, tier, latency, text]
+        row = [minute(), name, gain, tier, latency, text, rate]
         trials.writerow(row)
         rows.append(row)
         print(*row[:5], flush=True)
@@ -136,7 +151,14 @@ def main():
     while time.time() - start < args.minutes * 60 - 1:
         slot = start + index * args.every
         time.sleep(max(0, slot - time.time()))
-        inject(args.wav, levels[index % len(levels)], args.onset)
+        rate = audio_rate()
+        if rate > 1.15 and args.restart:
+            resets.append([minute(), rate])
+            print("audio at", rate, "x real time: restarting listening", flush=True)
+            subprocess.run(args.restart, shell=True)
+            time.sleep(10)
+            rate = audio_rate()
+        inject(args.wav, levels[index % len(levels)], args.onset, rate)
         if confusers:
             # Far enough from the knocks that a late alert cannot be blamed on the wrong sound.
             when = slot + rng.uniform(80, max(81, args.every - 80))
@@ -159,15 +181,18 @@ def main():
                 "injected": sum(r[2] == level for r in target),
                 "alert": sum(r[2] == level and r[3] == "alert" for r in target),
                 "heads_up": sum(r[2] == level and r[3] == "heads-up" for r in target),
+                "not_listening": sum(r[2] == level and r[3] == "not-listening" for r in target),
             }
             for level in levels
         },
         "latency_s_median": statistics.median(latencies) if latencies else None,
         "latency_s_max": max(latencies) if latencies else None,
-        "confusers_injected": len(other),
-        "confusers_alerted": sum(r[3] != "none" for r in other),
+        "confusers_injected": sum(r[3] != "not-listening" for r in other),
+        "confusers_alerted": sum(r[3] in ("alert", "heads-up") for r in other),
         "pss_mb_first_last_max": [mems[0], mems[-1], max(mems)] if mems else None,
         "cpu_pct_mean": round(statistics.mean(cpus), 1) if cpus else None,
+        "audio_resets": resets,
+        "trials_at_real_time": sum(1 for r in target if r[6] != "" and 0.85 <= r[6] <= 1.15),
         "service_alive_at_end": bool(shell(f"pidof {PKG}"))
         and "SessionService" in shell(f"dumpsys activity services {PKG}/.SessionService"),
     }

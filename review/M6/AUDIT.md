@@ -15,16 +15,18 @@ Evidence paths are under `review/M6/W0/audit/` unless they start with `~`.
 - Also in release builds: only the Field test *screen* is gated by `BuildConfig.DEBUG`; the writes are not.
 - Code: `LiveListening.kt:265-291` (motion bins), `FieldEvidence.kt:189-206` (`log`, `measurements`).
 
-### F2. Listening costs 77% to 123% of one CPU core, a quarter to a third of it garbage collection
+### F2. Listening costs about 0.4 of a CPU core in the background and 1.3 with the screen on the app
 - Area: battery. Severity: polish (battery; confirm on a real phone with a release build).
-- Steps: start listening, press Home, wait 30 s, read the process's CPU ticks over 60 s.
-- Measured: 123% of one core as installed (96% capture/detect thread, 35% `HeapTaskDaemon`); 77% after
-  `cmd package compile -m speed` (81% and 23% in the per-thread sample). x86 emulator, debug build.
-- Evidence: `cpu-threads-listening-background.txt`.
-- Suspects (allocation per audio packet): `DoorListening.feed` (`tail += pcm`, `copyOf`, `copyOfRange`),
-  `LiveListening.kt:231-262` (per-frame lists, `Decision.trace` builds a row per class and `log` then drops
-  most), the JSON motion rows of F1.
-- W1 reports that the TFLite doorbell model (`ModelDetector`) is about 60% of listening CPU (not re-measured here).
+- **Corrected the same day.** The first figures here (123% and 77% in the background) were most likely taken while
+  the emulator's microphone was running faster than real time (see SETUP.md). The figures below were each checked
+  at 1.0x with `tools/asus/cpu.sh`.
+- Background, as installed: 36 to 46% of one core. Screen off after `cmd package compile -m speed`: 40%.
+- Listening screen visible: 126 to 132%. Detection is about 40 of that; the rest is drawing (`RenderThread` and the
+  main thread animate the whole time).
+- Background threads: capture/detect 38%, `HeapTaskDaemon` (garbage collection) 10%, main 7%.
+- x86 emulator, debug build. Evidence: `cpu.txt`, `cpu-threads-listening-background.txt`.
+- Suspects: the animation while visible; per-packet allocation in `DoorListening.feed` and
+  `LiveListening.kt:231-262`; the TFLite doorbell model (W1 reports about 60% of listening CPU, not re-measured here).
 
 ### F3. Tab changes and opening Hearing check or Train at your seat drop frames
 - Area: smoothness. Severity: jank.
@@ -116,6 +118,35 @@ Evidence paths are under `review/M6/W0/audit/` unless they start with `~`.
 - Only possible saving seen: the two x86 libraries (12.9 MB) are dead weight in an APK installed on a phone; Play
   delivers one ABI anyway.
 
+### F14. One "samples were lost" check ends listening for good
+- Area: background survival. Severity: stops listening.
+- Seen once, in the 2-hour soak: 64.6 minutes in, about 4 minutes after a clean start, logcat shows
+  `ListenForMic: closed` and `Microphone samples were lost. Start a new listening session.` The service stopped and
+  nothing restarted it; the next 12 knocks (the remaining 56 minutes) got no alert. The process stayed alive.
+- Trigger unknown. This emulator's microphone sometimes runs fast, which may be it, so how often a phone would do
+  this is not known. Pausing the app process for 2 s and for 6 s did not reproduce it (`pause-2s.txt`).
+- The response is the app's own: one failed comparison tears the session down, with no retry. The recorder buffer is
+  about 0.5 s (`maxOf(min * 2, hz)` bytes at 48 kHz mono).
+- Evidence: `soak-2h/logcat.txt`, `soak-2h/trials.csv`.
+- Code: `PhoneMicrophone.kt:158-172` (the `getTimestamp` check), `LiveListening.kt:325-336` (any exception stops).
+
+## Detection soaks
+Knock and confusers are digital injections (CC0 recording), at 0 and -20 dB.
+
+| Run | While listening | Knocks alerted, 0 dB / -20 dB | Confusers alerted | Latency (s) | PSS (MB) | CPU, one core |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2 h, app behind Chrome playing video | first 64.6 min only (F14) | 7 of 7 / 5 of 6 | 0 of 13 | median 1.0, max 1.2 | 104 to 115 | median 38% |
+| 30 min, screen off | the 4 trials in the first 15 min | 2 of 2 / 2 of 2 | 0 of 6 over 30 min | 0.57 to 0.69 | 105 to 124 | 25% |
+
+- Latency includes about 0.2 s of injection start-up. The two runs used different host audio setups, so do not
+  compare their latencies.
+- The one miss was a -20 dB knock at minute 45, with the microphone at real time.
+- Screen-off run: after about 16 minutes the emulator microphone ran about 4x fast, so its last three knock trials
+  (none, heads-up, heads-up) and its later CPU figures say nothing about the app. The field log reached 12 MB in 31
+  minutes (F1).
+- 2-hour run: the script restarted listening twice for fast emulator audio (minutes 40 and 60).
+- Evidence: `soak-2h/`, `screen-off-30/`.
+
 ## Survived (no finding)
 Each kept the service, recorded unsilenced and alerted on a knock afterwards: screen off 60 s, `deviceidle
 force-idle`, standby buckets rare and restricted, battery saver, `am kill`, `send-trim-memory RUNNING_CRITICAL`,
@@ -125,3 +156,20 @@ Monkey: seeds 1 and 2, 20,000 events each, and seed 3 for 4,546 (it stopped on a
 ours): no app crash or ANR. Rotation and process death on 13 screen states (`lifecycle.txt`): no crash, and all
 but F12 came back where they were.
 Not tested: plugging or pairing headphones (the code stops on an input route change, `PhoneMicrophone.kt`).
+
+## UX first look (first launch to first alert)
+Observations from fresh installs (`contact-first-run.png`, `first-run.mp4`, `07-alert.png`), not findings with a
+severity. Time to listening: three onboarding screens, two system dialogs, one tap on Start listening. In the video
+a scripted run taps through and a knock is injected about 7 s after listening starts; the heads-up arrives at once.
+
+- The three steps are clear and short; the privacy line is where it matters.
+- The Back arrow on step 1 does not go back: it skips the whole of onboarding and lands on Home, with neither
+  permission asked.
+- Nothing lets a new user find out whether it hears **their** door before relying on it. "Hearing check" and "Train
+  at your seat" sit on Home with equal weight and no explanation of which to do first, or why.
+- Nothing says you can leave the app or lock the phone, or that a call will end listening (F6).
+- The first alert reads "The sound has stopped" with a "Resume" button; it does not say resume what.
+- A few seconds after an alert, Home looks as before: no "knock heard at 3:05". It is only in History.
+- The "Listen for" chips are cut off by the bottom bar on the first Home view.
+- History opens with a count and then "Unanswered" on every row, which reads like a missed call.
+- "alerts this week" sits off the baseline of its large number (`09-history.png`).

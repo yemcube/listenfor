@@ -1,0 +1,50 @@
+minute,sound,gain_db,tier,latency_s,log,audio_rate
+0.35,knock.wav,0.0,alert,0.79,posted Knock tier=alert fullScreen=false focus=true uptime=1569697,0.99
+1.76,confuser_clap.wav,-20.0,none,,,
+5.3,knock.wav,-20.0,alert,1.07,posted Knock tier=alert fullScreen=false focus=true uptime=1866586,1.1
+6.72,confuser_slam.wav,-20.0,none,,,
+10.3,knock.wav,0.0,alert,0.88,posted Knock tier=alert fullScreen=false focus=true uptime=2166468,1.1
+12.99,confuser_clink.wav,0.0,none,,,
+15.3,knock.wav,-20.0,alert,0.94,posted Knock tier=alert fullScreen=false focus=true uptime=2466755,0.98
+17.58,confuser_slam.wav,-20.0,none,,,
+20.3,knock.wav,0.0,alert,1.06,posted Knock tier=alert fullScreen=false focus=true uptime=2766445,0.98
+22.87,confuser_clap.wav,-20.0,none,,,
+25.32,knock.wav,-20.0,alert,1.19,posted Knock tier=alert fullScreen=false focus=true uptime=3068203,0.97
+27.09,confuser_clink.wav,0.0,none,,,
+30.29,knock.wav,0.0,alert,0.83,posted Knock tier=alert fullScreen=false focus=true uptime=3366085,0.97
+33.54,confuser_clap.wav,0.0,none,,,
+35.3,knock.wav,-20.0,alert,0.89,posted Knock tier=alert fullScreen=false focus=true uptime=3666500,1.09
+36.55,confuser_speech.wav,0.0,none,,,
+40.91,knock.wav,0.0,alert,1.01,posted Knock tier=alert fullScreen=false focus=true uptime=4003037,0.97
+43.65,confuser_slam.wav,0.0,none,,,
+45.3,knock.wav,-20.0,none,,,0.96
+48.75,confuser_typing.wav,0.0,none,,,
+50.3,knock.wav,0.0,alert,1.19,posted Knock tier=alert fullScreen=false focus=true uptime=4566750,0.96
+52.7,confuser_slam.wav,-20.0,none,,,
+55.31,knock.wav,-20.0,alert,1.2,posted Knock tier=alert fullScreen=false focus=true uptime=4867354,1.08
+57.77,confuser_music.wav,0.0,none,,,
+60.82,knock.wav,0.0,alert,1.02,posted Knock tier=alert fullScreen=false focus=true uptime=5198027,0.95
+63.03,confuser_slam.wav,-20.0,none,,,
+65.57,knock.wav,-20.0,not-listening,,,0.0
+68.85,confuser_slam.wav,0.0,not-listening,,,
+70.56,knock.wav,0.0,not-listening,,,0.0
+72.17,confuser_typing.wav,-20.0,not-listening,,,
+75.56,knock.wav,-20.0,not-listening,,,0.0
+77.0,confuser_music.wav,-20.0,not-listening,,,
+80.56,knock.wav,0.0,not-listening,,,0.0
+82.92,confuser_typing.wav,0.0,not-listening,,,
+85.57,knock.wav,-20.0,not-listening,,,0.0
+87.43,confuser_speech.wav,-20.0,not-listening,,,
+90.56,knock.wav,0.0,not-listening,,,0.0
+93.7,confuser_speech.wav,-20.0,not-listening,,,
+95.56,knock.wav,-20.0,not-listening,,,0.0
+98.06,confuser_clap.wav,-20.0,not-listening,,,
+100.55,knock.wav,0.0,not-listening,,,0.0
+102.26,confuser_slam.wav,-20.0,not-listening,,,
+105.55,knock.wav,-20.0,not-listening,,,0.0
+108.28,confuser_music.wav,-20.0,not-listening,,,
+110.55,knock.wav,0.0,not-listening,,,0.0
+111.94,confuser_typing.wav,0.0,not-listening,,,
+115.55,knock.wav,-20.0,not-listening,,,0.0
+118.54,confuser_speech.wav,-20.0,not-listening,,,
+120.55,knock.wav,0.0,not-listening,,,0.0

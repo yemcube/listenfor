@@ -12,10 +12,11 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-internal const val GENTLE = "gentle_v2"
-internal const val STRONG = "strong_v2"
+internal const val GENTLE = "gentle_v3"
+internal const val STRONG = "strong_v3"
 internal const val OPEN_ALERT = "com.littyl.listenfor.OPEN_ALERT"
 private const val ALERT_ID = 102
+private const val TEST_ID = 103
 
 internal fun alertChannel(id: String, title: String, pattern: LongArray) =
     NotificationChannel(id, title, NotificationManager.IMPORTANCE_HIGH).apply {
@@ -25,6 +26,17 @@ internal fun alertChannel(id: String, title: String, pattern: LongArray) =
         lockscreenVisibility = Notification.VISIBILITY_PUBLIC
     }
 
+/** The notification's second line. It mentions the sound stopping only after pausing something. */
+internal fun alertDetail(event: SoundEvent, interrupted: Boolean) =
+    when {
+        !event.stillHearing -> if (interrupted) "The sound has stopped" else event.name
+        event.update -> "Still hearing it…"
+        else -> event.name
+    }
+
+/** There is only something to resume if the alert paused or lowered it. */
+internal fun closeLabel(interrupted: Boolean) = if (interrupted) "Resume" else "Done"
+
 class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
     private val manager = app.getSystemService(NotificationManager::class.java)
     private val audio = app.getSystemService(AudioManager::class.java)
@@ -32,6 +44,9 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
     override val active = current.asStateFlow()
     private var focus: AudioFocusRequest? = null
     private var chime: AudioTrack? = null
+
+    /** Until then, whatever Android says is playing may only be our own sound. */
+    private var chimeUntil = 0L
     private var timeout: Job? = null
     private val attributes =
         AudioAttributes.Builder()
@@ -42,6 +57,14 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
     var strongAlert = false
         private set
 
+    /** Whether something was playing when this alert arrived. */
+    var playing = false
+        private set
+
+    /** Whether this alert really paused it, or lowered it. */
+    var interrupted = false
+        private set
+
     override fun present(event: SoundEvent) {
         if (!event.update)
             strongAlert = !event.headsUp && app.preferences.getBoolean("strong", false)
@@ -49,10 +72,19 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
         if (event.update) {
             if (event.id != current.value?.id) return
         } else {
+            // An alert that replaces another keeps what the first one paused.
+            val carried = focus != null && interrupted
             dismiss()
+            playing =
+                carried ||
+                    if (SystemClock.uptimeMillis() < chimeUntil) playing else audio.isMusicActive
+            interrupted = false
             val playback = app.preferences.getString("playback", "Pause + chime")
-            if (event.headsUp) playChime(tickPcm)
-            else if (strong || playback != "Vibrate only") {
+            if (event.headsUp) {
+                playChime(tickPcm)
+                // The heads-up notification is silent, so the soft tick is felt from here.
+                Haptics.alert(app, Haptic.MaybeTick)
+            } else if (strong || playback != "Vibrate only") {
                 val gain =
                     if (!strong && playback == "Lower volume + chime")
                         AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
@@ -70,6 +102,7 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
                         .build()
                 if (audio.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
                     focus = request
+                    interrupted = playing
                     playChime()
                 }
             }
@@ -108,10 +141,7 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
                 .setSmallIcon(R.drawable.mark)
                 .setColor(0xff204beb.toInt())
                 .setContentTitle(event.headline)
-                .setContentText(
-                    if (!event.stillHearing) "The sound has stopped"
-                    else if (event.update) "Still hearing it…" else event.name
-                )
+                .setContentText(alertDetail(event, interrupted))
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setWhen(event.at)
                 .setOnlyAlertOnce(true)
@@ -130,7 +160,7 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
                 .addAction(
                     Notification.Action.Builder(
                             null,
-                            if (event.headsUp) "Play what it heard" else "Resume",
+                            if (event.headsUp) "Play what it heard" else closeLabel(interrupted),
                             action(if (event.headsUp) "Play" else "Resume"),
                         )
                         .build()
@@ -161,6 +191,63 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
             )
     }
 
+    /** Sound out an alert without posting one, so setup can let the user hear it. */
+    internal fun preview(
+        headsUp: Boolean,
+        playback: String = app.preferences.getString("playback", "Pause + chime")!!,
+    ) {
+        if (current.value != null) return
+        if (headsUp) return playChime(tickPcm)
+        if (playback == "Vibrate only") return
+        val gain =
+            if (playback == "Lower volume + chime")
+                AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+            else AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+        val request = AudioFocusRequest.Builder(gain).setAudioAttributes(attributes).build()
+        if (audio.requestAudioFocus(request) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
+        playChime()
+        app.scope.launch {
+            delay(1500)
+            audio.abandonAudioFocusRequest(request)
+        }
+    }
+
+    /**
+     * The alert as setup's Try it shows it: labelled a test, with no audio focus (so nothing pauses
+     * or ducks), no full screen, no actions and nothing remembered.
+     */
+    internal fun rehearse(event: SoundEvent) {
+        val playback = app.preferences.getString("playback", "Pause + chime")
+        if (event.headsUp) playChime(tickPcm)
+        else if (playback != "Vibrate only") playChime()
+        val open =
+            PendingIntent.getActivity(
+                app,
+                1,
+                Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+        val notification =
+            Notification.Builder(app, if (event.headsUp) "maybe-door" else GENTLE)
+                .setSmallIcon(R.drawable.mark)
+                .setColor(0xff204beb.toInt())
+                .setContentTitle("Test: ${event.headline}")
+                .setContentText("From setup. Nothing was paused or saved.")
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .setTimeoutAfter(8_000)
+                .build()
+        // A beat after the success haptic, so the two don't run into each other.
+        app.scope.launch {
+            delay(700)
+            manager.notify(TEST_ID, notification)
+        }
+        Log.i("ListenForAlert", "posted test ${event.name}")
+    }
+
+    internal fun endRehearsal() = manager.cancel(TEST_ID)
+
     internal fun playClip(id: String) {
         app.listening.clip(id)?.let { playChime(it, RATE) }
     }
@@ -185,6 +272,7 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
             chime = track
             track.write(pcm, 0, pcm.size)
             track.play()
+            chimeUntil = SystemClock.uptimeMillis() + pcm.size * 1000L / rate + 1000
         } catch (e: RuntimeException) {
             Log.w("ListenForAlert", "could not play the alert sound", e)
             Crashes.note(app, "alert", "sound failed: ${e.javaClass.simpleName}")

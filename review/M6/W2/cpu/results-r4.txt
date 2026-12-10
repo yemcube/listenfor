@@ -1,0 +1,54 @@
+# Listening CPU on lf_w2, NVIDIA RTX 3050 renderer, benchmark builds, recorded room noise, 120 s windows. before = 20 Hz build (e07746f), after = display rate
+before-hidden: 33.66 CPU s in 120.0 s = 1009 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  frames drawn: 0
+  busiest threads (CPU s over the window):
+      24.63  DefaultDispatch
+       7.78  HeapTaskDaemon
+       1.08  Room_motion
+       0.14  ittyl.listenfor
+       0.08  ReferenceQueueD
+       0.02  FinalizerDaemon
+       0.02  DefaultExecutor
+before-showing: 40.54 CPU s in 120.0 s = 1216 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  frames drawn: 2542
+  busiest threads (CPU s over the window):
+      25.69  DefaultDispatch
+       7.26  RenderThread
+       2.97  HeapTaskDaemon
+       2.69  ittyl.listenfor
+       1.00  Room_motion
+       0.37  DefaultExecutor
+       0.24  binder:4567_4
+       0.17  binder:4567_3
+after-hidden: 34.72 CPU s in 120.0 s = 1041 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  frames drawn: 0
+  busiest threads (CPU s over the window):
+      25.36  DefaultDispatch
+       8.16  HeapTaskDaemon
+       1.08  Room_motion
+       0.16  ittyl.listenfor
+       0.08  ReferenceQueueD
+       0.02  FinalizerDaemon
+       0.02  DefaultExecutor
+after-showing: 64.05 CPU s in 120.0 s = 1921 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  frames drawn: 7267
+  busiest threads (CPU s over the window):
+      26.96  DefaultDispatch
+      23.87  RenderThread
+       7.96  ittyl.listenfor
+       3.19  HeapTaskDaemon
+       0.99  Room_motion
+       0.41  binder:5268_2
+       0.29  binder:5268_1
+       0.28  binder:5268_3
+floor-showing (throwaway build: one 1 dp square fading, rings and meter still): 57.33 CPU s in 120.0 s = 1719 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  frames drawn: 7271
+  busiest threads (CPU s over the window):
+      26.70  DefaultDispatch
+      19.44  RenderThread
+       6.59  ittyl.listenfor
+       3.14  HeapTaskDaemon
+       0.99  Room_motion
+       0.78  binder:5885_2
+       0.03  ReferenceQueueD
+       0.02  DefaultExecutor

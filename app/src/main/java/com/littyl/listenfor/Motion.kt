@@ -3,11 +3,10 @@
 package com.littyl.listenfor
 
 import android.database.ContentObserver
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
-import android.view.HapticFeedbackConstants as H
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -29,7 +28,14 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 object Motion {
@@ -71,16 +77,21 @@ enum class Touch {
     Off,
     Confirm,
     Reject,
+    ListenOn,
+    ListenOff,
 }
 
-fun Touch.pattern(): Int =
-    when (this) {
-        Touch.Tap -> H.CLOCK_TICK
-        Touch.On -> if (Build.VERSION.SDK_INT >= 34) H.TOGGLE_ON else H.CONTEXT_CLICK
-        Touch.Off -> if (Build.VERSION.SDK_INT >= 34) H.TOGGLE_OFF else H.CONTEXT_CLICK
-        Touch.Confirm -> if (Build.VERSION.SDK_INT >= 30) H.CONFIRM else H.VIRTUAL_KEY
-        Touch.Reject -> if (Build.VERSION.SDK_INT >= 30) H.REJECT else H.LONG_PRESS
-    }
+val Touch.haptic: Haptic
+    get() =
+        when (this) {
+            Touch.Tap -> Haptic.Press
+            Touch.On -> Haptic.ToggleOn
+            Touch.Off -> Haptic.ToggleOff
+            Touch.Confirm -> Haptic.Confirm
+            Touch.Reject -> Haptic.Reject
+            Touch.ListenOn -> Haptic.ListenOn
+            Touch.ListenOff -> Haptic.ListenOff
+        }
 
 private data class TitleScopes(val shared: SharedTransitionScope, val page: AnimatedVisibilityScope)
 
@@ -93,6 +104,25 @@ fun Modifier.sharedTitle(key: String?): Modifier = composed {
         this@composed.sharedBounds(
             rememberSharedContentState("title:$key"),
             scopes.page,
+            boundsTransform = { _, _ -> Motion.smooth() },
+            resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds(),
+        )
+    }
+}
+
+/**
+ * The one picture frame carried from step to step: its bounds morph while the pictures cross-fade,
+ * so only the words slide past.
+ */
+fun Modifier.sharedHero(): Modifier = composed {
+    val scopes = LocalTitles.current
+    if (scopes == null || Reduced.current) return@composed this
+    with(scopes.shared) {
+        this@composed.sharedBounds(
+            rememberSharedContentState("setup-hero"),
+            scopes.page,
+            enter = fadeIn(tween(260)),
+            exit = fadeOut(tween(180)),
             boundsTransform = { _, _ -> Motion.smooth() },
             resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds(),
         )
@@ -172,72 +202,121 @@ fun Modifier.touch(kind: Touch = Touch.Tap, role: Role = Role.Button, click: () 
             indication = ripple(),
             role = role,
         ) {
-            view.performHapticFeedback(kind.pattern())
+            Haptics.play(view, kind.haptic)
             click()
         }
     }
 
-@Composable
-fun backGesture(enabled: Boolean, onBack: () -> Unit): Modifier {
-    val progress = remember { Animatable(0f) }
-    val reduced = Reduced.current
-    val scope = rememberCoroutineScope()
-    var edge by remember { mutableFloatStateOf(1f) }
-    PredictiveBackHandler(enabled) { events ->
-        try {
-            events.collect { event ->
-                edge = if (event.swipeEdge == 0) 1f else -1f
-                if (!reduced) progress.snapTo(event.progress)
-            }
-            onBack()
-            progress.snapTo(0f)
-        } catch (cancelled: CancellationException) {
-            scope.launch { progress.animateTo(0f, Motion.quick()) }
-            throw cancelled
-        }
-    }
-    return Modifier.graphicsLayer {
-        scaleX = 1f - .06f * progress.value
-        scaleY = scaleX
-        translationX = edge * progress.value * 18.dp.toPx()
-    }
-}
-
+/**
+ * Page transitions with predictive back. While the back gesture is held, the transition to
+ * `previous` is scrubbed under the finger; letting go finishes it, cancelling springs back.
+ */
 @Composable
 fun <T> MovingPage(
     value: T,
     depth: (T) -> Int,
     alert: (T) -> Boolean = { false },
+    previous: T? = null,
+    onBack: (() -> Unit)? = null,
+    /** Steps of one flow: both pages move together along x, as one strip. */
+    axis: Boolean = false,
     content: @Composable (T) -> Unit,
 ) {
     val reduced = Reduced.current
     val edge = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
+    val state = remember { SeekableTransitionState(value) }
+    val scope = rememberCoroutineScope()
+    val current by rememberUpdatedState(value)
+    val under by rememberUpdatedState(previous)
+    val back by rememberUpdatedState(onBack)
+    // Bumped after a committed gesture, so a back that stays on the same page still settles.
+    var settled by remember { mutableIntStateOf(0) }
+    PredictiveBackHandler(onBack != null) { events ->
+        try {
+            events.collect { event ->
+                val to = under
+                if (!reduced && to != null && to != current) state.seekTo(event.progress, to)
+            }
+            back?.invoke()
+            settled++
+        } catch (cancelled: CancellationException) {
+            scope.launch { state.animateTo(current) }
+            throw cancelled
+        }
+    }
+    LaunchedEffect(value, settled, reduced) {
+        if (reduced) state.snapTo(value) else state.animateTo(value)
+    }
+    val transition = rememberTransition(state, label = "screen")
     SharedTransitionLayout {
         val shared = this
-        AnimatedContent(
-            value,
+        transition.AnimatedContent(
             transitionSpec = {
                 if (reduced) EnterTransition.None togetherWith ExitTransition.None
-                else {
-                    val direction = if (depth(targetState) >= depth(initialState)) edge else -edge
+                else if (axis) {
+                    // Shared axis: the same short travel for both, fading through the middle.
+                    val way = if (depth(targetState) < depth(initialState)) -edge else edge
+                    (slideInHorizontally(Motion.smooth()) { way * it / 5 } +
+                        fadeIn(tween(220, delayMillis = 70))) togetherWith
+                        (slideOutHorizontally(Motion.smooth()) { -way * it / 5 } +
+                            fadeOut(tween(100)))
+                } else if (depth(targetState) < depth(initialState)) {
+                    // Going back: the page underneath comes forward as this one leaves.
+                    ((slideInHorizontally(Motion.smooth()) { -edge * it / 4 } +
+                            scaleIn(Motion.smooth(), .94f) +
+                            fadeIn(tween(220), .3f)) togetherWith
+                            (slideOutHorizontally(Motion.smooth()) { edge * it }))
+                        .apply { targetContentZIndex = -1f }
+                } else {
                     val entrance =
                         if (alert(targetState))
                             scaleIn(Motion.lively(), .94f) +
                                 slideInVertically(Motion.lively()) { it / 16 }
-                        else slideInHorizontally(Motion.smooth()) { direction * it / 8 }
+                        else slideInHorizontally(Motion.smooth()) { edge * it / 8 }
                     (entrance + fadeIn(tween(180))) togetherWith
-                        (fadeOut(tween(110)) +
-                            slideOutHorizontally(Motion.smooth()) { -direction * it / 16 })
+                        (fadeOut(tween(180)) +
+                            scaleOut(Motion.smooth(), .96f) +
+                            slideOutHorizontally(Motion.smooth()) { -edge * it / 16 })
                 }
-            },
-            label = "screen",
-        ) {
+            }
+        ) { page ->
+            // A page coming back is already familiar, so it doesn't cascade in again.
+            val returning = remember { depth(page) < depth(state.currentState) }
             CompositionLocalProvider(
                 LocalTitles provides TitleScopes(shared, this),
-                LocalEntrance provides remember { Entrance() },
+                LocalEntrance provides remember { if (returning) null else Entrance() },
             ) {
-                content(it)
+                content(page)
             }
         }
     }
+}
+
+/**
+ * A 0 to 1 phase for slow, endless motion, at the display's rate. Read it only in a layer or while
+ * drawing, so a frame never recomposes anything. The window stops it while the app isn't visible.
+ */
+@Composable
+internal fun ambient(moving: Boolean, period: Int): State<Float> {
+    if (!moving || Reduced.current) return remember { mutableFloatStateOf(0f) }
+    return rememberInfiniteTransition(label = "ambient")
+        .animateFloat(
+            0f,
+            1f,
+            infiniteRepeatable(tween(period, easing = LinearEasing)),
+            label = "phase",
+        )
+}
+
+/** The room level, eased towards each new reading. Read it while drawing. */
+@Composable
+internal fun rememberLevel(level: Flow<Float>, start: Float): State<Float> {
+    val shown = remember { Animatable((level as? StateFlow<Float>)?.value ?: start) }
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(level, owner) {
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            level.collectLatest { shown.animateTo(it, spring(stiffness = Spring.StiffnessMediumLow)) }
+        }
+    }
+    return shown.asState()
 }

@@ -1,0 +1,81 @@
+--------- beginning of system
+         1796901877.787   668   709 W ActivityManager: Slow operation: 99ms so far, now at startProcess: returned from zygote!
+         1796901878.030   668  1936 W ActivityManager: Slow operation: 342ms so far, now at startProcess: done updating battery stats
+         1796901878.031   668  1936 W ActivityManager: Slow operation: 342ms so far, now at startProcess: building log message
+         1796901878.031   668  1936 W ActivityManager: Slow operation: 342ms so far, now at startProcess: starting to update pids map
+         1796901878.031   668  1936 W ActivityManager: Slow operation: 342ms so far, now at startProcess: done updating pids map
+--------- beginning of main
+         1796901892.213  5133  5168 I ListenForEvent: Knock sample=549792 elapsedMs=37780 decisionMs=34362 confidence=0.9987659
+         1796901892.329  5133  5133 I ListenForAlert: posted Knock tier=alert fullScreen=false focus=true uptime=1569697
+         1796901910.321  5133  5133 I ListenForAlert: abandoned transient focus
+         1796902189.127  5133  5168 I ListenForEvent: Knock sample=5300672 elapsedMs=334694 decisionMs=331292 confidence=0.9988098
+         1796902189.218  5133  5133 I ListenForAlert: posted Knock tier=alert fullScreen=false focus=true uptime=1866586
+         1796902207.208  5133  5133 I ListenForAlert: abandoned transient focus
+         1796902489.043  5133  5168 I ListenForEvent: Knock sample=10097792 elapsedMs=634610 decisionMs=631112 confidence=0.9989603
+         1796902489.100  5133  5133 I ListenForAlert: posted Knock tier=alert fullScreen=false focus=true uptime=2166468
+         1796902507.101  5133  5133 I ListenForAlert: abandoned transient focus
+         1796902789.327  5133  5168 I ListenForEvent: Knock sample=14901632 elapsedMs=934894 decisionMs=931352 confidence=0.99881274
+         1796902789.387  5133  5133 I ListenForAlert: posted Knock tier=alert fullScreen=false focus=true uptime=2466755
+         1796902807.374  5133  5133 I ListenForAlert: abandoned transient focus
+         1796903088.877  5133  5168 I ListenForEvent: Knock sample=19694752 elapsedMs=1234444 decisionMs=1230922 confidence=0.99880856
+         1796903089.077  5133  5133 I ListenForAlert: posted Knock tier=alert fullScreen=false focus=true uptime=2766445
+         1796903107.040  5133  5133 I ListenForAlert: abandoned transient focus
+         1796903390.618  5133  5168 I ListenForEvent: Knock sample=24521792 elapsedMs=1536184 decisionMs=1532612 confidence=0.99854684
+         1796903390.835  5133  5133 I ListenForAlert: posted Knock tier=alert fullScreen=false focus=true uptime=3068203
+         1796903408.763  5133  5133 I ListenForAlert: abandoned transient focus
+         1796903688.669  5133  5168 I ListenForEvent: Knock sample=29291552 elapsedMs=1834236 decisionMs=1830722 confidence=0.99878865
+         1796903688.717  5133  5133 I ListenForAlert: posted Knock tier=alert fullScreen=false focus=true uptime=3366085
+         1796903706.711  5133  5133 I ListenForAlert: abandoned transient focus
+         1796903989.090  5133  5168 I ListenForEvent: Knock sample=34099072 elapsedMs=2134657 decisionMs=2131192 confidence=0.99926937
+         1796903989.132  5133  5133 I ListenForAlert: posted Knock tier=alert fullScreen=false focus=true uptime=3666500
+         1796904007.132  5133  5133 I ListenForAlert: abandoned transient focus
+         1796904287.784   668   702 W ActivityManager: ProcessRecord{591c69d 0:com.littyl.listenfor/u0a236} is attached to a previous process 5133
+         1796904288.073   668   709 W ActivityManager: Slow operation: 257ms so far, now at startProcess: asking zygote to start proc
+         1796904288.156   668   702 W ActivityManager: setHasOverlayUi called on unknown pid: 5133
+         1796904288.433   668   709 W ActivityManager: Slow operation: 616ms so far, now at startProcess: returned from zygote!
+         1796904288.433   668   709 W ActivityManager: Slow operation: 617ms so far, now at startProcess: done updating battery stats
+         1796904288.433   668   709 W ActivityManager: Slow operation: 617ms so far, now at startProcess: building log message
+         1796904288.433   668   709 W ActivityManager: Slow operation: 617ms so far, now at startProcess: starting to update pids map
+         1796904288.433   668   709 W ActivityManager: Slow operation: 617ms so far, now at startProcess: done updating pids map
+         1796904292.689  6246  6246 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+         1796904292.714  6246  6246 I AndroidRuntime: Using default boot image
+         1796904292.715  6246  6246 I AndroidRuntime: Leaving lock profiling enabled
+         1796904293.331  6246  6246 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+         1796904294.773  6246  6246 D AndroidRuntime: Shutting down VM
+         1796904296.938  6265  6265 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+         1796904296.947  6265  6265 I AndroidRuntime: Using default boot image
+         1796904296.947  6265  6265 I AndroidRuntime: Leaving lock profiling enabled
+         1796904297.282  6265  6265 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+         1796904299.875  6265  6265 D AndroidRuntime: Shutting down VM
+         1796904302.349  6225  6282 I ListenForMic: start route=TYPE_BUILTIN_MIC id=8 mode=0 source=6 hz=48000
+         1796904325.528  6225  6282 I ListenForEvent: Knock sample=354272 elapsedMs=23177 decisionMs=22142 confidence=0.9987752
+         1796904325.684  6225  6225 I ListenForAlert: posted Knock tier=alert fullScreen=false focus=true uptime=4003037
+         1796904343.593  6225  6225 I ListenForAlert: abandoned transient focus
+         1796904889.241  6225  6282 I ListenForEvent: Knock sample=9368832 elapsedMs=586891 decisionMs=585552 confidence=0.99886274
+         1796904889.382  6225  6225 I ListenForAlert: posted Knock tier=alert fullScreen=false focus=true uptime=4566750
+         1796904907.345  6225  6225 I ListenForAlert: abandoned transient focus
+         1796905189.889  6225  6282 I ListenForEvent: Knock sample=14179232 elapsedMs=887539 decisionMs=886202 confidence=0.9986397
+         1796905189.986  6225  6225 I ListenForAlert: posted Knock tier=alert fullScreen=false focus=true uptime=4867354
+         1796905207.965  6225  6225 I ListenForAlert: abandoned transient focus
+         1796905488.505   668  1959 E ActivityManager: Unable to freeze binder for 6225: -11
+         1796905488.745   668   702 W ActivityManager: ProcessRecord{c9dcdd8 0:com.littyl.listenfor/u0a236} is attached to a previous process 6225
+         1796905488.979   668   709 W ActivityManager: Slow operation: 210ms so far, now at startProcess: asking zygote to start proc
+         1796905488.986   668   702 W ActivityManager: setHasOverlayUi called on unknown pid: 6225
+         1796905489.063   668   709 W ActivityManager: Slow operation: 294ms so far, now at startProcess: returned from zygote!
+         1796905489.086   668   709 W ActivityManager: Slow operation: 317ms so far, now at startProcess: done updating battery stats
+         1796905489.086   668   709 W ActivityManager: Slow operation: 317ms so far, now at startProcess: building log message
+         1796905489.086   668   709 W ActivityManager: Slow operation: 317ms so far, now at startProcess: starting to update pids map
+         1796905489.088   668   709 W ActivityManager: Slow operation: 318ms so far, now at startProcess: done updating pids map
+         1796905492.274  6600  6600 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+         1796905492.292  6600  6600 I AndroidRuntime: Using default boot image
+         1796905492.293  6600  6600 I AndroidRuntime: Leaving lock profiling enabled
+         1796905492.680  6600  6600 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+         1796905494.586  6600  6600 D AndroidRuntime: Shutting down VM
+         1796905495.885  6575  6590 I ListenForMic: start route=TYPE_BUILTIN_MIC id=8 mode=0 source=6 hz=48000
+         1796905520.570  6575  6590 I ListenForEvent: Knock sample=377952 elapsedMs=24684 decisionMs=23622 confidence=0.9989448
+         1796905520.659  6575  6575 I ListenForAlert: posted Knock tier=alert fullScreen=false focus=true uptime=5198027
+         1796905538.635  6575  6575 I ListenForAlert: abandoned transient focus
+         1796905746.134  6575  6590 I ListenForMic: closed mode=0
+         1796905746.200  6575  6575 W ListenForMic: Microphone samples were lost. Start a new listening session.
+         1796905746.254   668  1777 W ActivityManager: Skipping manifest association check for null package. SourceUid: 10236, SourcePkg: null, TargetUid: 10236, TargetPkg: com.littyl.listenfor
+         1796908398.495   668  1936 W ActivityManager: stopServiceToken startId 5 is last, but have 1 remaining args
