@@ -251,7 +251,7 @@ fun SettingsScreen(
             Group("Privacy")
             Gap(16)
             Label(
-                "Sound is checked on this phone. You choose when to share a recording or diagnostics. No account or internet needed.",
+                "Sound is heard only on this phone. You choose when to share a recording or diagnostics. No account or internet needed.",
                 color = p.muted,
             )
             Gap(8)

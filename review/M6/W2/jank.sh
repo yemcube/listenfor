@@ -26,8 +26,10 @@ journey() {
   case "$1" in
     tabs) for i in 1 2 3 4; do tap $history; tap $settings; tap $home; done ;;
     hearing) for i in 1 2 3 4; do tap $hearing; back; done ;;
-    seat) for i in 1 2 3 4; do tap $seat; back; done ;;
-    teach) for i in 1 2 3 4; do tap $teach; back; back; done ;;
+    # LF_SEAT_BACKS: how many Backs reach Home again. The old build goes up through
+    # Room checks, Field test and Settings (4); now it returns straight to Home (1).
+    seat) for i in 1 2 3 4; do tap $seat; for j in $(seq "${LF_SEAT_BACKS:-1}"); do back; done; done ;;
+    teach) for i in 1 2 3 4; do tap $teach; back; done ;;
     home-scroll) for i in 1 2 3 4; do swipe 1900 700; swipe 700 1900; done ;;
     settings-scroll) for i in 1 2 3 4; do swipe 1900 700; swipe 700 1900; done ;;
     listening) sleep 10 ;;
