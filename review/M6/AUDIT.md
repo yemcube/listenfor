@@ -118,6 +118,35 @@ Evidence paths are under `review/M6/W0/audit/` unless they start with `~`.
 - Only possible saving seen: the two x86 libraries (12.9 MB) are dead weight in an APK installed on a phone; Play
   delivers one ABI anyway.
 
+### F14. One "samples were lost" check ends listening for good
+- Area: background survival. Severity: stops listening.
+- Seen once, in the 2-hour soak: 64.6 minutes in, about 4 minutes after a clean start, logcat shows
+  `ListenForMic: closed` and `Microphone samples were lost. Start a new listening session.` The service stopped and
+  nothing restarted it; the next 12 knocks (the remaining 56 minutes) got no alert. The process stayed alive.
+- Trigger unknown. This emulator's microphone sometimes runs fast, which may be it, so how often a phone would do
+  this is not known. Pausing the app process for 2 s and for 6 s did not reproduce it (`pause-2s.txt`).
+- The response is the app's own: one failed comparison tears the session down, with no retry. The recorder buffer is
+  about 0.5 s (`maxOf(min * 2, hz)` bytes at 48 kHz mono).
+- Evidence: `soak-2h/logcat.txt`, `soak-2h/trials.csv`.
+- Code: `PhoneMicrophone.kt:158-172` (the `getTimestamp` check), `LiveListening.kt:325-336` (any exception stops).
+
+## Detection soaks
+Knock and confusers are digital injections (CC0 recording), at 0 and -20 dB.
+
+| Run | While listening | Knocks alerted, 0 dB / -20 dB | Confusers alerted | Latency (s) | PSS (MB) | CPU, one core |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2 h, app behind Chrome playing video | first 64.6 min only (F14) | 7 of 7 / 5 of 6 | 0 of 13 | median 1.0, max 1.2 | 104 to 115 | median 38% |
+| 30 min, screen off | the 4 trials in the first 15 min | 2 of 2 / 2 of 2 | 0 of 6 over 30 min | 0.57 to 0.69 | 105 to 124 | 25% |
+
+- Latency includes about 0.2 s of injection start-up. The two runs used different host audio setups, so do not
+  compare their latencies.
+- The one miss was a -20 dB knock at minute 45, with the microphone at real time.
+- Screen-off run: after about 16 minutes the emulator microphone ran about 4x fast, so its last three knock trials
+  (none, heads-up, heads-up) and its later CPU figures say nothing about the app. The field log reached 12 MB in 31
+  minutes (F1).
+- 2-hour run: the script restarted listening twice for fast emulator audio (minutes 40 and 60).
+- Evidence: `soak-2h/`, `screen-off-30/`.
+
 ## Survived (no finding)
 Each kept the service, recorded unsilenced and alerted on a knock afterwards: screen off 60 s, `deviceidle
 force-idle`, standby buckets rare and restricted, battery saver, `am kill`, `send-trim-memory RUNNING_CRITICAL`,

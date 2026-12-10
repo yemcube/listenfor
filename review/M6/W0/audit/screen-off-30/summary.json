@@ -1,0 +1,27 @@
+{
+  "minutes": 31.01,
+  "target_injections": 7,
+  "by_level": {
+    "0.0": {
+      "injected": 4,
+      "alert": 2,
+      "heads_up": 1
+    },
+    "-20.0": {
+      "injected": 3,
+      "alert": 2,
+      "heads_up": 1
+    }
+  },
+  "latency_s_median": 0.6799999999999999,
+  "latency_s_max": 1.02,
+  "confusers_injected": 6,
+  "confusers_alerted": 0,
+  "pss_mb_first_last_max": [
+    105.0,
+    113.4,
+    124.1
+  ],
+  "cpu_pct_mean": 79.8,
+  "service_alive_at_end": true
+}

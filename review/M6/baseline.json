@@ -114,8 +114,55 @@
     "app_crashes": 0,
     "app_anrs": 0
   },
-  "screen_off_30_min": null,
-  "soak_2h": null,
+  "screen_off_30_min": {
+    "survived": true,
+    "knocks_alerted_at_real_time_audio": [
+      4,
+      4
+    ],
+    "later_trials": "3 knock trials discarded: emulator audio about 4x fast",
+    "confusers_alerted_of": [
+      0,
+      6
+    ],
+    "latency_s_range": [
+      0.57,
+      0.69
+    ],
+    "pss_mb_first_last_max": [
+      105.0,
+      113.4,
+      124.1
+    ],
+    "cpu_pct_of_one_core": 25,
+    "field_log_mb_in_31_min": 12.3
+  },
+  "soak_2h": {
+    "survived": false,
+    "listening_stopped_at_minute": 64.6,
+    "cause": "F14: 'Microphone samples were lost'",
+    "knocks_while_listening": {
+      "0.0": {
+        "injected": 7,
+        "alert": 7
+      },
+      "-20.0": {
+        "injected": 6,
+        "alert": 5
+      }
+    },
+    "confusers_alerted_of": [
+      0,
+      13
+    ],
+    "latency_s_median": 1.0150000000000001,
+    "latency_s_max": 1.2,
+    "pss_mb_min_max": [
+      104.0,
+      114.6
+    ],
+    "cpu_pct_of_one_core_median": 37.5
+  },
   "not_measurable_on_emulator": [
     "real-room detection range and false-alert rate (sound is injected digitally)",
     "phone frame times, battery drain and thermal behaviour",

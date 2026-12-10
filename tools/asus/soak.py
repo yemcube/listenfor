@@ -15,7 +15,8 @@ The emulator's microphone sometimes runs faster than real time, which makes a tr
 Before each target injection the rate is measured; above 1.15x, --restart is run (it should restart
 listening) and the event is counted. Each trial records the rate it started at.
   logcat.txt    the app's own log lines for the whole run
-  summary.json  totals
+  summary.json  totals; a "not-listening" trial (nothing in the guest was recording) is neither a miss
+                nor a false alert, so confuser counts leave those out
 
 Latency is from the sound's onset in the emulator mic (host clock, corrected to device time) to
 the notification post logged by the app. It includes the time ffmpeg and the gRPC call take to
@@ -180,13 +181,14 @@ def main():
                 "injected": sum(r[2] == level for r in target),
                 "alert": sum(r[2] == level and r[3] == "alert" for r in target),
                 "heads_up": sum(r[2] == level and r[3] == "heads-up" for r in target),
+                "not_listening": sum(r[2] == level and r[3] == "not-listening" for r in target),
             }
             for level in levels
         },
         "latency_s_median": statistics.median(latencies) if latencies else None,
         "latency_s_max": max(latencies) if latencies else None,
-        "confusers_injected": len(other),
-        "confusers_alerted": sum(r[3] != "none" for r in other),
+        "confusers_injected": sum(r[3] != "not-listening" for r in other),
+        "confusers_alerted": sum(r[3] in ("alert", "heads-up") for r in other),
         "pss_mb_first_last_max": [mems[0], mems[-1], max(mems)] if mems else None,
         "cpu_pct_mean": round(statistics.mean(cpus), 1) if cpus else None,
         "audio_resets": resets,
