@@ -63,7 +63,8 @@ AVDs: `lf_w0`, `lf_w1`, `lf_w2` (Android 17 / API 37, Pixel 8, 4 GB data) and `l
 only and is digital: a knock injected at 0 dB gain reads -3.9 dBFS in the app, silence reads -84.3. There is no
 room, speaker or microphone in the path, so results say nothing about real-world detection range.
 
-Isolation evidence: `review/M6/W0/tests/audio-isolation.txt` (4 of 4 pass). With no host audio, an emulator cannot
+Isolation evidence: `review/M6/W0/tests/audio-isolation.txt` (4 of 4 pass, recorded with the first PulseAudio setup
+and not rerun since). With no host audio, an emulator cannot
 hear the PC or another emulator at all.
 
 What to know:
