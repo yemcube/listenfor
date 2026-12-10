@@ -10,6 +10,10 @@ confuser at a random time in between. The screen is off except while Chrome play
 same states.
 
 Writes trials.csv, samples.csv (one a minute), phases.csv, logcat.txt and summary.json.
+
+The emulator's microphone sometimes delivers audio faster than real time, which makes detection and
+CPU figures meaningless. Each sample records the pace; when it is off, listening is stopped and
+started again, and the summary counts how often.
 """
 
 import argparse
@@ -62,7 +66,7 @@ def main():
     trials = table("trials.csv", ["minute", "sound", "gain_db", "phase", "tier", "latency_s", "log"])
     samples = table(
         "samples.csv",
-        ["minute", "phase", "pid", "foreground", "pss_mb", "rss_mb", "cpu_s", "cpu_pct", "idle", "screen"],
+        ["minute", "phase", "pid", "foreground", "pss_mb", "rss_mb", "cpu_s", "cpu_pct", "idle", "screen", "audio_x"],
     )
     phases = table("phases.csv", ["minute", "event"])
 
@@ -118,7 +122,32 @@ def main():
         print(minute(), "phase:", phase, flush=True)
 
     last_cpu = {}
+    last_frames = {}
+    pace_restarts = []
     rows, restarts, pids = [], 0, []
+
+    def audio_pace():
+        """Seconds of audio the guest captured per second since the last call."""
+        text = shell("dumpsys media.audio_flinger")
+        total = sum(int(n) for n in re.findall(r"(?m)^ *Frames read: (\d+)", text))
+        now = time.time()
+        pace = ""
+        if last_frames and total >= last_frames["total"]:
+            pace = round((total - last_frames["total"]) / 48000 / (now - last_frames["at"]), 2)
+        last_frames.update(total=total, at=now)
+        return pace
+
+    def restart_listening():
+        ui = os.path.join(ROOT, "tools", "asus", "ui.py")
+        shell("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
+        shell(f"am start -W -n {PKG}/.MainActivity")
+        time.sleep(3)
+        for label in ("Stop listening", "Start listening"):
+            subprocess.run([ui, args.worker, "tap", label], capture_output=True, timeout=60)
+            time.sleep(3)
+        shell("input keyevent KEYCODE_HOME")
+        last_frames.clear()
+        enter(state["phase"])
 
     def sample():
         nonlocal restarts
@@ -144,10 +173,15 @@ def main():
                 last_cpu.update(pid=pid, cpu=cpu_s, at=now)
         idle = shell("dumpsys deviceidle get deep")
         screen = re.search(r"mWakefulness=(\w+)", shell("dumpsys power"))
+        pace = audio_pace()
         row = [minute(), state["phase"], pid, int(foreground), pss, rss, cpu_s, pct, idle,
-               screen.group(1) if screen else ""]
+               screen.group(1) if screen else "", pace]
         samples.writerow(row)
         rows.append(row)
+        if pace != "" and not .8 <= pace <= 1.2:
+            pace_restarts.append({"minute": row[0], "audio_x": pace, "phase": state["phase"]})
+            print(row[0], "audio pace", pace, "so restarting listening", flush=True)
+            restart_listening()
 
     results = []
 
@@ -238,6 +272,10 @@ def main():
         "confusers": {"injected": len(other), "alerted": sum(r[4] in ("alert", "heads-up") for r in other),
                       "which": [r[1:6] for r in other if r[4] in ("alert", "heads-up")]},
         "process_restarts": restarts,
+        "audio_pace": {
+            "median": statistics.median([r[10] for r in rows if r[10] != ""] or [0]),
+            "listening_restarted_by_this_script": pace_restarts,
+        },
         "samples_not_foreground": sum(not r[3] for r in rows),
         "java_crashes": log.count("FATAL EXCEPTION"),
         "native_crashes": log.count("Fatal signal"),

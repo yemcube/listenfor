@@ -23,15 +23,19 @@ sleep 40
 pid=$(adb shell pidof "$LF_PKG")
 ticks() { adb shell "cat /proc/$pid/stat" | sed 's/.*) //' | awk '{print $12 + $13}'; }
 threads() { adb shell "for t in /proc/$pid/task/*; do cat \$t/stat; done" | sed 's/^[0-9]* (\(.*\)) /\1|/' | awk -F'|' '{split($2,f," "); n[$1]+=f[12]+f[13]} END {for (k in n) print n[k] "\t" k}'; }
+# The emulator's microphone can run fast, which inflates CPU: count the frames the guest actually captured.
+frames() { adb shell dumpsys media.audio_flinger | awk '/^ *Frames read:/{n+=$3} END{print n+0}'; }
 threads | sort -k2 >${TMPDIR:-/tmp}/lf-threads-a.$$
+f0=$(frames)
 a=$(ticks); t0=$(date +%s.%N)
 sleep "$secs"
 b=$(ticks); t1=$(date +%s.%N)
+f1=$(frames)
 threads | sort -k2 >${TMPDIR:-/tmp}/lf-threads-b.$$
 running=$(adb shell dumpsys activity services "$LF_PKG"/.SessionService | grep -c isForeground=true || true)
-awk -v a="$a" -v b="$b" -v t0="$t0" -v t1="$t1" -v l="$label" -v r="$running" 'BEGIN {
+awk -v f0="$f0" -v f1="$f1" -v a="$a" -v b="$b" -v t0="$t0" -v t1="$t1" -v l="$label" -v r="$running" 'BEGIN {
   s = (b - a) / 100; w = t1 - t0
-  printf "%s: %.2f CPU s in %.1f s = %.0f CPU s per listening hour (service foreground: %s)\n", l, s, w, 3600 * s / w, r }'
+  printf "%s: %.2f CPU s in %.1f s = %.0f CPU s per listening hour (service foreground: %s, audio %.2fx real time)\n", l, s, w, 3600 * s / w, r, (f1 - f0) / 48000 / w }'
 echo "  busiest threads (CPU s over the window):"
 join -t "$(printf '\t')" -1 2 -2 2 <(sed 's/ /_/g' ${TMPDIR:-/tmp}/lf-threads-a.$$ | sort -k2) <(sed 's/ /_/g' ${TMPDIR:-/tmp}/lf-threads-b.$$ | sort -k2) |
   awk -F'\t' '$3-$2>0 {printf "    %7.2f  %s\n", ($3-$2)/100, $1}' | sort -rn | head -8
