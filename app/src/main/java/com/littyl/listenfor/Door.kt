@@ -107,7 +107,13 @@ fun Door(
                 val zoom = max(size.width / 400f, size.height / 199f)
                 translate((size.width - 400 * zoom) / 2, (size.height - 199 * zoom) / 2)
                 scale(zoom, zoom, Offset.Zero)
-            } else scale(size.width / 400f, size.height / 199f, Offset.Zero)
+            } else {
+                // A wider plate than the art crops around the door instead of squashing it.
+                val across = size.width / 400f
+                val down = max(size.height / 199f, across)
+                translate(0f, (size.height / 2 - 115 * down).coerceIn(size.height - 199 * down, 0f))
+                scale(across, down, Offset.Zero)
+            }
         }) {
             arches.forEachIndexed { i, path ->
                 val animated = moving && i % 4 == 0

@@ -50,7 +50,8 @@ fun Home(
     // Read while measuring, so the plate resizes without recomposing the page each frame.
     val ratio =
         animateFloatAsState(
-            if (live) 400f / 199f else 1.6f,
+            // A shorter plate while something blocks listening, so Start stays on screen.
+            if (live) 400f / 199f else if (urgent) 2.7f else 1.6f,
             if (Reduced.current) snap() else Motion.smooth(),
             label = "listening plate",
         )
@@ -83,9 +84,18 @@ fun Home(
         },
     ) {
         Title(
-            if (updating.isNotEmpty()) updating else if (live) "Listening." else "Ready to listen.",
-            if (live) "Your phone is listening for your sounds."
-            else "Start before your movie or music.",
+            when {
+                updating.isNotEmpty() -> updating
+                // Never claim to be ready or listening while something stops it.
+                urgent -> if (live) "Can’t hear right now." else "Not ready yet."
+                live -> "Listening."
+                else -> "Ready to listen."
+            },
+            when {
+                urgent -> "Fix this and you’re set."
+                live -> "Your phone is listening for your sounds."
+                else -> "Start before your movie or music."
+            },
             56,
         )
         if (urgent) attention()

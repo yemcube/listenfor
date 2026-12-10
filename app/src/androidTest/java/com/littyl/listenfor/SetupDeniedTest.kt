@@ -41,6 +41,7 @@ class SetupDeniedTest {
         }
         testApp.preferences.edit().putBoolean("onboarded", true).commit()
         launch().use {
+            compose.await("Not ready yet.")
             compose.await("Needs attention")
             compose.await("Microphone is off")
             compose.await("Notifications are off")

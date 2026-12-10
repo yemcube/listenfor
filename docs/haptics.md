@@ -6,7 +6,8 @@ Every vibration the app can make, and when. The code is `app/src/main/java/com/l
 
 - **Interface feedback** uses `View.performHapticFeedback`, so Android's own touch-feedback setting applies.
 - **Moments** use `VibrationEffect.Composition` primitives when the phone says it supports all of them (`areAllPrimitivesSupported`). Otherwise they use the waveform in the table, with amplitudes where the motor can do them. `THUD`, `SPIN` and `LOW_TICK` need Android 12.
-- Compositions and waveforms are sent as *touch* vibrations, so Android 13+ silences them when touch feedback is off. On older versions the app checks that setting itself.
+- Compositions and waveforms played in the app are sent as *touch* vibrations, so Android 13+ silences them when touch feedback is off. On older versions the app checks that setting itself.
+- The one exception is the quiet *maybe a knock* tick (`MaybeTick`). It has to reach the user with the app in the background, so it is sent as a *notification* vibration. The in-app Haptics switch still turns it off.
 - **Settings → Feel → Haptics** turns all of the above off.
 - **Door alerts** vibrate through their notification channel. They follow Android's notification settings and Do Not Disturb, not the Haptics switch: they are the alert.
 - Debug builds log each event: `adb logcat -s ListenForHaptics`.
