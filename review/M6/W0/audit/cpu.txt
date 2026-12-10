@@ -1,0 +1,13 @@
+as installed, app on screen:
+cpu 132.1% of one core, audio 1.00x real time, over 60 s
+as installed, background, screen on:
+cpu 75.7% of one core, audio 2.11x real time, over 61 s
+as installed, screen off:
+cpu 123.7% of one core, audio 3.77x real time, over 60 s
+after compile -m speed, screen off:
+cpu 39.5% of one core, audio 1.00x real time, over 60 s
+threads:
+ 4055 u0_a236      10 -10  16G 237M 132M R 42.3   6.0   0:09.52 RenderThread    com.littyl.listenfor
+ 4051 u0_a236      20   0  16G 237M 132M S 38.4   6.0   0:28.26 DefaultDispatch com.littyl.listenfor
+ 4036 u0_a236      10 -10  16G 237M 132M S 30.7   6.0   0:10.56 ittyl.listenfor com.littyl.listenfor
+ 4099 u0_a236      20   0  16G 237M 132M S  3.8   6.0   0:02.46 Room motion     com.littyl.listenfor

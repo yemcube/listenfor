@@ -8,26 +8,93 @@
     "instrumentation_api37": "14/14"
   },
   "startup_ms_am_start_W": {
-    "cold": [1991, 1946, 2463, 2334, 2442],
-    "warm": [582, 548, 397, 588, 620],
-    "cold_after_cmd_package_compile_speed": [1096]
+    "cold": [
+      1991,
+      1946,
+      2463,
+      2334,
+      2442
+    ],
+    "warm": [
+      582,
+      548,
+      397,
+      588,
+      620
+    ],
+    "cold_after_cmd_package_compile_speed": [
+      1096
+    ]
   },
   "frames_gfxinfo": {
-    "home_scroll": {"frames": 216, "janky_pct": 6.48, "p90_ms": 32, "p99_ms": 81},
-    "tab_switching": {"frames": 364, "janky_pct": 10.99, "p90_ms": 61, "p99_ms": 400},
-    "settings_scroll": {"frames": 288, "janky_pct": 4.17, "p90_ms": 31, "p99_ms": 36},
-    "history_scroll": {"frames": 234, "janky_pct": 3.85, "p90_ms": 17, "p99_ms": 25},
-    "open_close_hearing_check": {"frames": 174, "janky_pct": 16.09, "p90_ms": 32, "p99_ms": 200},
-    "open_close_train_at_seat": {"frames": 158, "janky_pct": 17.72, "p90_ms": 32, "p99_ms": 150},
-    "open_close_teach": {"frames": 117, "janky_pct": 7.69, "p90_ms": 32, "p99_ms": 150},
-    "listening_animation_10s": {"frames": 714, "janky_pct": 1.54, "p90_ms": 32, "p99_ms": 65},
-    "settings_scroll_while_listening": {"frames": 288, "janky_pct": 5.9, "p90_ms": 29, "p99_ms": 32}
+    "home_scroll": {
+      "frames": 216,
+      "janky_pct": 6.48,
+      "p90_ms": 32,
+      "p99_ms": 81
+    },
+    "tab_switching": {
+      "frames": 364,
+      "janky_pct": 10.99,
+      "p90_ms": 61,
+      "p99_ms": 400
+    },
+    "settings_scroll": {
+      "frames": 288,
+      "janky_pct": 4.17,
+      "p90_ms": 31,
+      "p99_ms": 36
+    },
+    "history_scroll": {
+      "frames": 234,
+      "janky_pct": 3.85,
+      "p90_ms": 17,
+      "p99_ms": 25
+    },
+    "open_close_hearing_check": {
+      "frames": 174,
+      "janky_pct": 16.09,
+      "p90_ms": 32,
+      "p99_ms": 200
+    },
+    "open_close_train_at_seat": {
+      "frames": 158,
+      "janky_pct": 17.72,
+      "p90_ms": 32,
+      "p99_ms": 150
+    },
+    "open_close_teach": {
+      "frames": 117,
+      "janky_pct": 7.69,
+      "p90_ms": 32,
+      "p99_ms": 150
+    },
+    "listening_animation_10s": {
+      "frames": 714,
+      "janky_pct": 1.54,
+      "p90_ms": 32,
+      "p99_ms": 65
+    },
+    "settings_scroll_while_listening": {
+      "frames": 288,
+      "janky_pct": 5.9,
+      "p90_ms": 29,
+      "p99_ms": 32
+    }
   },
   "listening_cost": {
-    "cpu_pct_of_one_core_background_as_installed": 123,
-    "cpu_pct_of_one_core_background_after_speed_compile": 77,
+    "cpu_pct_of_one_core_app_on_screen": [
+      125.6,
+      132.1
+    ],
+    "cpu_pct_of_one_core_background_as_installed": [
+      36,
+      46
+    ],
+    "cpu_pct_of_one_core_screen_off_after_speed_compile": 39.5,
     "pss_mb_while_listening": 130,
-    "field_log_bytes_per_min": 193711
+    "field_log_bytes_per_min": 193711,
+    "note": "each CPU figure checked at 1.0x real-time audio; figures taken without that check are discarded"
   },
   "apk": {
     "debug_bytes": 41773890,
@@ -38,7 +105,15 @@
     "resources_mb": 0.57,
     "room_prompts_mb": 0.41
   },
-  "monkey": {"events": [20000, 20000, 4546], "app_crashes": 0, "app_anrs": 0},
+  "monkey": {
+    "events": [
+      20000,
+      20000,
+      4546
+    ],
+    "app_crashes": 0,
+    "app_anrs": 0
+  },
   "screen_off_30_min": null,
   "soak_2h": null,
   "not_measurable_on_emulator": [
