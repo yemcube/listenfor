@@ -3,12 +3,15 @@
 
   make-sounds.py [out_dir]
 
-teach_knock_1..3 / teach_chime_1..3   the app's own parity fixture examples, for seed-profile.sh
-knock / chime                          the same recordings with lead-in silence, for inject.sh
+teach_knock_1..3 / teach_chime_1..3   the app's synthetic parity fixture examples, for seed-profile.sh.
+                                       The built-in detector does not recognise them.
+knock / chime                          a real knock and bell (CC0, freesound 347944 and 331569), cut from
+                                       the conformance fixture; sound starts at 1.0 s. The built-in
+                                       detector alerts on both. For inject.sh.
 confuser_*                             synthetic household noises that must stay quiet
 
-Everything is deterministic and 16 kHz mono PCM16. These are synthetic sounds: they check the
-pipeline end to end, they say nothing about accuracy at a real door.
+Everything is deterministic and 16 kHz mono PCM16. They check the pipeline end to end; they say
+nothing about accuracy at a real door.
 """
 
 import math
@@ -22,6 +25,7 @@ import zipfile
 RATE = 16000
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIXTURE = os.path.join(HERE, "..", "..", "model", "fixtures", "v5_1", "roomcheck.zip")
+REAL = os.path.join(HERE, "..", "..", "app", "src", "androidTest", "assets", "conformance-v2-alerts.wav")
 
 
 def write(path, samples):
@@ -109,7 +113,11 @@ def main():
         for i, data in enumerate(files, 1):
             with open(os.path.join(out, f"teach_{kind}_{i}.wav"), "wb") as f:
                 f.write(data)
-        write(os.path.join(out, f"{kind}.wav"), silence(1.0) + read(files[1]) + silence(1.0))
+    with wave.open(REAL) as source:
+        real = source.readframes(source.getnframes())
+        real = list(struct.unpack("<%dh" % (len(real) // 2), real))[:: source.getnchannels()]
+    write(os.path.join(out, "knock.wav"), real[0 : 3 * RATE])
+    write(os.path.join(out, "chime.wav"), real[6 * RATE : 11 * RATE])
     for name, samples in confusers().items():
         write(os.path.join(out, f"confuser_{name}.wav"), silence(0.5) + samples + silence(0.5))
     print(out)

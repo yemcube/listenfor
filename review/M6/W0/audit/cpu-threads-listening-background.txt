@@ -1,0 +1,12 @@
+ 4971 u0_a236      20   0  16G 271M 125M R 96.1   6.9   0:54.25 DefaultDispatch com.littyl.listenfor
+ 4961 u0_a236      24   4  16G 271M 125M S 34.6   6.9   0:14.52 HeapTaskDaemon  com.littyl.listenfor
+ 4955 u0_a236      20   0  16G 271M 125M S  3.8   6.9   0:34.94 ittyl.listenfor com.littyl.listenfor
+ 6100 u0_a236      20   0  16G 271M 125M S  0.0   6.9   0:00.02 DefaultExecutor com.littyl.listenfor
+ 6038 u0_a236      18  -2  16G 271M 125M S  0.0   6.9   0:00.00 queued-work-loo com.littyl.listenfor
+ 6037 u0_a236      20   0  16G 271M 125M S  0.0   6.9   0:01.14 Room motion     com.littyl.listenfor
+ 6033 u0_a236       4 -16  16G 271M 125M S  0.0   6.9   0:00.00 AudioRecord     com.littyl.listenfor
+ 5651 u0_a236      30  10  16G 271M 125M S  0.0   6.9   0:00.00 AsyncTask #1    com.littyl.listenfor
+ 5639 u0_a236      20   0  16G 271M 125M S  0.0   6.9   0:00.00 AudioPortEventH com.littyl.listenfor
+ 5130 u0_a236      20   0  16G 271M 125M S  0.0   6.9   0:00.32 binder:4955_6   com.littyl.listenfor
+ 5131 u0_a236      20   0  16G 271M 125M S  0.0   6.9   0:00.00 binder:4955_7   com.littyl.listenfor
+ 4986 u0_a236      20   0  16G 271M 125M S  0.0   6.9   0:00.00 DefaultDispatch com.littyl.listenfor

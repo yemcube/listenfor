@@ -1,0 +1,113 @@
+== control (nothing done)
+ before:
+  pid=6383 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+ after:
+  pid=6383 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+== screen off 60 s
+ before:
+  pid=6522 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+ after:
+  pid=6522 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+== doze force-idle
+ before:
+  pid=6691 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  | Now forced in to deep idle mode
+ after:
+  pid=6691 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+== standby bucket rare
+ before:
+  pid=6873 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  | 40
+ after:
+  pid=6873 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+== standby bucket restricted
+ before:
+  pid=7030 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  | 45
+ after:
+  pid=7030 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+== battery saver
+ before:
+  pid=7187 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  | 1
+ after:
+  pid=7187 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+== am kill in background
+ before:
+  pid=7376 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+ after:
+  pid=7376 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+== trim memory RUNNING_CRITICAL
+ before:
+  pid=7521 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+ after:
+  pid=7521 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+== swipe away from recents
+ before:
+  pid=7667 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  | 2
+ after:
+  pid=7667 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+== force-stop
+ before:
+  pid=7826 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+ after:
+  pid=none foreground_service=0 recording=no
+  knock injected, consumed=no
+  alerts_posted=0
