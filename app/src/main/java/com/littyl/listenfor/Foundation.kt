@@ -1,7 +1,10 @@
 package com.littyl.listenfor
 
+import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.os.Bundle
+import android.os.StrictMode
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -158,6 +161,14 @@ class ListenFor : Application() {
     internal val profiles by lazy { Profiles(this) }
     val preferences by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
 
+    // SharedPreferences holds listeners weakly, so this reference keeps it alive.
+    private val strengthChanged =
+        android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == "strong") reliability.refresh()
+        }
+
+    internal val reliability by lazy { Reliability(this) }
+
     private val answering = Mutex()
 
     suspend fun feedback(id: String, value: String) =
@@ -183,13 +194,45 @@ class ListenFor : Application() {
     fun simulateKnock() =
         presenter.present(SoundEvent("Knock", 3, id = "preview-" + UUID.randomUUID()))
 
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        listening.trimMemory()
+    }
+
     override fun onCreate() {
         super.onCreate()
+        Crashes.install(this)
+        if (BuildConfig.DEBUG) strictMode()
         channels(this)
+        reliability.channels()
+        reliability.observe()
+        AnrWatchdog(this).start()
+        registerActivityLifecycleCallbacks(
+            object : ActivityLifecycleCallbacks {
+                override fun onActivityStarted(activity: Activity) {
+                    if (activity is MainActivity) reliability.verify("app")
+                }
+
+                // The owner may be coming back from a system settings screen.
+                override fun onActivityResumed(activity: Activity) = reliability.refresh()
+
+                override fun onActivityCreated(activity: Activity, state: Bundle?) {}
+
+                override fun onActivityPaused(activity: Activity) {}
+
+                override fun onActivityStopped(activity: Activity) {}
+
+                override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) {}
+
+                override fun onActivityDestroyed(activity: Activity) {}
+            }
+        )
+        preferences.registerOnSharedPreferenceChangeListener(strengthChanged)
         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
             profiles.revision.collect {
                 runCatching { doors.refresh() }
                     .onFailure { android.util.Log.e("DoorProfiles", "Profile update failed", it) }
+                reliability.refresh()
             }
         }
         scope.launch {
@@ -210,12 +253,20 @@ class ListenFor : Application() {
                         )
                     } catch (_: java.io.IOException) {
                         listening.fail("Could not save alert history.")
+                        reliability.refresh()
                     }
                 }
                 if (listening.session.value == session) presenter.present(it)
             }
         }
     }
+}
+
+private fun strictMode() {
+    StrictMode.setThreadPolicy(
+        StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog().build()
+    )
+    StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().detectAll().penaltyLog().build())
 }
 
 val Context.engine

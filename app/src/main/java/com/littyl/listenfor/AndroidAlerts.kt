@@ -62,7 +62,10 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
                     AudioFocusRequest.Builder(gain)
                         .setAudioAttributes(attributes)
                         .setOnAudioFocusChangeListener {
-                            if (it == AudioManager.AUDIOFOCUS_LOSS && focus === request) dismiss()
+                            if (focus !== request) return@setOnAudioFocusChangeListener
+                            if (it == AudioManager.AUDIOFOCUS_LOSS) dismiss()
+                            // A call or assistant took over: stop our sound, keep the notification.
+                            else if (it == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) releasePlayback()
                         }
                         .build()
                 if (audio.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
@@ -163,23 +166,29 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
     }
 
     private fun playChime(pcm: ShortArray = chimePcm, rate: Int = 24_000) {
-        val track =
-            AudioTrack.Builder()
-                .setAudioAttributes(attributes)
-                .setAudioFormat(
-                    AudioFormat.Builder()
-                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                        .setSampleRate(rate)
-                        .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                        .build()
-                )
-                .setTransferMode(AudioTrack.MODE_STATIC)
-                .setBufferSizeInBytes(pcm.size * 2)
-                .build()
-        chime?.release()
-        chime = track
-        track.write(pcm, 0, pcm.size)
-        track.play()
+        // A busy or restarting audio server must not take the alert, or the app, down with it.
+        try {
+            val track =
+                AudioTrack.Builder()
+                    .setAudioAttributes(attributes)
+                    .setAudioFormat(
+                        AudioFormat.Builder()
+                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                            .setSampleRate(rate)
+                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                            .build()
+                    )
+                    .setTransferMode(AudioTrack.MODE_STATIC)
+                    .setBufferSizeInBytes(pcm.size * 2)
+                    .build()
+            chime?.release()
+            chime = track
+            track.write(pcm, 0, pcm.size)
+            track.play()
+        } catch (e: RuntimeException) {
+            Log.w("ListenForAlert", "could not play the alert sound", e)
+            Crashes.note(app, "alert", "sound failed: ${e.javaClass.simpleName}")
+        }
     }
 
     fun releasePlayback() {

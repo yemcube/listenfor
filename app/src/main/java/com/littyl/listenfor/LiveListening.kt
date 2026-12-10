@@ -51,6 +51,8 @@ internal class Episodes(private val wallStart: Long) {
     }
 }
 
+private const val STALL_MS = 6_000L
+
 class LiveListening internal constructor(private val app: ListenFor) :
     ListeningController, SoundEventSource {
     private val current = MutableStateFlow<Session?>(null)
@@ -149,6 +151,8 @@ class LiveListening internal constructor(private val app: ListenFor) :
         if (hasHeld(id)) releaseHeld()
     }
 
+    @Volatile private var beat = 0L
+
     override fun start() {
         if (worker?.isActive == true) return
         timeLimit = false
@@ -157,6 +161,97 @@ class LiveListening internal constructor(private val app: ListenFor) :
         error.value = ""
         worker =
             app.scope.launch(Dispatchers.IO) {
+                val stall = launch { unstick() }
+                try {
+                    val fatal =
+                        superviseCapture(
+                            wanted = { token == generation },
+                            clock = SystemClock::uptimeMillis,
+                            capture = { attempt(token) },
+                            inCall = { app.microphone.inCall },
+                            paused = { pause, fault, e -> interrupted(token, pause, fault, e) },
+                        )
+                    if (fatal != null) end(token, fatal.message.orEmpty(), StopCause.Permission)
+                } finally {
+                    stall.cancel()
+                }
+            }
+    }
+
+    /** AudioRecord.read can block for ever when the audio server stops delivering. */
+    private suspend fun unstick() {
+        while (true) {
+            delay(2_000)
+            val last = beat
+            // uptimeMillis excludes deep sleep, so only a live process can look stalled.
+            if (last != 0L && SystemClock.uptimeMillis() - last > STALL_MS) {
+                beat = 0
+                Crashes.note(app, "capture", "stalled, reopening")
+                app.microphone.interrupt()
+            }
+        }
+    }
+
+    /** One uninterrupted capture. A room check that opened the mic itself ends with it. */
+    private suspend fun attempt(token: Int) {
+        val room = app.rooms.progress.value != null
+        try {
+            capture(token)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (!room || !app.rooms.stopListeningAfter) throw e
+            withContext(Dispatchers.Main) {
+                if (token == generation) {
+                    fail(e.localizedMessage ?: "The Room check was interrupted.")
+                    changeSession(app, false)
+                }
+            }
+        }
+    }
+
+    private fun interrupted(
+        token: Int,
+        pause: Pause,
+        fault: CaptureFault,
+        e: Exception,
+    ) {
+        Log.w("ListenForMic", "capture failed: $fault ${e.message}")
+        Crashes.note(app, "capture", "$fault ${e.javaClass.simpleName}: ${e.message}")
+        if (fault == CaptureFault.Other) Log.w("ListenForMic", "unexpected capture failure", e)
+        roomLevel.value = 0f
+        app.reliability.capturePaused(pause)
+        app.scope.launch {
+            if (token != generation) return@launch
+            error.value = pause.detail
+            // The session stays on while we retry, so Stop remains available.
+            if (current.value == null)
+                current.value = Session(SystemClock.elapsedRealtime(), System.currentTimeMillis())
+        }
+    }
+
+    private fun silenced(token: Int, pause: Pause?) {
+        if (pause != null) {
+            Crashes.note(app, "capture", "held $pause")
+            app.reliability.capturePaused(pause)
+        } else {
+            Crashes.note(app, "capture", "released")
+            app.reliability.captureRunning()
+        }
+        app.scope.launch { if (token == generation) error.value = pause?.detail.orEmpty() }
+    }
+
+    private suspend fun end(token: Int, reason: String, cause: StopCause) =
+        withContext(Dispatchers.Main) {
+            if (token == generation) {
+                fail(reason)
+                app.reliability.stoppedBySystem(cause)
+                app.stopService(Intent(app, SessionService::class.java))
+            }
+        }
+
+    private suspend fun capture(token: Int) =
+        coroutineScope {
                 var writer: TestRecording? = null
                 var sensor: MotionSamples? = null
                 var rawPacket = ShortArray(0)
@@ -194,13 +289,16 @@ class LiveListening internal constructor(private val app: ListenFor) :
                                             ),
                                         )
                                     }
+                                    beat = SystemClock.uptimeMillis()
+                                    app.reliability.captureRunning()
                                     app.scope.launch {
                                         if (token == generation) {
                                             app.field.recent.value = emptyList()
                                             lastPosted = null
                                             lastLatencyMs.value = null
                                             ring = samples
-                                            current.value = started
+                                            if (current.value == null) current.value = started
+                                            error.value = ""
                                         }
                                     }
                                 },
@@ -210,8 +308,10 @@ class LiveListening internal constructor(private val app: ListenFor) :
                                     rawCount = n
                                 },
                                 audit = { if (token == generation) route.value = it },
+                                held = { silenced(token, it) },
                             ) { pcm ->
                                 if (token != generation) return@read false
+                                beat = SystemClock.uptimeMillis()
                                 if (
                                     writer == null && app.selfTest.phase.value == TestPhase.Starting
                                 ) {
@@ -324,16 +424,9 @@ class LiveListening internal constructor(private val app: ListenFor) :
                     throw e
                 } catch (e: Exception) {
                     stopReason = e.localizedMessage ?: "Capture interrupted."
-                    withContext(Dispatchers.Main) {
-                        if (token == generation) {
-                            val reason =
-                                e.localizedMessage
-                                    ?: "Unable to listen. Open the app and try again."
-                            fail(reason)
-                            app.stopService(Intent(app, SessionService::class.java))
-                        }
-                    }
+                    throw e
                 } finally {
+                    beat = 0
                     sensor?.close()
                     if (motion === sensor) motion = null
                     if (binLog.isNotEmpty())
@@ -342,7 +435,8 @@ class LiveListening internal constructor(private val app: ListenFor) :
                                 binLog.first().getLong("first10ms") * 10,
                             binLog,
                         )
-                    if (token == generation) app.rooms.finish()
+                    // A newer segment must not inherit a room check or self-test from this one.
+                    if (token == generation) runCatching { app.rooms.finish() }
                     writer?.let {
                         app.selfTest.finish(
                             it,
@@ -350,8 +444,10 @@ class LiveListening internal constructor(private val app: ListenFor) :
                         )
                     }
                 }
-            }
-    }
+        }
+
+    /** Android asks for memory back: keep only the newest feedback clips. */
+    internal fun trimMemory() = clips.trimToSize(8)
 
     fun fail(reason: String) {
         error.value = reason
@@ -374,6 +470,8 @@ class LiveListening internal constructor(private val app: ListenFor) :
         current.value = null
         roomLevel.value = 0f
         ring = null
+        beat = 0
+        app.reliability.captureEnded()
         app.presenter.dismiss()
     }
 }

@@ -8,9 +8,37 @@ import android.media.*
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
+import java.util.concurrent.Executor
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+
+internal enum class CaptureFault {
+    Permission,
+    NoMicrophone,
+    CannotOpen,
+    Call,
+    Silenced,
+    Route,
+    Read,
+    Overrun,
+    Other,
+}
+
+internal class CaptureException(val fault: CaptureFault, message: String) :
+    IllegalStateException(message)
+
+/** Tests inject the failures that a real microphone only produces now and then. */
+internal class CaptureProbe(
+    val read: (Int) -> Int = { it },
+    val silenced: () -> Boolean? = { null },
+    val mode: () -> Int? = { null },
+)
+
+private fun ensure(ok: Boolean, fault: CaptureFault, message: () -> String) {
+    if (!ok) throw CaptureException(fault, message())
+}
 
 /**
  * Owns the one recorder shared by teaching and the foreground service. Never sets an output route.
@@ -19,25 +47,47 @@ internal class PhoneMicrophone(private val context: Context) {
     private val owner = Mutex()
     private val audio = context.getSystemService(AudioManager::class.java)
 
+    @Volatile private var active: AudioRecord? = null
+    @Volatile var probe: CaptureProbe? = null
+
     private fun permitted() =
         context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
+
+    val inCall: Boolean
+        get() = (probe?.mode?.invoke() ?: audio.mode) != AudioManager.MODE_NORMAL
+
+    /** Unblocks a read that has stopped delivering; the capture loop then reports a read fault. */
+    fun interrupt() {
+        runCatching { active?.stop() }
+    }
 
     @SuppressLint("MissingPermission")
     suspend fun read(
         ready: () -> Unit,
         audit: ((CaptureRoute) -> Unit)? = null,
         raw: ((ShortArray, Int, Long) -> Unit)? = null,
+        // Called when Android silences or restores the input. Without it, silence is a failure.
+        held: ((Pause?) -> Unit)? = null,
         packet: (ShortArray) -> Boolean,
     ) =
         withContext(Dispatchers.IO) {
             owner.withLock {
-                check(permitted()) { "Allow microphone access in Android settings and try again." }
+                ensure(permitted(), CaptureFault.Permission) {
+                    "Allow microphone access in Android settings and try again."
+                }
                 val mic =
                     audio.getDevices(AudioManager.GET_DEVICES_INPUTS).firstOrNull {
                         it.type == AudioDeviceInfo.TYPE_BUILTIN_MIC
                     }
-                check(mic != null) { "Phone microphone unavailable. Listening stopped." }
+                if (mic == null)
+                    throw CaptureException(
+                        CaptureFault.NoMicrophone,
+                        "Phone microphone unavailable.",
+                    )
+                ensure(!inCall, CaptureFault.Call) {
+                    "A call or communication app is using audio. Try again afterwards."
+                }
                 val source =
                     if (
                         audio
@@ -89,34 +139,68 @@ internal class PhoneMicrophone(private val context: Context) {
                                     .build()
                             } catch (_: UnsupportedOperationException) {
                                 null
+                            } catch (_: IllegalArgumentException) {
+                                null
                             }
                         }
-                        .firstOrNull() ?: error("Cannot open the phone microphone. Try again.")
+                        .firstOrNull()
+                        ?: throw CaptureException(
+                            CaptureFault.CannotOpen,
+                            "Cannot open the phone microphone. Try again.",
+                        )
+                val silencedByPolicy = AtomicBoolean()
+                val rerouted = AtomicBoolean()
+                var recording: AudioManager.AudioRecordingCallback? = null
+                val routing = AudioRouting.OnRoutingChangedListener { rerouted.set(true) }
                 try {
-                    check(audio.mode == AudioManager.MODE_NORMAL) {
-                        "A call or communication app is using audio. Try again afterwards."
+                    ensure(recorder.setPreferredDevice(mic), CaptureFault.CannotOpen) {
+                        "Cannot select the phone microphone."
                     }
-                    check(recorder.setPreferredDevice(mic)) {
-                        "Cannot select the phone microphone. Listening stopped."
+                    if (Build.VERSION.SDK_INT >= 29) {
+                        val watch =
+                            object : AudioManager.AudioRecordingCallback() {
+                                override fun onRecordingConfigChanged(
+                                    configs: MutableList<AudioRecordingConfiguration>
+                                ) {
+                                    configs
+                                        .firstOrNull {
+                                            it.clientAudioSessionId == recorder.audioSessionId
+                                        }
+                                        ?.let { silencedByPolicy.set(it.isClientSilenced) }
+                                }
+                            }
+                        recorder.registerAudioRecordingCallback(Executor { it.run() }, watch)
+                        recording = watch
                     }
+                    recorder.addOnRoutingChangedListener(routing, null as android.os.Handler?)
                     recorder.startRecording()
-                    val route = recorder.routedDevice
-                    check(route?.type == AudioDeviceInfo.TYPE_BUILTIN_MIC) {
-                        "Audio is routed away from the phone microphone. Listening stopped."
-                    }
-                    check(recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
+                    ensure(
+                        recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING,
+                        CaptureFault.CannotOpen,
+                    ) {
                         "Microphone did not start."
                     }
+                    active = recorder
+                    val route = recorder.routedDevice
+                    if (route == null || route.type != AudioDeviceInfo.TYPE_BUILTIN_MIC)
+                        throw CaptureException(
+                            CaptureFault.Route,
+                            "Audio is routed away from the phone microphone.",
+                        )
                     val hz = recorder.sampleRate
                     val resampler = Resampler(hz)
                     val channels = recorder.channelCount
                     val input = ShortArray(hz / 20 * channels)
+                    val mixed = if (channels == 1) input else ShortArray(input.size / channels)
                     val stamp = AudioTimestamp()
                     var consumed = 0L
                     var lastAudit = -1000L
+                    var lastRouteCheck = SystemClock.elapsedRealtime()
+                    var reported: Boolean? = null
+                    var holding: Pause? = null
                     Log.i(
                         "ListenForMic",
-                        "start route=TYPE_BUILTIN_MIC id=${route!!.id} mode=${audio.mode} source=$source hz=$hz",
+                        "start route=TYPE_BUILTIN_MIC id=${route.id} mode=${audio.mode} source=$source hz=$hz",
                     )
                     val sourceName =
                         if (source == MediaRecorder.AudioSource.UNPROCESSED) "UNPROCESSED"
@@ -133,41 +217,64 @@ internal class PhoneMicrophone(private val context: Context) {
                             audio.mode,
                             route.type,
                         )
+                    if (Build.VERSION.SDK_INT >= 29)
+                        silencedByPolicy.set(
+                            recorder.activeRecordingConfiguration?.isClientSilenced == true
+                        )
                     audit?.invoke(initialRoute)
                     ready()
                     while (currentCoroutineContext().isActive) {
-                        val n = recorder.read(input, 0, input.size)
-                        check(n > 0) { "Microphone capture was interrupted. Start again." }
-                        consumed += n / channels
-                        check(
-                            recorder.routedDevice?.id == route.id &&
-                                audio.mode == AudioManager.MODE_NORMAL
-                        ) {
-                            "The phone microphone route or audio mode changed. Listening stopped."
+                        var n = recorder.read(input, 0, input.size)
+                        probe?.let { n = it.read(n) }
+                        ensure(n > 0, CaptureFault.Read) {
+                            "Microphone capture was interrupted ($n)."
                         }
+                        consumed += n / channels
                         val now = SystemClock.elapsedRealtime()
                         if (now - lastAudit >= 200) {
-                            check(permitted()) {
+                            ensure(permitted(), CaptureFault.Permission) {
                                 "Microphone permission was removed. Allow access and start again."
                             }
-                            val silent =
-                                if (Build.VERSION.SDK_INT >= 29)
-                                    recorder.activeRecordingConfiguration?.isClientSilenced
-                                else null
+                            ensure(!inCall, CaptureFault.Call) {
+                                "A call or communication app is using audio."
+                            }
+                            if (rerouted.getAndSet(false) || now - lastRouteCheck >= 5_000) {
+                                lastRouteCheck = now
+                                ensure(recorder.routedDevice?.id == route.id, CaptureFault.Route) {
+                                    "The phone microphone route changed."
+                                }
+                            }
                             val muted = audio.isMicrophoneMute
-                            audit?.invoke(initialRoute.copy(silenced = if (muted) true else silent))
-                            check(silent != true && !muted) {
-                                "Microphone muted or in use by another app. Start again when it is available."
+                            val silent: Boolean? =
+                                probe?.silenced?.invoke()
+                                    ?: if (Build.VERSION.SDK_INT >= 29) silencedByPolicy.get() else null
+                            val state = if (muted) true else silent
+                            if (state != reported) {
+                                reported = state
+                                audit?.invoke(initialRoute.copy(silenced = state))
+                            }
+                            val pause =
+                                if (muted) Pause.MicOff
+                                else if (silent == true) Pause.MicTaken else null
+                            if (pause != holding) {
+                                holding = pause
+                                Log.i("ListenForMic", "input held=$pause")
+                                if (held != null) held(pause)
+                                else
+                                    ensure(pause == null, CaptureFault.Silenced) {
+                                        "Microphone muted or in use by another app. Start again when it is available."
+                                    }
                             }
                             if (
                                 recorder.getTimestamp(stamp, AudioTimestamp.TIMEBASE_MONOTONIC) ==
                                     AudioRecord.SUCCESS
                             )
-                                check(
+                                ensure(
                                     stamp.framePosition - consumed <=
-                                        recorder.bufferSizeInFrames + hz / 10
+                                        recorder.bufferSizeInFrames + hz / 10,
+                                    CaptureFault.Overrun,
                                 ) {
-                                    "Microphone samples were lost. Start a new listening session."
+                                    "Microphone samples were lost."
                                 }
                             lastAudit = now
                         }
@@ -178,17 +285,22 @@ internal class PhoneMicrophone(private val context: Context) {
                                     (consumed - stamp.framePosition) * 1_000_000_000L / hz
                             else System.nanoTime()
                         raw?.invoke(input, n, captureEnd)
-                        val mono =
-                            if (channels == 1) input
-                            else
-                                ShortArray(n / channels) { i ->
+                        if (channels != 1)
+                            for (i in 0 until n / channels)
+                                mixed[i] =
                                     ((input[2 * i].toInt() + input[2 * i + 1]) / 2).toShort()
-                                }
-                        if (!packet(resampler.convert(mono, n / channels))) break
+                        if (!packet(resampler.convertReusing(mixed, n / channels))) break
                     }
                 } finally {
-                    if (recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING)
-                        recorder.stop()
+                    active = null
+                    recording?.let {
+                        if (Build.VERSION.SDK_INT >= 29) recorder.unregisterAudioRecordingCallback(it)
+                    }
+                    recorder.removeOnRoutingChangedListener(routing)
+                    runCatching {
+                        if (recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING)
+                            recorder.stop()
+                    }
                     recorder.release()
                     Log.i("ListenForMic", "closed mode=${audio.mode}")
                 }

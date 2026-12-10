@@ -190,19 +190,32 @@ internal class FieldEvidence(private val app: ListenFor) {
         val interesting = rows.filter { it.kind != "below" }
         if (interesting.isEmpty()) return
         val lines = interesting.joinToString("\n", postfix = "\n") { it.json().toString() }
-        synchronized(archiveLock) {
-            root.mkdirs()
-            File(root, "session-$start.jsonl").appendText(lines)
-        }
+        journal(start, lines)
         recent.value = (interesting.asReversed() + recent.value).take(30)
     }
 
     fun measurements(start: Long, rows: List<org.json.JSONObject>) {
         if (rows.isEmpty()) return
-        synchronized(archiveLock) {
-            root.mkdirs()
-            File(root, "session-$start.jsonl").appendText(rows.joinToString("\n", postfix = "\n"))
+        journal(start, rows.joinToString("\n", postfix = "\n"))
+    }
+
+    // The journal is a diagnostic. A full disk must never end listening.
+    private fun journal(start: Long, lines: String) {
+        try {
+            synchronized(archiveLock) {
+                root.mkdirs()
+                val file = File(root, "session-$start.jsonl")
+                if (!file.exists()) prune()
+                file.appendText(lines)
+            }
+        } catch (e: IOException) {
+            android.util.Log.w("ListenForField", "could not write the journal", e)
         }
+    }
+
+    /** Motion alone is a few megabytes per listening hour, so old journals have to go. */
+    private fun prune() {
+        pruneJournals(root, System.currentTimeMillis())
     }
 
     suspend fun save(clip: FieldClip) =
@@ -304,6 +317,19 @@ internal class FieldEvidence(private val app: ListenFor) {
                             .put("input", app.listening.route.value?.input)
                     app.listening.route.value?.let { device.put("capture", it.device(app)) }
                     entry("device.json", device.toString(2))
+                    val health = app.reliability.issues()
+                    entry(
+                        "health.json",
+                        JSONObject()
+                            .put("issues", JSONArray(health.map { it.name }))
+                            .put("listening", HealthBus.health.value.listening)
+                            .put("wanted", app.reliability.wanted)
+                            .put("stopped", app.reliability.stopped?.name ?: JSONObject.NULL)
+                            .toString(2),
+                    )
+                    entry("exits.json", Crashes.exits(app).toString(2))
+                    for (report in Crashes.directory(app).listFiles().orEmpty())
+                        entry("crashes/${report.name}", report.readText())
                     for (room in app.rooms.sessions()) {
                         for (name in
                             listOf(
@@ -401,6 +427,25 @@ internal class FieldEvidence(private val app: ListenFor) {
             }
             shareArchive(app, file, "Export field test")
         }
+}
+
+internal const val JOURNAL_DAYS = 3
+internal const val JOURNAL_BYTES = 64L * 1024 * 1024
+
+/** Removes session journals older than [JOURNAL_DAYS], then the oldest beyond [JOURNAL_BYTES]. */
+internal fun pruneJournals(root: File, now: Long, maxBytes: Long = JOURNAL_BYTES) {
+    val journals =
+        root
+            .listFiles()
+            .orEmpty()
+            .filter { it.isFile && it.name.startsWith("session-") && it.name.endsWith(".jsonl") }
+            .sortedByDescending { it.lastModified() }
+    var total = 0L
+    for (file in journals) {
+        total += file.length()
+        if (total > maxBytes || now - file.lastModified() > JOURNAL_DAYS * 86_400_000L)
+            file.delete()
+    }
 }
 
 internal fun newFieldArchive(app: ListenFor, prefix: String): File {
