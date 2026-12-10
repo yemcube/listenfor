@@ -23,9 +23,7 @@ import java.util.UUID
 import kotlinx.coroutines.launch
 
 enum class Screen {
-    Welcome,
-    Microphone,
-    Notifications,
+    Setup,
     Home,
     History,
     Settings,
@@ -52,16 +50,14 @@ private val Screen.depth: Int
             Screen.Home -> 0
             Screen.History,
             Screen.Settings,
-            Screen.Welcome -> 1
+            Screen.Setup -> 1
             Screen.Teach,
-            Screen.Microphone,
             Screen.Missed,
             Screen.Masks,
             Screen.FieldTest,
             Screen.Banner -> 2
             Screen.Example,
             Screen.SelfTest,
-            Screen.Notifications,
             Screen.Alert -> 3
             Screen.Hearing,
             Screen.Profile -> 2
@@ -150,8 +146,20 @@ fun App(opened: String, clearOpen: () -> Unit) {
     var playback by remember { mutableStateOf(prefs.getString("playback", "Pause + chime")!!) }
     var sensitivity by remember { mutableIntStateOf(prefs.getInt("sensitivity", 1)) }
     var screen by rememberSaveable {
-        mutableStateOf(if (prefs.getBoolean("onboarded", false)) Screen.Home else Screen.Welcome)
+        mutableStateOf(if (prefs.getBoolean("onboarded", false)) Screen.Home else Screen.Setup)
     }
+    var setupStep by rememberSaveable {
+        mutableStateOf(
+            resumeStep(
+                prefs.getString(SETUP_STEP, null),
+                setupSteps(prefs.getBoolean("strong", false), Build.VERSION.SDK_INT),
+            )
+        )
+    }
+    // Replayed from Settings, as opposed to the first run.
+    var replay by rememberSaveable { mutableStateOf(false) }
+    // Teaching or a door check was opened from setup, and returns to it.
+    var fromSetup by rememberSaveable { mutableStateOf(false) }
     var origin by rememberSaveable { mutableStateOf(Screen.Home) }
     var missedFrom by rememberSaveable { mutableStateOf(Screen.Home) }
     var roomFolder by rememberSaveable { mutableStateOf("") }
@@ -176,15 +184,38 @@ fun App(opened: String, clearOpen: () -> Unit) {
     val settingsState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     val names by engine.profiles.names.collectAsStateWithLifecycle()
     val disabled by engine.profiles.disabled.collectAsStateWithLifecycle()
-    val records by engine.history.records.collectAsStateWithLifecycle(emptyList())
     val event by engine.presenter.active.collectAsStateWithLifecycle()
     fun go(next: Screen) {
         message = ""
         screen = next
     }
-    fun home() {
-        prefs.edit().putBoolean("onboarded", true).apply()
+    fun step(next: SetupStep) {
+        setupStep = next
+        prefs.edit().putString(SETUP_STEP, next.name).apply()
+    }
+    fun finishSetup(start: Boolean) {
+        // The step stays as it is, so the page doesn't change under the leaving animation.
+        prefs.edit().putBoolean("onboarded", true).remove(SETUP_STEP).apply()
+        fromSetup = false
         go(Screen.Home)
+        if (start && session == null) changeSession(activity, true)
+    }
+    fun strength(value: Boolean) {
+        strong = value
+        prefs.edit().putBoolean("strong", value).apply()
+    }
+    fun playWith(value: String) {
+        playback = value
+        prefs.edit().putString("playback", value).apply()
+    }
+    /** Leave a screen that setup opened. Teaching that finished moves setup on. */
+    fun backToSetup() {
+        fromSetup = false
+        if (setupStep == SetupStep.Teach && doorTaught(engine)) {
+            prefs.markStep(SetupStep.Teach, false)
+            step(stepAfter(SetupStep.Teach, setupSteps(strong, Build.VERSION.SDK_INT)))
+        }
+        go(Screen.Setup)
     }
     fun startTeach(existing: String?) {
         if (session != null) changeSession(activity, false)
@@ -215,18 +246,38 @@ fun App(opened: String, clearOpen: () -> Unit) {
         answer = value
         engine.scope.launch { engine.feedback(id, value) }
     }
+    // Where an in-app back leads, so the predictive gesture can show it underneath.
+    val under: Screen? =
+        when (screen) {
+            Screen.Home,
+            Screen.Banner,
+            Screen.Alert -> null
+            Screen.Setup -> if (replay) Screen.Settings else null
+            Screen.Teach -> origin
+            Screen.Example -> if (example == 1) Screen.Teach else null
+            Screen.Missed -> missedFrom
+            Screen.SelfTest,
+            Screen.RoomList -> Screen.FieldTest
+            Screen.RoomSetup,
+            Screen.RoomLive,
+            Screen.RoomReport -> if (fromSetup) Screen.Setup else Screen.RoomList
+            Screen.Profile -> profileFrom
+            Screen.Masks,
+            Screen.FieldTest -> Screen.Settings
+            Screen.Done -> if (fromSetup) Screen.Setup else Screen.Home
+            else -> Screen.Home
+        }
     fun back() {
         when (screen) {
             Screen.Home -> activity.finish()
-            Screen.Welcome -> home()
-            Screen.Microphone -> go(Screen.Welcome)
-            Screen.Notifications -> go(Screen.Microphone)
+            Screen.Setup -> go(Screen.Settings)
+            Screen.Done -> if (fromSetup) backToSetup() else go(Screen.Home)
             Screen.Teach -> {
                 val discarded = draft
                 engine.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
                     engine.profiles.abandon(discarded)
                 }
-                go(origin)
+                if (origin == Screen.Setup) backToSetup() else go(origin)
             }
             Screen.Example -> if (example == 1) go(Screen.Teach) else example--
             Screen.Missed -> {
@@ -239,14 +290,15 @@ fun App(opened: String, clearOpen: () -> Unit) {
             Screen.RoomList -> go(Screen.FieldTest)
             Screen.RoomSetup,
             Screen.RoomLive,
-            Screen.RoomReport -> go(Screen.RoomList)
+            Screen.RoomReport -> if (fromSetup) backToSetup() else go(Screen.RoomList)
             Screen.Profile -> go(profileFrom)
             Screen.Masks,
             Screen.FieldTest -> go(Screen.Settings)
             else -> go(Screen.Home)
         }
     }
-    val backGesture = backGesture(enabled = screen != Screen.Home, onBack = ::back)
+    // On the first run, back from the first setup step leaves the app and setup resumes next time.
+    val handlesBack = screen != Screen.Home && !(screen == Screen.Setup && !replay)
     val mic =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (teachingGrant) {
@@ -258,10 +310,8 @@ fun App(opened: String, clearOpen: () -> Unit) {
                 if (granted) changeSession(activity, true, selfTestGrant)
                 else
                     message = "Microphone access is off. Allow it in Android app settings to start."
-            } else go(Screen.Notifications)
+            }
         }
-    val notifications =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { home() }
     LaunchedEffect(event?.id, opened) {
         if (opened.startsWith("miss-")) {
             missed()
@@ -318,11 +368,13 @@ fun App(opened: String, clearOpen: () -> Unit) {
         }
     }
     CompositionLocalProvider(PaperTheme provides if (dark) Dark else Light) {
-        Box(Modifier.fillMaxSize().background(p.bg).then(backGesture)) {
+        Box(Modifier.fillMaxSize().background(p.bg)) {
             MovingPage(
                 screen,
                 depth = { it.depth },
                 alert = { it == Screen.Alert || it == Screen.Banner },
+                previous = under,
+                onBack = if (handlesBack) ::back else null,
             ) { page ->
                 Column(
                     Modifier.fillMaxSize()
@@ -336,18 +388,22 @@ fun App(opened: String, clearOpen: () -> Unit) {
                         )
                         .imePadding()
                 ) {
-                    if (page != Screen.Banner)
+                    if (page != Screen.Banner && page != Screen.Setup)
                         Header {
                             dark = !dark
                             prefs.edit().putBoolean("dark", dark).apply()
                         }
                     Box(Modifier.weight(1f)) {
                         when (page) {
-                            Screen.Home ->
+                            Screen.Home -> {
+                                val armed =
+                                    remember(names, disabled) {
+                                        names.filterNot { it in disabled }
+                                    }
                                 Home(
                                     session,
                                     engine.listening.roomLevel,
-                                    names.filterNot { it in disabled },
+                                    armed,
                                     strong,
                                     message.ifEmpty { captureError },
                                     { toggle() },
@@ -367,44 +423,55 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                         profileFrom = Screen.Home
                                         go(Screen.Profile)
                                     },
+                                    rememberCardIssues(engine, strong),
+                                    engine.listening.events,
                                 )
-                            Screen.Welcome,
-                            Screen.Microphone,
-                            Screen.Notifications ->
-                                Onboard(
-                                    page,
-                                    ::back,
-                                    {
-                                        when (page) {
-                                            Screen.Welcome -> go(Screen.Microphone)
-                                            Screen.Microphone ->
-                                                mic.launch(Manifest.permission.RECORD_AUDIO)
-                                            else ->
-                                                if (Build.VERSION.SDK_INT >= 33)
-                                                    notifications.launch(
-                                                        Manifest.permission.POST_NOTIFICATIONS
-                                                    )
-                                                else home()
-                                        }
-                                    },
-                                    {
-                                        if (page == Screen.Microphone) go(Screen.Notifications)
-                                        else home()
-                                    },
+                            }
+                            Screen.Setup ->
+                                Setup(
+                                    engine,
+                                    setupStep,
+                                    replay,
+                                    SetupChoices(strong, playback),
+                                    SetupActions(
+                                        go = ::step,
+                                        leave = ::back,
+                                        teach = {
+                                            fromSetup = true
+                                            startTeach(null)
+                                            name = "My door"
+                                            knock = true
+                                        },
+                                        room = {
+                                            fromSetup = true
+                                            go(
+                                                if (engine.rooms.progress.value != null)
+                                                    Screen.RoomLive
+                                                else Screen.RoomSetup
+                                            )
+                                        },
+                                        listen = {
+                                            if (it != (engine.listening.session.value != null))
+                                                changeSession(activity, it)
+                                        },
+                                        finish = ::finishSetup,
+                                        skipAll = {
+                                            setupSteps(strong, Build.VERSION.SDK_INT).forEach {
+                                                prefs.markStep(it, true)
+                                            }
+                                            finishSetup(false)
+                                        },
+                                        strength = ::strength,
+                                        playback = ::playWith,
+                                    ),
                                 )
                             Screen.Settings ->
                                 settingsState.SaveableStateProvider("settings") {
                                     SettingsScreen(
                                         strong,
-                                        {
-                                            strong = it
-                                            prefs.edit().putBoolean("strong", it).apply()
-                                        },
+                                        ::strength,
                                         playback,
-                                        {
-                                            playback = it
-                                            prefs.edit().putString("playback", it).apply()
-                                        },
+                                        ::playWith,
                                         sensitivity,
                                         {
                                             sensitivity = it
@@ -430,7 +497,11 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                             go(Screen.Profile)
                                         },
                                         engine::simulateKnock,
-                                        { go(Screen.Welcome) },
+                                        {
+                                            replay = true
+                                            step(SetupStep.Welcome)
+                                            go(Screen.Setup)
+                                        },
                                         { go(Screen.Masks) },
                                         { go(Screen.FieldTest) },
                                         {
@@ -499,9 +570,15 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                         }
                                     }
                                 }
-                            Screen.Done ->
-                                SoundAdded(name, { go(Screen.Hearing) }) { go(Screen.Home) }
-                            Screen.History -> HistoryScreen(records, message, ::missed)
+                            Screen.Done -> {
+                                val viaSetup = remember { fromSetup }
+                                SoundAdded(name, viaSetup, { go(Screen.Hearing) }) { back() }
+                            }
+                            Screen.History -> {
+                                val records by
+                                    engine.history.records.collectAsStateWithLifecycle(emptyList())
+                                HistoryScreen(records, message, ::missed)
+                            }
                             Screen.Missed ->
                                 MissedReview(engine, heldId, heldAt, ::back) {
                                     go(Screen.History)

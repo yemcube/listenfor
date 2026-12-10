@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
@@ -160,6 +161,17 @@ fun SettingsScreen(
             Gap(8)
             Action("Preview an alert", R.drawable.ic_play, ButtonKind.Secondary, click = preview)
         }
+        Column(Modifier.entrance()) {
+            Group("Feel")
+            Gap(8)
+            var haptics by remember { mutableStateOf(Haptics.enabled(context)) }
+            val view = LocalView.current
+            Choice("Haptics", "Gentle taps as you use the app.", haptics, true) {
+                haptics = !haptics
+                Haptics.setEnabled(context, haptics)
+                if (haptics) Haptics.play(view, Haptic.Success)
+            }
+        }
         Action(
             "Field test",
             R.drawable.ic_mic,
@@ -225,11 +237,14 @@ fun SettingsScreen(
             Gap(16)
             Label("The microphone uses battery until you stop listening.", color = p.muted)
             Gap(8)
-            Disclosure("Background listening help") {
-                Label(
-                    "In Android Settings, open Apps, then Listen For. Under battery usage, allow background activity. The wording varies by phone.",
-                    color = p.muted,
-                )
+            val allowed by rememberOnResume(Access::battery)
+            Disclosure("Background listening help", if (allowed) "Allowed" else "Not set") {
+                val guide = remember { makerGuide(Build.MANUFACTURER) }
+                Label("On ${guide.maker}:", color = p.muted)
+                guide.steps.forEachIndexed { i, step -> Label("${i + 1}. $step", color = p.muted) }
+                Action("Open settings", R.drawable.ic_settings, ButtonKind.Link, full = false) {
+                    Access.open(context, Access.appDetails(context))
+                }
             }
         }
         Column(Modifier.entrance()) {

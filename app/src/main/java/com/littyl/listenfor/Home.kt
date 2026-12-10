@@ -8,71 +8,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.util.Locale
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-
-@Composable
-fun Onboard(page: Screen, back: () -> Unit, next: () -> Unit, skip: () -> Unit) {
-    val i = listOf(Screen.Welcome, Screen.Microphone, Screen.Notifications).indexOf(page)
-    Page(
-        footer = {
-            Action(
-                listOf("Continue", "Allow microphone", "Allow notifications")[i],
-                R.drawable.ic_arrow,
-                click = next,
-            )
-            if (i > 0)
-                Action(
-                    if (i == 1) "Skip for now" else "Maybe later",
-                    style = ButtonKind.Link,
-                    click = skip,
-                )
-        }
-    ) {
-        Back("Getting started · ${i+1} of 3", back)
-        if (i == 0)
-            Door(Engraving.Idle, Modifier.fillMaxWidth().aspectRatio(400f / 199f).clip(corner))
-        else
-            Column {
-                Line()
-                Row(
-                    Modifier.padding(vertical = 22.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(18.dp),
-                ) {
-                    Glyph(if (i == 1) R.drawable.ic_mic else R.drawable.ic_bell, p.accent, 48)
-                    Label(if (i == 1) "Phone microphone" else "Notifications", 19, p.accent, true)
-                }
-                Line()
-            }
-        Title(
-            listOf("Hear your door.", "Use your phone’s mic.", "See it the moment it rings.")[i],
-            listOf(
-                "Keep your headphones on. Listen For can pick up a knock or doorbell while you watch or listen.",
-                "Sound is checked on this phone. Your headphone mic stays off, so your audio quality stays the same.",
-                "Allow notifications for a visible alert over your movie. You can also choose a short headphone chime and vibration.",
-            )[i],
-        )
-        Panel {
-            Label(
-                listOf("Ready out of the box", "Audio stays here", "You start each session")[i],
-                20,
-                bold = true,
-            )
-            Label(
-                listOf(
-                    "Knocks and doorbells are ready to use. Teach an unusual sound whenever you like.",
-                    "Free and open source. No account, internet connection or audio uploads.",
-                    "Android needs one tap to start the microphone. You can stop listening at any time.",
-                )[i],
-                color = p.muted,
-            )
-        }
-    }
-}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -90,12 +35,20 @@ fun Home(
     hearing: () -> Unit,
     room: () -> Unit,
     profile: (String) -> Unit,
+    issues: List<HealthIssue>,
+    events: Flow<SoundEvent>,
 ) {
+    val view = LocalView.current
+    var knocks by remember { mutableIntStateOf(0) }
+    LaunchedEffect(events) { events.collect { if (!it.update) knocks++ } }
+    val urgent = issues.any { it.blocking }
+    val attention = @Composable { AttentionCard(issues, toggle, teach) }
     val updating by
         androidx.compose.ui.platform.LocalContext.current.engine.doors.progress
             .collectAsStateWithLifecycle()
     val live = session != null
-    val ratio by
+    // Read while measuring, so the plate resizes without recomposing the page each frame.
+    val ratio =
         animateFloatAsState(
             if (live) 400f / 199f else 1.6f,
             if (Reduced.current) snap() else Motion.smooth(),
@@ -135,6 +88,7 @@ fun Home(
             else "Start before your movie or music.",
             56,
         )
+        if (urgent) attention()
         Column(
             Modifier.entrance()
                 .fillMaxWidth()
@@ -143,8 +97,19 @@ fun Home(
         ) {
             Door(
                 if (live) Engraving.Live else Engraving.Idle,
-                if (largeType) Modifier.fillMaxWidth().height(96.dp)
-                else Modifier.fillMaxWidth().aspectRatio(ratio),
+                (if (largeType) Modifier.fillMaxWidth().height(96.dp)
+                    else Modifier.fillMaxWidth().aspect { ratio.value })
+                    // A little delight: tap the door to see and feel a knock.
+                    .clickable(
+                        interactionSource = null,
+                        indication = null,
+                        onClickLabel = "Feel the knock alert",
+                    ) {
+                        knocks++
+                        Haptics.play(view, Haptic.Knock)
+                    }
+                    .semantics { contentDescription = "Your door" },
+                knocks,
             )
             val ink = if (live) p.ink else p.fg
             FlowRow(
@@ -171,10 +136,11 @@ fun Home(
         Action(
             if (live) "Stop listening" else "Start listening",
             if (live) R.drawable.ic_stop else R.drawable.ic_play,
-            kind = if (live) Touch.Off else Touch.On,
+            kind = if (live) Touch.ListenOff else Touch.ListenOn,
             click = toggle,
         )
         if (message.isNotEmpty()) Label(message, color = p.accent)
+        if (!urgent) attention()
         Action("Hearing check", R.drawable.ic_ear, ButtonKind.Secondary, click = hearing)
         Action("Train at your seat", R.drawable.ic_mic, ButtonKind.Secondary, click = room)
         Column(Modifier.entrance()) {
@@ -238,6 +204,14 @@ fun Home(
             Line()
         }
     }
+}
+
+/** `aspectRatio`, with the ratio read during measurement. */
+private fun Modifier.aspect(ratio: () -> Float) = layout { measurable, constraints ->
+    val width = constraints.maxWidth
+    val height = (width / ratio()).roundToInt().coerceAtMost(constraints.maxHeight)
+    val placeable = measurable.measure(Constraints.fixed(width, height))
+    layout(width, height) { placeable.place(0, 0) }
 }
 
 @Composable

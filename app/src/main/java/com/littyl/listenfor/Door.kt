@@ -62,8 +62,25 @@ private fun phase(moving: Boolean, period: Int): State<Float> {
 }
 
 @Composable
-fun Door(kind: Engraving, modifier: Modifier = Modifier.fillMaxWidth().aspectRatio(400f / 199f)) {
+fun Door(
+    kind: Engraving,
+    modifier: Modifier = Modifier.fillMaxWidth().aspectRatio(400f / 199f),
+    knocks: Int = 0,
+) {
     val dark = p.dark
+    // Rings spread from the door each time the count goes up.
+    val ripple = remember { Animatable(1f) }
+    var rung by remember { mutableIntStateOf(knocks) }
+    val reduced = Reduced.current
+    LaunchedEffect(knocks) {
+        if (knocks != rung) {
+            rung = knocks
+            if (!reduced) {
+                ripple.snapTo(0f)
+                ripple.animateTo(1f, tween(1100, easing = LinearOutSlowInEasing))
+            }
+        }
+    }
     val palette =
         when (kind) {
             Engraving.Live -> listOf(0x234BE0, 0xD1DBFF, 0x101F50, 0xFFFFFF)
@@ -119,6 +136,19 @@ fun Door(kind: Engraving, modifier: Modifier = Modifier.fillMaxWidth().aspectRat
                 drawLine(field, start, start + Offset(-30f + i * 13, 19 + i * 1.4f), .8f)
             }
             drawPath(doorway[5], arch, alpha = .45f, style = Stroke(1f))
+            val spread = ripple.value
+            if (spread < 1f)
+                repeat(3) { i ->
+                    val r = (spread * 1.4f - i * .2f).coerceIn(0f, 1f)
+                    if (r > 0f && r < 1f)
+                        drawCircle(
+                            if (kind == Engraving.Idle) arch else light,
+                            34f + r * 150f,
+                            Offset(193f, 120f),
+                            alpha = (1f - r) * .9f,
+                            style = Stroke(4f * (1f - r) + 1f),
+                        )
+                }
             if (kind == Engraving.Alert)
                 drawPath(doorway[6], light, style = Stroke(3f, cap = StrokeCap.Round))
         }

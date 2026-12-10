@@ -23,7 +23,9 @@ internal fun RoomSetupScreen(app: ListenFor, back: () -> Unit, started: () -> Un
     }
     val names by app.profiles.names.collectAsStateWithLifecycle()
     var sound by rememberSaveable { mutableStateOf("Both") }
-    var spot by rememberSaveable { mutableStateOf("Sofa") }
+    var spot by rememberSaveable {
+        mutableStateOf(app.preferences.getString("spot", "Sofa")!!)
+    }
     var distance by rememberSaveable { mutableStateOf("Next room") }
     var warning by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }

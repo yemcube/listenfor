@@ -24,10 +24,12 @@ fun channels(context: Context) {
                     setSound(null, null)
                     enableVibration(false)
                 },
-            alertChannel(GENTLE, "Gentle alerts", longArrayOf(0, 100, 90, 130)),
-            alertChannel(STRONG, "Strong alerts", longArrayOf(0, 500, 150, 700)),
+            alertChannel(GENTLE, "Gentle alerts", knockPattern),
+            alertChannel(STRONG, "Strong alerts", strongKnockPattern),
         )
     )
+    // A channel's vibration is fixed once created, so the knock-knock pattern needed new ids.
+    listOf("gentle_v2", "strong_v2").forEach(manager::deleteNotificationChannel)
 }
 
 private const val SELF_TEST = "com.littyl.listenfor.SELF_TEST"

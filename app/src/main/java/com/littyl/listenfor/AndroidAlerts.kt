@@ -12,8 +12,8 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-internal const val GENTLE = "gentle_v2"
-internal const val STRONG = "strong_v2"
+internal const val GENTLE = "gentle_v3"
+internal const val STRONG = "strong_v3"
 internal const val OPEN_ALERT = "com.littyl.listenfor.OPEN_ALERT"
 private const val ALERT_ID = 102
 
@@ -51,8 +51,11 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
         } else {
             dismiss()
             val playback = app.preferences.getString("playback", "Pause + chime")
-            if (event.headsUp) playChime(tickPcm)
-            else if (strong || playback != "Vibrate only") {
+            if (event.headsUp) {
+                playChime(tickPcm)
+                // The heads-up notification is silent, so the soft tick is felt from here.
+                Haptics.alert(app, Haptic.MaybeTick)
+            } else if (strong || playback != "Vibrate only") {
                 val gain =
                     if (!strong && playback == "Lower volume + chime")
                         AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
@@ -156,6 +159,27 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
                 "ListenForAlert",
                 "posted ${event.name} tier=${if(event.headsUp) "heads-up" else "alert"} fullScreen=$full focus=${focus != null} uptime=${SystemClock.elapsedRealtime()}",
             )
+    }
+
+    /** Sound out an alert without posting one, so setup can let the user hear it. */
+    internal fun preview(
+        headsUp: Boolean,
+        playback: String = app.preferences.getString("playback", "Pause + chime")!!,
+    ) {
+        if (current.value != null) return
+        if (headsUp) return playChime(tickPcm)
+        if (playback == "Vibrate only") return
+        val gain =
+            if (playback == "Lower volume + chime")
+                AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+            else AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+        val request = AudioFocusRequest.Builder(gain).setAudioAttributes(attributes).build()
+        if (audio.requestAudioFocus(request) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
+        playChime()
+        app.scope.launch {
+            delay(1500)
+            audio.abandonAudioFocusRequest(request)
+        }
     }
 
     internal fun playClip(id: String) {
