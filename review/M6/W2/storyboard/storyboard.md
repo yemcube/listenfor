@@ -15,7 +15,7 @@ First run, replayable from **Settings → Getting started**. One idea per screen
 | 7b | Full screen (only with Strong, Android 14+) | Show it over the lock screen. | "Android asks for this separately. Without it, a strong alert is only a notification." Live status → **Open settings**. Picture: an alert filling a lock screen. | Skip → "Full-screen alerts are off" |
 | 8 | Background | Keep listening, screen off. | "Phones close background apps to save battery. This stops yours closing Listen For mid-film." Numbered steps for the phone's maker (Samsung, Xiaomi, OnePlus, Oppo, Realme, Vivo, Huawei, Pixel, other). Status updates on return → **Open settings**. Picture: a phone with its screen dark and rings carrying on. | Skip → "Your phone may stop listening" |
 | 9 | Try it | Try it now. | "Put the phone down. Knock twice on a door or wall nearby, without touching the phone." → **Start listening**. Live room rings; two dots fill as each knock is heard, each with a light tick. Something else: "I heard something, but not a knock. Try a bit firmer." Success: burst, success haptic, "Heard your knock." and which sound matched (built-in, doorbell or your own). The alert is labelled **Test**: nothing is paused, ducked or written to History. | Skip |
-| 10 | Done | You're all set. | Checklist (Microphone, Notifications, Your door sound, Background) with "Later" on what's left. "While the mic is on, a 'Listening' notification stays. Tap Stop there any time." → **Start listening** / Not now | — |
+| 10 | Done | You're all set. | Checklist (Microphone, Notifications, Your door sound, Background) with "Later" on what's left. "You can lock the phone and put it face-down while it listens." · "While the mic is on, a 'Listening' notification stays. Tap Stop there any time." → **Start listening** / Not now | — |
 
 ## Changes from the suggested flow
 
@@ -31,3 +31,4 @@ First run, replayable from **Settings → Getting started**. One idea per screen
 - `13-history-after-try-it` is History after a successful Try it: empty.
 - `02b` is the microphone step once allowed; `09s`, `10s`, `11s` show the counter with Strong alerts on (11 steps).
 - `12-home-reminders` is Home after skipping setup: the "needs attention" card, with the headline no longer claiming to be ready.
+- `14` to `19` are after setup: Home with the last alert, the first listening notification, History with "No reply yet", the alert as a notification and as a screen with nothing playing (**Done**, not Resume), and the card after listening stopped (a frame from its UI test). These were taken by hand with real injected knocks, not by the script.

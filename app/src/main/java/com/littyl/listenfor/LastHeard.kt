@@ -9,7 +9,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 
 internal const val LAST_HEARD_MS = 12 * 60 * 60 * 1000L
@@ -32,7 +34,10 @@ internal fun heardTitle(entry: Entry) =
 @Composable
 internal fun LastHeard() {
     val app = LocalContext.current.engine
-    val records by app.history.records.collectAsStateWithLifecycle(emptyList())
+    // Decoded off the main thread, delivered on it.
+    val saved = remember(app) { app.history.records.flowOn(Dispatchers.Default) }
+    val records by
+        saved.collectAsStateWithLifecycle(emptyList(), context = Dispatchers.Main.immediate)
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { now = System.currentTimeMillis() }
     val entry = lastHeard(records, now) ?: return

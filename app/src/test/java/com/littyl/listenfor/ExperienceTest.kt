@@ -180,6 +180,8 @@ class ExperienceTest {
         assertEquals("The sound has stopped", alertDetail(ended, interrupted = true))
         assertEquals("Doorbell", alertDetail(ended, interrupted = false))
         assertEquals("Still hearing it…", alertDetail(ended.copy(stillHearing = true), false))
+        assertEquals("Resume", closeLabel(interrupted = true))
+        assertEquals("Done", closeLabel(interrupted = false))
     }
 
     @Test

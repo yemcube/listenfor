@@ -1,2 +1,2 @@
-W2 done 2026-12-10 17:48
-See STATUS.md. Waiting on the boss to check the motion. Under-1% jank target not met.
+W2 done 2026-12-10 19:30, second review round
+See STATUS.md. Jank is still over 5% on Hearing check and Train at your seat.

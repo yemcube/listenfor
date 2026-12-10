@@ -55,7 +55,8 @@ class NotificationTest {
                     }
                     assertEquals(if (useStrong) STRONG else GENTLE, notice.channelId)
                     assertEquals(
-                        listOf("Open", "Not a knock", "Resume"),
+                        // Nothing is playing in a test, so there is nothing to resume.
+                        listOf("Open", "Not a knock", "Done"),
                         notice.actions.map { it.title.toString() },
                     )
                     assertEquals(

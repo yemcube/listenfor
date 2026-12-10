@@ -17,11 +17,45 @@ Branch `claude/m6-experience-3e59f5`, with `master` merged in. Everything below 
 
 ## Second review round
 
-1. "The sound has stopped", "Movie paused" and "Media keeps playing" now appear only when something was playing and the alert really paused or lowered it.
-2. The Done step and the first listening notification say the phone can be locked and put face-down. Home keeps the last alert ("Knock at 3:05 · Right?") with Yes / Not a knock until answered or 12 hours old. History says "No reply yet".
-3. Listening screen: see *Listening CPU* below.
-4. Jank by GPU mode: see *Frame timing* below.
-5. When listening stops by itself, the card's headline is the reason, with Resume and Dismiss (`changeSession(context, false)`, which also clears the message). The reason comes from W1's code, so end to end it works only after the merge; the screen side has a UI test.
+1. **Playback wording.** "The sound has stopped", "Movie paused", "Media keeps playing" and the **Resume** button now appear only when something was playing and the alert really paused or lowered it. Otherwise the button says **Done** and nothing mentions playback. Our own chime doesn't count as something playing (`storyboard/light-17*`, `light-18*`).
+2. **First use.** The Done step and the first listening notification say the phone can be locked and put face-down (`light-11*`, `light-15*`). Home keeps the last alert ("Knock at 6:54 PM · Right?") with Yes / Not a knock until answered or 12 hours old (`light-14*`). History says "No reply yet" (`light-16*`).
+3. **Listening screen CPU:** below.
+4. **Jank by GPU mode:** below. Still over 5%.
+5. **Stop reason.** The card's headline is the reason, with Resume and Dismiss; Dismiss calls `changeSession(context, false)` and clears the message (`light-19-stopped-card.png`, from the UI test). The reason itself comes from W1's code, so a real stop shows it only after the merge.
+
+## Listening CPU (item 3)
+
+CPU seconds per listening hour, benchmark builds, 120 s windows, recorded room noise into the mic (`cpu/measure.sh`, `cpu/results.txt`):
+
+| | Screen off / app hidden | Listening screen showing | Ratio |
+|---|---|---|---|
+| Before | 1781 | 4820 | 2.7× |
+| After | 1822 | 2083 | **1.14×** |
+
+- Target was 1.5× or less. This branch doesn't have W1's faster detector. If the screen's extra 261 CPU s stays the same on the merged build (background about 880), the ratio would be about 1.3×. That is an estimate, not a measurement.
+- How: level meter and breathing arches tick 20 times a second, only while the app is visible; the arches are cached textures that only change opacity and size.
+- Screen off: 0 frames drawn in 20 s (`cpu/screen-off.txt`).
+- The first "after" run in `results.txt` had the mic at 2.13× real time, so it is marked unusable; `after2` is the number above.
+
+## Frame timing (item 4): still over 5%
+
+Janky frames, four open/close cycles each, same script and benchmark builds:
+
+| Renderer | Hearing check | Train at your seat |
+|---|---|---|
+| Intel host GPU, before this round | 16.5% | 13.6% |
+| Intel host GPU | 17.7% | 14.8% (before the first-frame change) |
+| NVIDIA RTX 3050, before the change | 16.9% | 14.0% |
+| NVIDIA RTX 3050, final build, run 1 | 16.6% | 15.9% |
+| NVIDIA RTX 3050, final build, run 2 | 15.9% | 14.5% |
+| Software (SwiftShader) | 91.5% | 92.0% |
+
+- **Earlier numbers called "host GPU" were the Intel GPU.** `-gpu host` renders GLES on Intel on this laptop. NVIDIA needs `__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json` (check `emulator.log`).
+- Load was 9 to 11 for the earlier runs and about 2 for the two final ones; the percentage barely moved.
+- Of 19 to 20 late frames in each final dump, 2 to 5 had over 8 ms of the app's own work (`jank/late-frames.txt`). The others wait on GPU issue and buffer swap.
+- Software mode can't keep up at all (about 110 ms a frame, 35 to 40 ms of it in the swap), so it says nothing about a phone.
+- First-frame work: on Train at your seat the voice engine now starts after the page has arrived and the audio-route query no longer runs on every recomposition. Repeat opens went from 18 to 26 ms of app work to 4 to 7 ms. The overall percentage didn't move. Hearing check has nothing heavy to defer. The heaviest app frame left is Home being rebuilt on Back, 20 to 37 ms.
+- **Listening, still:** the Intel and NVIDIA runs count about 98% of frames as janky, up from 0.15%. A lone frame at 20 fps gets a 16.7 ms deadline and finishes at about 17.0 ms, nearly all of it the emulator's swap; at 60 fps the queue gave each frame 50 ms. Each frame is done long before the next tick. Not checked on a phone.
 
 ## Bugs fixed along the way
 
@@ -31,23 +65,16 @@ Branch `claude/m6-experience-3e59f5`, with `master` merged in. Everything below 
 - UI tests could not run on Android 17 (Espresso updated to 3.7.0).
 - Audit F4, F9 (screen side), F10, F11, F12.
 
-## Frame timing: the under-1% target is not met
+## Frame timing, first round (Intel host GPU)
 
-Same script, same emulator, benchmark builds, other workers running (load 5 to 12). Janky frames:
-
-| Journey | Before | After |
+| Journey | Baseline | After round one |
 |---|---|---|
 | Tab switching | 8.9% | 3.4% |
-| Hearing check open/close | 15.2% | 16.5% |
-| Train at your seat open/close | 10.6% (69 frames) | 13.6% (30 frames) |
 | Teach a sound open/close | 3.8% | 4.2% |
 | Home scroll | 3.2% | 3.2% |
 | Settings scroll | 2.7% | 2.6% |
-| Listening, still | 0.15% | 0.15% |
 
-- **F3 is only partly fixed.** Tabs improved; opening Hearing check did not.
-- The seat percentages are not comparable: the old build goes back through three more screens, which adds many cheap frames. Late frames fell from 69 to 30.
-- In late frames the app's own work (input, animation, layout, record) is about 1 to 3 ms. The time is in GPU issue and buffer swap, about 15 ms of a 16.7 ms budget on this emulator (`jank/after/*.txt`). A real phone is needed to say whether any of it is visible.
+The under-1% target is not met, and F3 is only partly fixed.
 
 ## Accessibility, motion, haptics
 
@@ -60,7 +87,7 @@ Same script, same emulator, benchmark builds, other workers running (load 5 to 1
 ## Tests
 
 - JVM unit tests pass.
-- UI tests: 24 pass (`tests/instrumentation-api37.txt`), plus the denied-permissions run (`tests/instrumentation-denied.txt`).
+- UI tests: 26 pass (`tests/instrumentation-api37.txt`), plus the denied-permissions run (`tests/instrumentation-denied.txt`).
 - Resume after the process is killed: `tests/process-death.txt`.
 
 ## Recordings
@@ -71,13 +98,14 @@ Same script, same emulator, benchmark builds, other workers running (load 5 to 1
 ## For the merge
 
 - `AndroidSurfaces.kt`: W1 moved the listening notification into `notification(selfTest)`. Keep W1's version and add, at the end of its builder, `.apply { if (!recording && pause == null && warning == null && engine.rooms.progress.value == null && lockHint) setContentText(LOCK_HINT) }`, with the `lockHint`, `TOLD_LOCK` and `LOCK_HINT` lines from this branch.
-- `AndroidAlerts.kt`: this branch adds `playing`, `interrupted` and `alertDetail`; W1 changes the focus listener and `playChime`. Keep both.
-
+- `AndroidAlerts.kt`: this branch adds `playing`, `interrupted`, `alertDetail`, `closeLabel` and `chimeUntil`; W1 changes the focus listener and wraps `playChime` in try/catch. Keep both, with the `chimeUntil = …` line inside W1's try, after `track.play()`.
+- `NotificationTest.kt` now expects "Done", not "Resume", when nothing is playing.
 - `MotionSamples.kt` now ignores samples during a Try it tick (`Haptics.shakingFrom/shakingUntil`). W1 may have edited the same file.
 - `Foundation.kt` has a `rehearsing` flag that keeps Try it events out of History.
 - `app/build.gradle.kts` gains a `benchmark` build type signed with the debug key. Release signing is untouched.
 
 ## Left, not done
 
-- A real alert says "The sound has stopped" even when nothing was playing. Only the Try it alert was changed.
-- From the audit's first-use notes: nothing says you can lock the phone; Home shows no "knock at 3:05" after an alert; History rows read "Unanswered".
+- Jank is over 5% on both screens on every renderer here. A real phone is needed.
+- Nothing was run with a film actually playing, so "paused" wording after a real pause is covered by the unit test and the code only.
+- The merged CPU ratio is estimated.

@@ -22,9 +22,12 @@ internal fun RoomSetupScreen(
     from: String = "Room checks",
 ) {
     val ctx = LocalContext.current
-    DisposableEffect(app) {
+    DisposableEffect(app) { onDispose { app.rooms.leaveSetup() } }
+    // Starting the voice engine waits until the page has arrived, so it opens smoothly.
+    // A Room check started sooner makes its own.
+    LaunchedEffect(app) {
+        delay(450)
         app.rooms.prepareVoice()
-        onDispose { app.rooms.leaveSetup() }
     }
     val names by app.profiles.names.collectAsStateWithLifecycle()
     var sound by rememberSaveable { mutableStateOf("Both") }
@@ -34,8 +37,9 @@ internal fun RoomSetupScreen(
     var distance by rememberSaveable { mutableStateOf("Next room") }
     var warning by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
+    val first = remember { headphoneKind(app) }
     val phones by
-        produceState(headphoneKind(app)) {
+        produceState(first) {
             while (true) {
                 value = headphoneKind(app)
                 delay(1000)

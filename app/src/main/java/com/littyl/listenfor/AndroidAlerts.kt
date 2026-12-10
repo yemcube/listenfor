@@ -34,6 +34,9 @@ internal fun alertDetail(event: SoundEvent, interrupted: Boolean) =
         else -> event.name
     }
 
+/** There is only something to resume if the alert paused or lowered it. */
+internal fun closeLabel(interrupted: Boolean) = if (interrupted) "Resume" else "Done"
+
 class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
     private val manager = app.getSystemService(NotificationManager::class.java)
     private val audio = app.getSystemService(AudioManager::class.java)
@@ -41,6 +44,9 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
     override val active = current.asStateFlow()
     private var focus: AudioFocusRequest? = null
     private var chime: AudioTrack? = null
+
+    /** Until then, whatever Android says is playing may only be our own sound. */
+    private var chimeUntil = 0L
     private var timeout: Job? = null
     private val attributes =
         AudioAttributes.Builder()
@@ -69,7 +75,9 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
             // An alert that replaces another keeps what the first one paused.
             val carried = focus != null && interrupted
             dismiss()
-            playing = carried || audio.isMusicActive
+            playing =
+                carried ||
+                    if (SystemClock.uptimeMillis() < chimeUntil) playing else audio.isMusicActive
             interrupted = false
             val playback = app.preferences.getString("playback", "Pause + chime")
             if (event.headsUp) {
@@ -149,7 +157,7 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
                 .addAction(
                     Notification.Action.Builder(
                             null,
-                            if (event.headsUp) "Play what it heard" else "Resume",
+                            if (event.headsUp) "Play what it heard" else closeLabel(interrupted),
                             action(if (event.headsUp) "Play" else "Resume"),
                         )
                         .build()
@@ -257,6 +265,7 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
                 .build()
         chime?.release()
         chime = track
+        chimeUntil = SystemClock.uptimeMillis() + pcm.size * 1000L / rate + 1000
         track.write(pcm, 0, pcm.size)
         track.play()
     }

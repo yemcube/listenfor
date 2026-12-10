@@ -1,0 +1,5 @@
+Late frames in the last 120 frames of each dump, and how many of them had over 8 ms of the app's own UI-thread work
+gpu-nvidia-final-1 hearing: 19 late of 120; 2 with over 8 ms of app work
+gpu-nvidia-final-1 seat: 20 late of 120; 5 with over 8 ms of app work
+gpu-nvidia-final-2 hearing: 19 late of 120; 2 with over 8 ms of app work
+gpu-nvidia-final-2 seat: 19 late of 120; 2 with over 8 ms of app work

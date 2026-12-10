@@ -1,7 +1,7 @@
 
 com.littyl.listenfor.SetupDeniedTest:.
 
-Time: 14.101
+Time: 8.502
 
 OK (1 test)
 

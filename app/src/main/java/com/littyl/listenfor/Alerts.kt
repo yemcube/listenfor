@@ -190,7 +190,12 @@ fun Alert(
                     ) {
                         feedback("No")
                     }
-                    Action("Resume", R.drawable.ic_play, ButtonKind.Link, click = resume)
+                    Action(
+                        closeLabel(interrupted),
+                        R.drawable.ic_play.takeIf { interrupted },
+                        ButtonKind.Link,
+                        click = resume,
+                    )
                 }
             },
         ) {

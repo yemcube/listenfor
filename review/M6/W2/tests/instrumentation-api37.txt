@@ -1,7 +1,7 @@
 
 com.littyl.listenfor.ConformanceTest:..
 com.littyl.listenfor.FieldDiagnosticsTest:.
-com.littyl.listenfor.HealthCardTest:....
+com.littyl.listenfor.HealthCardTest:......
 com.littyl.listenfor.MicProbe:
 com.littyl.listenfor.MicProbe:
 com.littyl.listenfor.NotificationTest:.
@@ -12,8 +12,8 @@ com.littyl.listenfor.SetupGrantedTest:......
 com.littyl.listenfor.SpotCalibrationTest:.
 listenfor.v51.DoorParityTest:..
 
-Time: 77.408
+Time: 45.381
 
-OK (24 tests)
+OK (26 tests)
 
 
