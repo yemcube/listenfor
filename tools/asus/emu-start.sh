@@ -47,7 +47,7 @@ else
     [ -n "$XAUTHORITY" ] && export XAUTHORITY
   fi
   # No host audio at all. The PulseAudio backend leaked file descriptors in the desktop's
-  # pipewire-pulse until it ran out, and then fed the guest audio faster than real time.
+  # pipewire-pulse until the desktop sound server ran out.
   QEMU_AUDIO_DRV=none \
   setsid nohup "${LF_EMULATOR:-emulator}" -avd "$avd" -port "$port" -memory 2048 \
     -qt-hide-window -no-boot-anim -no-snapshot -allow-host-audio -gpu "$gpu" \
