@@ -44,7 +44,9 @@ class LazyFrontEndTest {
         // The generic head is not under test; one zero layer of its input width stands in.
         val head = Layer(Array(2 * Signatures.BINS + 6) { DoubleArray(1) }, DoubleArray(1))
         val detector = Detector(mapOf("bell" to profile), listOf(head))
-        for (start in 0 until x.size - 2560 step 2560)
+        // Starting 320 samples in puts every later packet end just short of the next result.
+        detector.push(x.copyOfRange(0, 320))
+        for (start in 320 until x.size - 2560 step 2560)
             detector.push(x.copyOfRange(start, start + 2560))
     }
 }
