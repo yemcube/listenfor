@@ -41,7 +41,9 @@ class LazyFrontEndTest {
         val x = audio(6)
         val profile =
             Trainer.train(List(3) { audio(2) }, "tonal", "landmark-wave", .45)
-        val detector = Detector(mapOf("bell" to profile), emptyList())
+        // The generic head is not under test; one zero layer of its input width stands in.
+        val head = Layer(Array(2 * Signatures.BINS + 6) { DoubleArray(1) }, DoubleArray(1))
+        val detector = Detector(mapOf("bell" to profile), listOf(head))
         for (start in 0 until x.size - 2560 step 2560)
             detector.push(x.copyOfRange(start, start + 2560))
     }
