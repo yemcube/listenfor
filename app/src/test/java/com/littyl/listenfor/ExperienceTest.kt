@@ -159,4 +159,37 @@ class ExperienceTest {
             assertTrue(doorShift(h.toFloat(), down) <= 0f)
         }
     }
+
+    private fun heard(at: Long, answer: String = "Unanswered", held: Int = -1) =
+        Entry("id$at", "Knock", at, answer, heldSeconds = held)
+
+    @Test
+    fun theLastAlertStaysOnHomeUntilAnsweredOrTwelveHoursOld() {
+        val now = 100 * LAST_HEARD_MS
+        assertEquals("id${now - 5}", lastHeard(listOf(heard(now - 9), heard(now - 5)), now)?.id)
+        // Once the newest is answered, an older one doesn't come back.
+        assertNull(lastHeard(listOf(heard(now - 9), heard(now - 5, "Yes")), now))
+        assertNull(lastHeard(listOf(heard(now - LAST_HEARD_MS)), now))
+        // Saved missed sounds are not alerts.
+        assertNull(lastHeard(listOf(heard(now - 5, held = 8)), now))
+    }
+
+    @Test
+    fun theSoundIsOnlySaidToHaveStoppedAfterSomethingWasPaused() {
+        val ended = SoundEvent("Doorbell", 1, stillHearing = false, update = true)
+        assertEquals("The sound has stopped", alertDetail(ended, interrupted = true))
+        assertEquals("Doorbell", alertDetail(ended, interrupted = false))
+        assertEquals("Still hearing it…", alertDetail(ended.copy(stillHearing = true), false))
+    }
+
+    @Test
+    fun theStopReasonIsTheCardsHeadline() {
+        val text = issueText(HealthIssue.StoppedBySystem, "Phone restarted. Tap Start listening.")
+        assertEquals("Phone restarted", text.title)
+        assertEquals("Resume", text.fix)
+        assertEquals(
+            "Listening stopped",
+            issueText(HealthIssue.StoppedBySystem, "Could not save alert history.").title,
+        )
+    }
 }

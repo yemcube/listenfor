@@ -877,6 +877,11 @@ private fun DoneStep(app: ListenFor, actions: SetupActions) {
         if (!mic || !notify || !taught || !battery)
             Label("Anything left shows on Home, ready when you are.", 14, p.muted, mod = Modifier.entrance())
         Label(
+            "You can lock the phone and put it face-down while it listens.",
+            15,
+            mod = Modifier.entrance(),
+        )
+        Label(
             "While the mic is on, a “Listening” notification stays. Tap Stop there any time.",
             15,
             p.muted,

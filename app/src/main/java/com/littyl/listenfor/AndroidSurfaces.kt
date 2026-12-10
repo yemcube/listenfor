@@ -62,8 +62,18 @@ fun changeSession(context: Context, start: Boolean, selfTest: Boolean = false) {
     }
 }
 
+private const val TOLD_LOCK = "told-lock"
+internal const val LOCK_HINT = "You can lock the phone and put it face-down"
+
 class SessionService : Service() {
     private var deadline: Job? = null
+
+    /** The first listening notification ever says the phone can be locked, for that session. */
+    private val lockHint by lazy {
+        val first = !engine.preferences.getBoolean(TOLD_LOCK, false)
+        if (first) engine.preferences.edit().putBoolean(TOLD_LOCK, true).apply()
+        first
+    }
 
     override fun onBind(intent: Intent?) = null
 
@@ -122,6 +132,8 @@ class SessionService : Service() {
                 .apply {
                     if (Build.VERSION.SDK_INT >= 31)
                         setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+                    if (!recording && engine.rooms.progress.value == null && lockHint)
+                        setContentText(LOCK_HINT)
                 }
                 .build()
         try {

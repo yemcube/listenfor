@@ -5,6 +5,7 @@ package com.littyl.listenfor
 import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.*
@@ -21,13 +22,22 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.InfiniteAnimationPolicy
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 object Motion {
@@ -282,4 +292,51 @@ fun <T> MovingPage(
             }
         }
     }
+}
+
+/** Ambient motion ticks this often. Slow breathing and a level meter need no more. */
+private const val BEAT_MS = 50L
+
+/** Run [tick] on the shared beat, so separate ambient things redraw in the same frame. */
+private suspend fun everyBeat(tick: () -> Unit) {
+    suspend fun run(): Nothing {
+        while (true) {
+            tick()
+            delay(BEAT_MS - SystemClock.uptimeMillis() % BEAT_MS)
+        }
+    }
+    // Tests cancel endless animations through this policy; honour it like Compose's own do.
+    currentCoroutineContext()[InfiniteAnimationPolicy]?.onInfiniteOperation { run() } ?: run()
+}
+
+/** A 0 to 1 phase for slow, endless motion. Still when not visible or with animations removed. */
+@Composable
+internal fun ambient(moving: Boolean, period: Int): State<Float> {
+    val phase = remember { mutableFloatStateOf(0f) }
+    val owner = LocalLifecycleOwner.current
+    val on = moving && !Reduced.current
+    LaunchedEffect(on, owner) {
+        if (!on) phase.floatValue = 0f
+        else
+            owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                everyBeat { phase.floatValue = SystemClock.uptimeMillis() % period / period.toFloat() }
+            }
+    }
+    return phase
+}
+
+/** The room level for a meter, read on the beat and passed on only when it visibly changes. */
+@Composable
+internal fun rememberLevel(level: Flow<Float>, start: Float): State<Float> {
+    val shown = remember { mutableFloatStateOf((level as? StateFlow<Float>)?.value ?: start) }
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(level, owner) {
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            var latest = shown.floatValue
+            val live = level as? StateFlow<Float>
+            if (live == null) launch { level.collect { latest = it } }
+            everyBeat { shown.floatValue = ((live?.value ?: latest) * 48).roundToInt() / 48f }
+        }
+    }
+    return shown
 }

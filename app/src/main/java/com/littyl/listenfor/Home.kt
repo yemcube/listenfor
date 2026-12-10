@@ -42,6 +42,8 @@ fun Home(
     var knocks by remember { mutableIntStateOf(0) }
     LaunchedEffect(events) { events.collect { if (!it.update) knocks++ } }
     val urgent = issues.any { it.blocking }
+    // Stopped is the one problem with nothing to repair: it only needs starting again.
+    val stopped = issues.filter { it.blocking } == listOf(HealthIssue.StoppedBySystem)
     val attention = @Composable { AttentionCard(issues, toggle, teach) }
     val updating by
         androidx.compose.ui.platform.LocalContext.current.engine.doors.progress
@@ -87,11 +89,13 @@ fun Home(
             when {
                 updating.isNotEmpty() -> updating
                 // Never claim to be ready or listening while something stops it.
+                stopped && !live -> "Stopped listening."
                 urgent -> if (live) "Can’t hear right now." else "Not ready yet."
                 live -> "Listening."
                 else -> "Ready to listen."
             },
             when {
+                stopped && !live -> "Resume when you’re ready."
                 urgent -> "Fix this and you’re set."
                 live -> "Your phone is listening for your sounds."
                 else -> "Start before your movie or music."
@@ -145,8 +149,7 @@ fun Home(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (live) {
-                        val envelope =
-                            if (Reduced.current) null else level.collectAsStateWithLifecycle(1f)
+                        val envelope = if (Reduced.current) null else rememberLevel(level, 1f)
                         Meter(false, SampleQuality.Good, ink) { envelope?.value ?: 1f }
                     } else Glyph(R.drawable.ic_mic, ink, 20)
                     Label(if (live) "Room level" else "Phone microphone", 14, ink)
@@ -155,7 +158,10 @@ fun Home(
             }
         }
         if (!compactHeight) listenButton()
-        if (message.isNotEmpty()) Label(message, color = p.accent)
+        // The card already says why it stopped.
+        val said = HealthIssue.StoppedBySystem in issues && message.endsWith(STOP_HINT)
+        if (message.isNotEmpty() && !said) Label(message, color = p.accent)
+        LastHeard()
         if (!urgent) attention()
         Action("Hearing check", R.drawable.ic_ear, ButtonKind.Secondary, click = hearing)
         Action("Train at your seat", R.drawable.ic_mic, ButtonKind.Secondary, click = room)

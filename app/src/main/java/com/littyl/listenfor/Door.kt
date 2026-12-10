@@ -49,16 +49,9 @@ private val arches =
         }
     }
 
-@Composable
-private fun phase(moving: Boolean, period: Int): State<Float> {
-    if (!moving || Reduced.current) return remember { mutableFloatStateOf(0f) }
-    return rememberInfiniteTransition(label = "engraving")
-        .animateFloat(
-            0f,
-            1f,
-            infiniteRepeatable(tween(period, easing = LinearEasing)),
-            label = "phase",
-        )
+/** Kept as a texture and redrawn only when its own contents change. */
+private fun Modifier.cached() = graphicsLayer {
+    compositingStrategy = CompositingStrategy.Offscreen
 }
 
 @Composable
@@ -98,10 +91,9 @@ fun Door(
             )
         }
     val moving = kind == Engraving.Live && !Reduced.current
-    val pulse = phase(moving, 4800)
-    Canvas(modifier.clipToBounds()) {
-        val (field, arch, leaf, light) = colors.map { it.value }
-        drawRect(field)
+    val pulse = ambient(moving, 4800)
+    // The art is 400 x 199 and each layer places it the same way.
+    fun DrawScope.placed(art: DrawScope.() -> Unit) =
         withTransform({
             if (kind == Engraving.Alert) {
                 val zoom = max(size.width / 400f, size.height / 199f)
@@ -114,56 +106,71 @@ fun Door(
                 translate(0f, doorShift(size.height, down))
                 scale(across, down, Offset.Zero)
             }
-        }) {
-            arches.forEachIndexed { i, path ->
-                val animated = moving && i % 4 == 0
-                val t =
-                    if (animated) (.5 - .5 * cos(2 * PI * (pulse.value + i * .19 / 4.8))).toFloat()
-                    else 0f
-                val opacity = if (animated) .28f + .63f * t else .24f + i * .016f
-                scale(if (animated) .98f + .045f * t else 1f, Offset(194f, 167f)) {
-                    drawPath(
-                        path,
-                        arch,
-                        alpha = opacity,
-                        style = Stroke(if (i % 4 == 0) 2f else 1f),
-                    )
-                }
-            }
-            drawPath(doorway[0], light)
-            drawPath(doorway[0], leaf, style = Stroke(3f))
-            drawPath(doorway[1], leaf)
-            drawPath(doorway[2], field, style = Stroke(1f))
-            drawPath(doorway[3], field, style = Stroke(1f))
-            drawCircle(light, 2.7f, Offset(197f, 141f))
-            drawPath(doorway[4], light)
-            repeat(8) { i ->
-                val start = Offset(210 + i * 2.7f, 180 - i * 1.4f)
-                drawLine(field, start, start + Offset(-30f + i * 13, 19 + i * 1.4f), .8f)
-            }
-            drawPath(doorway[5], arch, alpha = .45f, style = Stroke(1f))
-            val spread = ripple.value
-            if (spread < 1f)
-                repeat(3) { i ->
-                    val r = (spread * 1.4f - i * .2f).coerceIn(0f, 1f)
-                    if (r > 0f && r < 1f)
-                        drawCircle(
-                            if (kind == Engraving.Idle) arch else light,
-                            34f + r * 150f,
-                            Offset(193f, 120f),
-                            alpha = (1f - r) * .9f,
-                            style = Stroke(4f * (1f - r) + 1f),
-                        )
-                }
-            if (kind == Engraving.Alert)
-                drawPath(doorway[6], light, style = Stroke(3f, cap = StrokeCap.Round))
+        }, art)
+    fun DrawScope.arch(i: Int, path: Path) {
+        val animated = moving && i % 4 == 0
+        val t =
+            if (animated) (.5 - .5 * cos(2 * PI * (pulse.value + i * .19 / 4.8))).toFloat() else 0f
+        val opacity = if (animated) .28f + .63f * t else .24f + i * .016f
+        scale(if (animated) .98f + .045f * t else 1f, Offset(194f, 167f)) {
+            drawPath(path, colors[1].value, alpha = opacity, style = Stroke(if (i % 4 == 0) 2f else 1f))
         }
     }
+    fun DrawScope.front() {
+        val (field, arch, leaf, light) = colors.map { it.value }
+        drawPath(doorway[0], light)
+        drawPath(doorway[0], leaf, style = Stroke(3f))
+        drawPath(doorway[1], leaf)
+        drawPath(doorway[2], field, style = Stroke(1f))
+        drawPath(doorway[3], field, style = Stroke(1f))
+        drawCircle(light, 2.7f, Offset(197f, 141f))
+        drawPath(doorway[4], light)
+        repeat(8) { i ->
+            val start = Offset(210 + i * 2.7f, 180 - i * 1.4f)
+            drawLine(field, start, start + Offset(-30f + i * 13, 19 + i * 1.4f), .8f)
+        }
+        drawPath(doorway[5], arch, alpha = .45f, style = Stroke(1f))
+        val spread = ripple.value
+        if (spread < 1f)
+            repeat(3) { i ->
+                val r = (spread * 1.4f - i * .2f).coerceIn(0f, 1f)
+                if (r > 0f && r < 1f)
+                    drawCircle(
+                        if (kind == Engraving.Idle) arch else light,
+                        34f + r * 150f,
+                        Offset(193f, 120f),
+                        alpha = (1f - r) * .9f,
+                        style = Stroke(4f * (1f - r) + 1f),
+                    )
+            }
+        if (kind == Engraving.Alert)
+            drawPath(doorway[6], light, style = Stroke(3f, cap = StrokeCap.Round))
+    }
+    if (!moving)
+        Canvas(modifier.clipToBounds()) {
+            drawRect(colors[0].value)
+            placed {
+                arches.forEachIndexed { i, path -> arch(i, path) }
+                front()
+            }
+        }
+    else
+        // Only the breathing arches redraw. The rest is cached, so a tick costs six strokes.
+        Box(modifier.clipToBounds()) {
+            Canvas(Modifier.fillMaxSize().cached()) {
+                drawRect(colors[0].value)
+                placed { arches.forEachIndexed { i, path -> if (i % 4 != 0) arch(i, path) } }
+            }
+            Canvas(Modifier.fillMaxSize()) {
+                placed { arches.forEachIndexed { i, path -> if (i % 4 == 0) arch(i, path) } }
+            }
+            Canvas(Modifier.fillMaxSize().cached()) { placed { front() } }
+        }
 }
 
 @Composable
 fun Meter(large: Boolean, quality: SampleQuality, ink: Color, level: () -> Float = { 1f }) {
-    val phase = phase(quality == SampleQuality.Recording, 4800)
+    val phase = ambient(quality == SampleQuality.Recording, 4800)
     val n = if (large) 27 else 16
     Canvas(if (large) Modifier.fillMaxWidth().height(90.dp) else Modifier.size(90.dp, 26.dp)) {
         val pitch = minOf(size.width / n, (if (large) 11 else 6).dp.toPx())

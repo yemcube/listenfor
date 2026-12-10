@@ -26,6 +26,14 @@ internal fun alertChannel(id: String, title: String, pattern: LongArray) =
         lockscreenVisibility = Notification.VISIBILITY_PUBLIC
     }
 
+/** The notification's second line. It mentions the sound stopping only after pausing something. */
+internal fun alertDetail(event: SoundEvent, interrupted: Boolean) =
+    when {
+        !event.stillHearing -> if (interrupted) "The sound has stopped" else event.name
+        event.update -> "Still hearing it…"
+        else -> event.name
+    }
+
 class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
     private val manager = app.getSystemService(NotificationManager::class.java)
     private val audio = app.getSystemService(AudioManager::class.java)
@@ -43,6 +51,14 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
     var strongAlert = false
         private set
 
+    /** Whether something was playing when this alert arrived. */
+    var playing = false
+        private set
+
+    /** Whether this alert really paused it, or lowered it. */
+    var interrupted = false
+        private set
+
     override fun present(event: SoundEvent) {
         if (!event.update)
             strongAlert = !event.headsUp && app.preferences.getBoolean("strong", false)
@@ -50,7 +66,11 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
         if (event.update) {
             if (event.id != current.value?.id) return
         } else {
+            // An alert that replaces another keeps what the first one paused.
+            val carried = focus != null && interrupted
             dismiss()
+            playing = carried || audio.isMusicActive
+            interrupted = false
             val playback = app.preferences.getString("playback", "Pause + chime")
             if (event.headsUp) {
                 playChime(tickPcm)
@@ -71,6 +91,7 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
                         .build()
                 if (audio.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
                     focus = request
+                    interrupted = playing
                     playChime()
                 }
             }
@@ -109,10 +130,7 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
                 .setSmallIcon(R.drawable.mark)
                 .setColor(0xff204beb.toInt())
                 .setContentTitle(event.headline)
-                .setContentText(
-                    if (!event.stillHearing) "The sound has stopped"
-                    else if (event.update) "Still hearing it…" else event.name
-                )
+                .setContentText(alertDetail(event, interrupted))
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setWhen(event.at)
                 .setOnlyAlertOnce(true)

@@ -152,6 +152,8 @@ fun Alert(
     answer: String,
     feedback: (String) -> Unit,
     resume: () -> Unit,
+    playing: Boolean = false,
+    interrupted: Boolean = false,
 ) {
     val pulse = remember(event.id) { Animatable(1f) }
     val reduce = Reduced.current
@@ -271,7 +273,8 @@ fun Alert(
                         else ->
                             if (event.stillHearing) "Still hearing it…"
                             else if (event.name == "Knock") "Knocking has stopped"
-                            else "The sound has stopped"
+                            else if (interrupted) "The sound has stopped"
+                            else "Heard: ${event.name}"
                     },
                     16,
                     p.accent,
@@ -279,12 +282,14 @@ fun Alert(
                 )
             }
             Label(
-                if (event.headsUp) "Quiet tick · Media keeps playing"
+                if (event.headsUp)
+                    if (playing) "Quiet tick · Media keeps playing" else "Quiet tick"
                 else if (strong) "Screen pulse · Long vibration"
                 else
-                    when (playback) {
-                        "Vibrate only" -> "Vibration only"
-                        "Lower volume + chime" -> "Volume lowered · Headphone chime"
+                    when {
+                        playback == "Vibrate only" -> "Vibration only"
+                        !interrupted -> "Headphone chime"
+                        playback == "Lower volume + chime" -> "Volume lowered · Headphone chime"
                         else -> "Movie paused · Headphone chime"
                     },
                 14,

@@ -655,6 +655,8 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                         answer,
                                         ::feedback,
                                         ::resume,
+                                        engine.presenter.playing,
+                                        engine.presenter.interrupted,
                                     )
                                 }
                             Screen.Masks -> Masks(::back)

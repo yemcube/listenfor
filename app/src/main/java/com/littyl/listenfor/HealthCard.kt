@@ -27,7 +27,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 /** The words and the fix for each problem. W1 detects them; this file only shows them. */
 internal data class IssueText(val title: String, val why: String, val fix: String, val icon: Int)
 
-internal fun issueText(issue: HealthIssue): IssueText =
+/** The reason listening stopped arrives as the capture error, ending in this. */
+internal const val STOP_HINT = ". Tap Start listening."
+
+internal fun issueText(issue: HealthIssue, error: String = ""): IssueText =
     when (issue) {
         HealthIssue.MicPermissionMissing ->
             IssueText(
@@ -66,9 +69,10 @@ internal fun issueText(issue: HealthIssue): IssueText =
             )
         HealthIssue.StoppedBySystem ->
             IssueText(
-                "Android stopped listening",
-                "Start again. If it keeps happening, check battery settings.",
-                "Start again",
+                error.takeIf { it.endsWith(STOP_HINT) }?.removeSuffix(STOP_HINT)
+                    ?: "Listening stopped",
+                "Resume now. If it keeps happening, check battery settings.",
+                "Resume",
                 R.drawable.ic_stop,
             )
         HealthIssue.NoDoorSoundTaught ->
@@ -165,6 +169,7 @@ internal fun AttentionCard(
     if (issues.isEmpty()) return
     val context = LocalContext.current
     val activity = LocalActivity.current as Activity
+    val error by context.engine.listening.error.collectAsStateWithLifecycle()
     var expanded by remember { mutableStateOf(false) }
     var guide by remember { mutableStateOf(false) }
     var hidden by remember { mutableStateOf(emptySet<HealthIssue>()) }
@@ -229,7 +234,7 @@ internal fun AttentionCard(
             Modifier.semantics { heading() },
         )
         shown.forEach { issue ->
-            val text = issueText(issue)
+            val text = issueText(issue, error)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Glyph(text.icon, p.accent, 22)
                 Column(Modifier.weight(1f)) {
@@ -239,6 +244,22 @@ internal fun AttentionCard(
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Action(text.fix, style = ButtonKind.Link, full = false) { fix(issue) }
+                        if (issue == HealthIssue.StoppedBySystem) {
+                            Spacer(Modifier.weight(1f))
+                            Box(
+                                Modifier.touch {
+                                        // Stopping is the owner's own choice, so it clears.
+                                        changeSession(context, false)
+                                        context.engine.listening.error.value = ""
+                                    }
+                                    .heightIn(min = 48.dp)
+                                    .padding(horizontal = 8.dp)
+                                    .semantics { contentDescription = "Dismiss: ${text.title}" },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Label("Dismiss", 14, p.muted)
+                            }
+                        }
                         if (!issue.blocking) {
                             Spacer(Modifier.weight(1f))
                             Box(

@@ -126,7 +126,11 @@ fun HistoryScreen(records: List<Entry>, message: String, missed: () -> Unit) {
                             p.muted,
                             17,
                         )
-                        Label(entry.answer, 14, p.muted)
+                        Label(
+                            if (entry.answer == "Unanswered") "No reply yet" else entry.answer,
+                            14,
+                            p.muted,
+                        )
                     }
                     if (entry.answer == "Unanswered")
                         Row {

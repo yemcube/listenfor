@@ -166,7 +166,7 @@ internal fun HearingScreen(app: ListenFor, back: () -> Unit, start: () -> Unit, 
 
 @Composable
 private fun RoomLoudness(app: ListenFor) {
-    val level = app.listening.roomLevel.collectAsStateWithLifecycle()
+    val level = rememberLevel(app.listening.roomLevel, 0f)
     val floor = app.listening.noiseFloor.collectAsStateWithLifecycle()
     // Rounded, so the text changes only when the number does.
     val reading by remember {
