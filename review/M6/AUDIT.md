@@ -158,16 +158,18 @@ but F12 came back where they were.
 Not tested: plugging or pairing headphones (the code stops on an input route change, `PhoneMicrophone.kt`).
 
 ## UX first look (first launch to first alert)
-Observations from one fresh install (`contact-first-run.png`, `first-run.mp4`, `07-alert.png`), not findings with a
-severity. Time to listening: three onboarding screens, two system dialogs, one tap on Start listening.
+Observations from fresh installs (`contact-first-run.png`, `first-run.mp4`, `07-alert.png`), not findings with a
+severity. Time to listening: three onboarding screens, two system dialogs, one tap on Start listening. In the video
+a scripted run taps through and a knock is injected about 7 s after listening starts; the heads-up arrives at once.
 
 - The three steps are clear and short; the privacy line is where it matters.
+- The Back arrow on step 1 does not go back: it skips the whole of onboarding and lands on Home, with neither
+  permission asked.
 - Nothing lets a new user find out whether it hears **their** door before relying on it. "Hearing check" and "Train
   at your seat" sit on Home with equal weight and no explanation of which to do first, or why.
 - Nothing says you can leave the app or lock the phone, or that a call will end listening (F6).
+- The first alert reads "The sound has stopped" with a "Resume" button; it does not say resume what.
 - A few seconds after an alert, Home looks as before: no "knock heard at 3:05". It is only in History.
 - The "Listen for" chips are cut off by the bottom bar on the first Home view.
 - History opens with a count and then "Unanswered" on every row, which reads like a missed call.
 - "alerts this week" sits off the baseline of its large number (`09-history.png`).
-- The recorded video stops at listening: its test knock was one the detector does not recognise. Re-record it with
-  `sounds/knock.wav`.
