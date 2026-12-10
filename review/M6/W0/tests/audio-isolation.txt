@@ -1,0 +1,7 @@
+2026-12-10T15:01:21+05:30
+emulators: emulator-5560 (lf_w0), emulator-5562 (lf_w1); source: ~/lf-evidence/sounds/knock.wav
+inject into w0, record on w0: max peak -3.9 dBFS (expect signal) PASS
+inject into w0, record on w1: max peak -84.3 dBFS (expect silence) PASS
+inject into w1, record on w0: max peak -84.3 dBFS (expect silence) PASS
+inject into w1, record on w1: max peak -3.9 dBFS (expect signal) PASS
+exit=0
