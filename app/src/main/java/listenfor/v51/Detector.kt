@@ -72,7 +72,8 @@ internal class Detector(
         val out = mutableMapOf<Long, Double>()
         for (h in 0..(f.size - 48) / 8) {
             val end = origin + start + 15712 + h * 2560L
-            if (end <= old) continue
+            // A packet longer than the app sends can reach a result whose audio is not all in.
+            if (end <= old || end > samples) continue
             var best = 0.0
             for (p in profile.landmarks) {
                 val a = p.sections.first()

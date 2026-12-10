@@ -1,0 +1,15 @@
+Old (007ea84, unmodified) against new detector, same synthetic stream: 600 s, 6 profiles, 3 modes.
+How: DumpScores.kt.txt copied into app/src/test/java/listenfor/v51/ in both trees, LF_DUMP set, outputs compared with cmp.
+
+== before
+    sensors alerts={knock=54, porch=54, single=54, bell=53, chime=53, generic=0} peaks={knock=0.5316304564476013, porch=0.5316304564476013, single=0.997577428817749, bell=0.9951779246330261, chime=0.9951779246330261, generic=0.8640267848968506} seconds=16.495600269
+    stationary alerts={knock=54, porch=54, single=54, bell=53, chime=53, generic=0} peaks={knock=0.5316304564476013, porch=0.5316304564476013, single=0.997577428817749, bell=0.9951779246330261, chime=0.9951779246330261, generic=0.8640267848968506} seconds=16.703791837
+    adaptive alerts={knock=4, porch=4, single=7, bell=8, chime=8, generic=6} peaks={knock=0.5316304564476013, porch=0.5316304564476013, single=0.997577428817749, bell=0.9951779246330261, chime=0.9951779246330261, generic=0.8640267848968506} seconds=15.689264195
+== after
+    sensors alerts={knock=54, porch=54, single=54, bell=53, chime=53, generic=0} peaks={knock=0.5316304564476013, porch=0.5316304564476013, single=0.997577428817749, bell=0.9951779246330261, chime=0.9951779246330261, generic=0.8640267848968506} seconds=4.377931909
+    stationary alerts={knock=54, porch=54, single=54, bell=53, chime=53, generic=0} peaks={knock=0.5316304564476013, porch=0.5316304564476013, single=0.997577428817749, bell=0.9951779246330261, chime=0.9951779246330261, generic=0.8640267848968506} seconds=3.797390021
+    adaptive alerts={knock=4, porch=4, single=7, bell=8, chime=8, generic=6} peaks={knock=0.5316304564476013, porch=0.5316304564476013, single=0.997577428817749, bell=0.9951779246330261, chime=0.9951779246330261, generic=0.8640267848968506} seconds=3.921839802
+
+b8b9e7a6fee5476c8e70c156754fe4d26bd97c19459d825441874166e0b1c162  before.bin
+b8b9e7a6fee5476c8e70c156754fe4d26bd97c19459d825441874166e0b1c162  after.bin
+cmp: identical, 10200672 bytes

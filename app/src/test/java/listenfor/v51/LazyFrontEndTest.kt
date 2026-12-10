@@ -12,7 +12,7 @@ class LazyFrontEndTest {
         return DoubleArray(16000 * seconds) { i ->
             val burst = if (i % 6400 < 900) exp(-(i % 6400) / 160.0) else 0.0
             .4 * burst * sin(2 * PI * 620 * i / 16000) +
-                .08 * sin(2 * PI * 880 * i / 16000) * if (i % 16000 < 8000) 1 else 0 +
+                (if (i % 16000 < 8000) .08 * sin(2 * PI * 880 * i / 16000) else 0.0) +
                 (random.nextDouble() - .5) * .002
         }
     }
@@ -34,5 +34,15 @@ class LazyFrontEndTest {
             Signatures.atom(buffer, x.size, e),
             0.0,
         )
+    }
+
+    @Test
+    fun aPacketLongerThanTheAppSendsDoesNotCrash() {
+        val x = audio(6)
+        val profile =
+            Trainer.train(List(3) { audio(2) }, "tonal", "landmark-wave", .45)
+        val detector = Detector(mapOf("bell" to profile), emptyList())
+        for (start in 0 until x.size - 2560 step 2560)
+            detector.push(x.copyOfRange(start, start + 2560))
     }
 }
