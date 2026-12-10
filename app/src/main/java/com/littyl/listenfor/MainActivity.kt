@@ -413,14 +413,20 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                         names,
                                         disabled,
                                         { n, on ->
-                                            try {
-                                                engine.profiles.enable(n, on)
-                                            } catch (_: java.io.IOException) {
-                                                message =
-                                                    "Could not change the sound. Check free space and try again."
+                                            engine.scope.launch {
+                                                try {
+                                                    engine.profiles.write { enable(n, on) }
+                                                } catch (_: java.io.IOException) {
+                                                    message =
+                                                        "Could not change the sound. Check free space and try again."
+                                                }
+                                                if (
+                                                    names.all {
+                                                        it in engine.profiles.disabled.value
+                                                    }
+                                                )
+                                                    changeSession(activity, false)
                                             }
-                                            if (names.all { it in engine.profiles.disabled.value })
-                                                changeSession(activity, false)
                                         },
                                         ::teach,
                                         ::startTeach,

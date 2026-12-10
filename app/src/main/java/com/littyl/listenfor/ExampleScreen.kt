@@ -287,6 +287,7 @@ internal fun ProfileActions(app: ListenFor, name: String) {
     var action by rememberSaveable(name) { mutableStateOf("") }
     var text by rememberSaveable(name) { mutableStateOf(name) }
     var error by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
     Row {
         Action("Rename", style = ButtonKind.Link, full = false) {
             action = "Rename"
@@ -320,11 +321,17 @@ internal fun ProfileActions(app: ListenFor, name: String) {
             confirmButton = {
                 TextButton(
                     onClick = {
-                        try {
-                            app.profiles.manage(name, if (action == "Rename") text.trim() else null)
-                            action = ""
-                        } catch (e: IOException) {
-                            error = e.localizedMessage ?: "Could not save the change."
+                        val replacement = if (action == "Rename") text.trim() else null
+                        // Renaming and forgetting rewrite files, so not on the main thread.
+                        scope.launch {
+                            try {
+                                withContext(Dispatchers.IO) {
+                                    app.profiles.manage(name, replacement)
+                                }
+                                action = ""
+                            } catch (e: IOException) {
+                                error = e.localizedMessage ?: "Could not save the change."
+                            }
                         }
                     }
                 ) {
