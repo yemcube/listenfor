@@ -85,9 +85,42 @@ Evidence paths are under `review/M6/W0/audit/` unless they start with `~`.
 - Evidence: `survival-3.txt`, `15-alert-without-notifications.png`, `17-channel-blocked.png`.
 - Code: `AndroidAlerts.kt` (posts without checking `areNotificationsEnabled` or the channel's importance).
 
+### F10. Disk reads on the main thread
+- Area: smoothness / start-up. Severity: jank.
+- Steps: build with a temporary StrictMode `penaltyLog` in `ListenFor.onCreate` (not committed), run the monkey.
+- Worst: the first `preferences` access during the first composition took 601 ms once (`Foundation.kt:159` from
+  `MainActivity.kt:147`). `RoomChecks.sessions()` lists the disk inside composition every time (`RoomScreens.kt:182`,
+  `:209`; 18 hits), and `RoomChecks`, `FieldEvidence` and `SelfTests` read on first use from the main thread.
+- Evidence: `strictmode.txt`, `~/lf-evidence/w0/monkey/logcat-*.txt`.
+
+### F11. In landscape the main button is off screen
+- Area: layout. Severity: polish.
+- The brand row and large title take the whole height: on Home, "Start listening" needs scrolling; Settings shows
+  one checkbox.
+- Evidence: `landscape-contact.png`, `rotation/`.
+
+### F12. Rotating closes the "Use the phone speaker?" dialog
+- Area: Room check. Severity: polish.
+- Also lost after process death. You land back on Train at your seat and must press Start again.
+- Evidence: `lifecycle.txt` (`room-confirm`).
+- Code: `RoomScreens.kt` (dialog state is not saved).
+
+### F13. The APK carries a model and native libraries the app never uses
+- Area: size. Severity: polish.
+- Debug APK 41.8 MB: native TensorFlow Lite libraries 20.0 MB (four ABIs), code 10.3 MB, detector assets 9.7 MB (of
+  which `listener-v2.tflite` is 9.2 MB), room prompts 0.4 MB, other 0.6 MB.
+- Only the old `com.littyl.listenfor.Detector` opens that model with the TFLite interpreter, and nothing in app code
+  constructs it; listening uses `listenfor.v51`. `FieldEvidence.modelHash` still hashes the unused model into
+  diagnostics. Play would deliver one ABI, so a phone saves about 9.2 MB of model plus 4.5 MB (arm64) of library.
+- Check the instrumentation tests before removing it.
+- Code: `Detector.kt:16-98`, `app/build.gradle.kts:58`.
+
 ## Survived (no finding)
 Each kept the service, recorded unsilenced and alerted on a knock afterwards: screen off 60 s, `deviceidle
 force-idle`, standby buckets rare and restricted, battery saver, `am kill`, `send-trim-memory RUNNING_CRITICAL`,
 swipe from recents, locale, time zone and dark mode changes, a plain second recorder, about 3 MB free storage.
 `force-stop` ends it, as Android intends. Evidence: `survival.txt`, `survival-2.txt`.
+Monkey: seeds 1 and 2, 20,000 events each, and seed 3 for 4,546 (it stopped on a System UI screenshot hang, not
+ours): no app crash or ANR. Rotation and process death on 13 screen states (`lifecycle.txt`): no crash, and all
+but F12 came back where they were.
 Not tested: plugging or pairing headphones (the code stops on an input route change, `PhoneMicrophone.kt`).
