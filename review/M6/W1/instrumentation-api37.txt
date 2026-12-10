@@ -1,6 +1,8 @@
+# all tests, permissions granted (merged build)
 
 com.littyl.listenfor.ConformanceTest:..
 com.littyl.listenfor.FieldDiagnosticsTest:.
+com.littyl.listenfor.HealthCardTest:.......
 com.littyl.listenfor.MicProbe:
 com.littyl.listenfor.MicProbe:
 com.littyl.listenfor.NotificationTest:.
@@ -8,11 +10,23 @@ com.littyl.listenfor.PersonalProfileTest:..
 com.littyl.listenfor.RecoveryDeviceTest:.........
 com.littyl.listenfor.SeatCaptureDeviceTest:...
 com.littyl.listenfor.SelfTestRecordingTest:.
+com.littyl.listenfor.SetupDeniedTest:
+com.littyl.listenfor.SetupDeniedTest:
+com.littyl.listenfor.SetupGrantedTest:......
 com.littyl.listenfor.SpotCalibrationTest:.
 listenfor.v51.DoorParityTest:..
 
-Time: 87.143
+Time: 82.732
 
-OK (23 tests)
+OK (37 tests)
+
+
+# SetupDeniedTest on a cleared app without permissions
+
+com.littyl.listenfor.SetupDeniedTest:.
+
+Time: 9.339
+
+OK (1 test)
 
 

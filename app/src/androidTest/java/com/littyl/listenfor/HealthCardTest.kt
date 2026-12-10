@@ -28,10 +28,36 @@ class HealthCardTest {
         }.commit()
     }
 
-    @After fun clear() = HealthBus.publish(ListeningHealth())
+    @After
+    fun clear() {
+        testApp.reliability.probe = null
+        testApp.reliability.userStopped()
+        testApp.listening.error.value = ""
+    }
 
-    private fun report(vararg issues: HealthIssue) =
+    // Through the publisher, which otherwise replaces the bus with the real phone's state on resume.
+    private fun report(vararg issues: HealthIssue) {
+        testApp.reliability.probe = issues.toList()
+        testApp.reliability.refresh()
         HealthBus.publish(ListeningHealth(false, issues.toList()))
+    }
+
+    @Test
+    fun aRealStopReachesTheCardAndDismissForgetsIt() {
+        testApp.reliability.stoppedBySystem(StopCause.Restarted)
+        launch().use {
+            compose.await("Stopped listening.")
+            compose.await(StopCause.Restarted.title)
+            compose.await("Resume")
+            compose.onNodeWithContentDescription("Dismiss: ${StopCause.Restarted.title}")
+                .performScrollTo()
+                .performClick()
+            compose.waitUntil(8000) {
+                compose.onAllNodes(hasText(StopCause.Restarted.title)).fetchSemanticsNodes().isEmpty()
+            }
+        }
+        assertEquals(null, testApp.reliability.stopped)
+    }
 
     @Test
     fun teachFixOpensTeaching() {

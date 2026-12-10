@@ -343,13 +343,16 @@ internal class Reliability(private val app: ListenFor) {
         if (app.filesDir.usableSpace < LOW_STORAGE_BYTES) add(HealthIssue.StorageLow)
     }
 
+    /** Screen tests report problems the test phone does not have. */
+    @Volatile var probe: List<HealthIssue>? = null
+
     /** Safe to call from any thread, as often as something might have changed. */
     fun refresh() {
         work.launch {
             publishing.withLock {
                 runCatching {
                         HealthBus.publish(
-                            ListeningHealth(capturing && pause.value == null, issues())
+                            ListeningHealth(capturing && pause.value == null, probe ?: issues())
                         )
                     }
                     .onFailure { Log.e("ListenForHealth", "health check failed", it) }
