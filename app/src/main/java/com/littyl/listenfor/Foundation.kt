@@ -199,10 +199,29 @@ class ListenFor : Application() {
         listening.trimMemory()
     }
 
+    /**
+     * Small local files that the first frame needs. Reading them here, once, is deliberate, so that
+     * StrictMode reports every other use of the disk on the main thread.
+     */
+    private fun readStartupState() {
+        // Writes too: recovering a room check that a crash interrupted finishes its files.
+        val policy = StrictMode.allowThreadDiskWrites()
+        try {
+            preferences.all
+            reliability.wanted
+            rooms
+            field
+            selfTest
+        } finally {
+            StrictMode.setThreadPolicy(policy)
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         Crashes.install(this)
         if (BuildConfig.DEBUG) strictMode()
+        readStartupState()
         channels(this)
         reliability.channels()
         reliability.observe()
