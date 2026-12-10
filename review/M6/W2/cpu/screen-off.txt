@@ -1,0 +1,4 @@
+# Frames drawn in 20 s while listening
+screen on, app showing: 420
+screen off: 0
+screen back on: 419

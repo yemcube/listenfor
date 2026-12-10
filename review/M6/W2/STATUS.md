@@ -15,6 +15,14 @@ Branch `claude/m6-experience-3e59f5`, with `master` merged in. Everything below 
 | 7 | After Quick teach, step 7 says the door is taught. Try it matches the built-in knock and "My door". | `storyboard/light-08b*`, `10e`, `10f` |
 | 8 | Shared-axis steps, morphing picture, predictive back, haptics | `recordings/`, `haptics-vibrator.txt` |
 
+## Second review round
+
+1. "The sound has stopped", "Movie paused" and "Media keeps playing" now appear only when something was playing and the alert really paused or lowered it.
+2. The Done step and the first listening notification say the phone can be locked and put face-down. Home keeps the last alert ("Knock at 3:05 · Right?") with Yes / Not a knock until answered or 12 hours old. History says "No reply yet".
+3. Listening screen: see *Listening CPU* below.
+4. Jank by GPU mode: see *Frame timing* below.
+5. When listening stops by itself, the card's headline is the reason, with Resume and Dismiss (`changeSession(context, false)`, which also clears the message). The reason comes from W1's code, so end to end it works only after the merge; the screen side has a UI test.
+
 ## Bugs fixed along the way
 
 - **A crash I introduced earlier on this branch:** the door art's crop could throw on some plate sizes and take Home down. It showed up in the jank run; there is now a unit test.
@@ -61,6 +69,9 @@ Same script, same emulator, benchmark builds, other workers running (load 5 to 1
 - `recordings/main-screens.mp4`, `health-card.mp4`
 
 ## For the merge
+
+- `AndroidSurfaces.kt`: W1 moved the listening notification into `notification(selfTest)`. Keep W1's version and add, at the end of its builder, `.apply { if (!recording && pause == null && warning == null && engine.rooms.progress.value == null && lockHint) setContentText(LOCK_HINT) }`, with the `lockHint`, `TOLD_LOCK` and `LOCK_HINT` lines from this branch.
+- `AndroidAlerts.kt`: this branch adds `playing`, `interrupted` and `alertDetail`; W1 changes the focus listener and `playChime`. Keep both.
 
 - `MotionSamples.kt` now ignores samples during a Try it tick (`Haptics.shakingFrom/shakingUntil`). W1 may have edited the same file.
 - `Foundation.kt` has a `rehearsing` flag that keeps Try it events out of History.

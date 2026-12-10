@@ -81,5 +81,5 @@ measure() {
   esac
   "$root/tools/asus/gfx.sh" w2 "$1" "$out/$1.txt" -- "$here/jank.sh" run "$1" | tee -a "$out/summary.txt"
 }
-for j in tabs hearing seat teach home-scroll settings-scroll listening; do measure $j; done
+for j in ${LF_JOURNEYS:-tabs hearing seat teach home-scroll settings-scroll listening}; do measure $j; done
 adb shell am force-stop $pkg

@@ -49,6 +49,9 @@ private val arches =
         }
     }
 
+/** The breathing arches move as this many staggered groups. */
+private const val BREATHS = 3
+
 /** Kept as a texture and redrawn only when its own contents change. */
 private fun Modifier.cached() = graphicsLayer {
     compositingStrategy = CompositingStrategy.Offscreen
@@ -107,15 +110,13 @@ fun Door(
                 scale(across, down, Offset.Zero)
             }
         }, art)
-    fun DrawScope.arch(i: Int, path: Path) {
-        val animated = moving && i % 4 == 0
-        val t =
-            if (animated) (.5 - .5 * cos(2 * PI * (pulse.value + i * .19 / 4.8))).toFloat() else 0f
-        val opacity = if (animated) .28f + .63f * t else .24f + i * .016f
-        scale(if (animated) .98f + .045f * t else 1f, Offset(194f, 167f)) {
-            drawPath(path, colors[1].value, alpha = opacity, style = Stroke(if (i % 4 == 0) 2f else 1f))
-        }
-    }
+    fun DrawScope.arch(i: Int, path: Path) =
+        drawPath(
+            path,
+            colors[1].value,
+            alpha = .24f + i * .016f,
+            style = Stroke(if (i % 4 == 0) 2f else 1f),
+        )
     fun DrawScope.front() {
         val (field, arch, leaf, light) = colors.map { it.value }
         drawPath(doorway[0], light)
@@ -155,14 +156,35 @@ fun Door(
             }
         }
     else
-        // Only the breathing arches redraw. The rest is cached, so a tick costs six strokes.
+        // Nothing here is redrawn as it breathes: each part is a texture, and only the opacity and
+        // size of the three breathing ones change.
         Box(modifier.clipToBounds()) {
             Canvas(Modifier.fillMaxSize().cached()) {
                 drawRect(colors[0].value)
                 placed { arches.forEachIndexed { i, path -> if (i % 4 != 0) arch(i, path) } }
             }
-            Canvas(Modifier.fillMaxSize()) {
-                placed { arches.forEachIndexed { i, path -> if (i % 4 == 0) arch(i, path) } }
+            repeat(BREATHS) { group ->
+                Canvas(
+                    Modifier.fillMaxSize().graphicsLayer {
+                        val phase = pulse.value + group / BREATHS.toFloat()
+                        val t = (.5 - .5 * cos(2 * PI * phase)).toFloat()
+                        val down = max(size.height / 199f, size.width / 400f)
+                        compositingStrategy = CompositingStrategy.Offscreen
+                        alpha = .28f + .63f * t
+                        scaleX = .98f + .045f * t
+                        scaleY = scaleX
+                        transformOrigin =
+                            TransformOrigin(
+                                194f / 400f,
+                                (doorShift(size.height, down) + 167f * down) / size.height,
+                            )
+                    }
+                ) {
+                    placed {
+                        for (i in group * 4 until arches.size step BREATHS * 4)
+                            drawPath(arches[i], colors[1].value, style = Stroke(2f))
+                    }
+                }
             }
             Canvas(Modifier.fillMaxSize().cached()) { placed { front() } }
         }
