@@ -108,8 +108,9 @@ internal class Resampler(private val rate: Int) {
         for (i in 0 until count) {
             keep(input[i])
             val now = inputIndex * RATE
-            // Only inputs next to an output sample are read, so skip filtering the others.
-            if (next <= now + RATE) {
+            // Filter only the inputs an output reads: this one, or the next with a share of this one.
+            // At 48 kHz every output falls exactly on an input, which skips two inputs in three.
+            if (next < now + RATE) {
                 val sample = lowPass(input[i])
                 while (next <= now) {
                     val earlier = (now - next).toDouble() / RATE

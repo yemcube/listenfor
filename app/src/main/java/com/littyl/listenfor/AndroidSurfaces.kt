@@ -124,6 +124,7 @@ class SessionService : Service() {
         val issues = HealthBus.health.value.issues
         val warning =
             when {
+                HealthIssue.NotificationsBlocked in issues -> "Alerts are blocked in settings"
                 HealthIssue.BatteryRestricted in issues -> "Battery limits may stop it"
                 HealthIssue.StorageLow in issues -> "Storage is nearly full"
                 HealthIssue.FullScreenAlertsBlocked in issues -> "Full-screen alerts are off"

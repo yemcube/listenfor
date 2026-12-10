@@ -151,12 +151,22 @@ internal class Reliability(private val app: ListenFor) {
         Log.w("ListenForHealth", "stopped without the owner: $cause")
         Crashes.note(app, "stopped", cause.name)
         post(cause.title, cause.detail, cause != StopCause.Permission, quiet)
+        explain(cause)
         refresh()
+    }
+
+    // The notice may itself be blocked or swiped away, so the app says it too.
+    private fun explain(cause: StopCause) {
+        app.scope.launch { app.listening.error.value = "${cause.title}. Tap Start listening." }
     }
 
     /** Called from places that run when the service should already be up. */
     fun verify(from: String) {
-        if (!wanted || SessionService.running) return
+        if (SessionService.running) return
+        if (!wanted) {
+            stopped?.let(::explain)
+            return
+        }
         val rebooted = store.getInt("boot", bootCount) != bootCount
         val permitted = permitted()
         Log.w("ListenForHealth", "session missing, noticed by $from rebooted=$rebooted")
@@ -170,7 +180,6 @@ internal class Reliability(private val app: ListenFor) {
         // Before Android 11 a microphone service may start from the background.
         if (permitted && Build.VERSION.SDK_INT < 30 && startQuietly()) return
         stoppedBySystem(cause, quiet = cause == StopCause.System && endedByOwner())
-        app.scope.launch { app.listening.error.value = "${cause.title}. Tap Start listening." }
     }
 
     private fun startQuietly(): Boolean =

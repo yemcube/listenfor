@@ -1,0 +1,188 @@
+== incoming call rings 8 s, never answered
+ before:
+  pid=5625 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  | OK
+  | during:
+  |                 android.title=String (Paused during a call)
+  | OK
+ after:
+  pid=5625 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  log:   5625  5642 I ListenForMic: closed mode=1
+  log:   5625  5642 W ListenForMic: capture failed: Call A call or communication app is using audio.
+  log:   5625  5642 I ListenForMic: start route=TYPE_BUILTIN_MIC id=8 mode=0 source=6 hz=48000
+  knock injected, consumed=yes
+  alerts_posted=1
+== call answered, then ended
+ before:
+  pid=5882 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  | OK
+  | OK
+ after:
+  pid=5882 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  log:   5882  5899 I ListenForMic: closed mode=1
+  log:   5882  5899 W ListenForMic: capture failed: Call A call or communication app is using audio.
+  log:   5882  5905 I ListenForMic: start route=TYPE_BUILTIN_MIC id=8 mode=0 source=6 hz=48000
+  knock injected, consumed=yes
+  alerts_posted=1
+== second recorder VOICE_COMMUNICATION 8 s
+ before:
+  pid=6092 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  | Note: /home/harsha/projects/ListenFor/.claude/worktrees/m6-reliability-e2280d/tools/asus/otherrec/OtherRec.java uses or overrides a deprecated API.
+  | Note: Recompile with -Xlint:deprecation for details.
+  | other recorder done
+ after:
+  pid=6092 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  log:   6092  6108 I ListenForMic: input held=MicTaken
+  log:   6092  6108 I ListenForMic: input held=null
+  knock injected, consumed=yes
+  alerts_posted=1
+== second recorder MIC 8 s
+ before:
+  pid=6248 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  | other recorder done
+ after:
+  pid=6248 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+== process killed (kill -9)
+ before:
+  pid=6406 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+ after:
+  pid=6502 foreground_service=0 recording=no
+  notification android.title=String (Listening stopped)
+  notification android.text=String (Android stopped it. Tap to start again.)
+  knock injected, consumed=no
+  alerts_posted=0
+== screen off 60 s
+ before:
+  pid=6573 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+ after:
+  pid=6573 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+== deep Doze forced
+ before:
+  pid=6742 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  | Now forced in to deep idle mode
+ after:
+  pid=6742 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+== standby bucket restricted
+ before:
+  pid=6929 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+ after:
+  pid=6929 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+== battery saver
+ before:
+  pid=7090 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+ after:
+  pid=7090 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+== am kill, trim memory, recents swipe
+ before:
+  pid=7268 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+ after:
+  pid=7268 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+== storage filled to the last byte
+ before:
+  pid=7456 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  | fallocate: fallocate: No space left on device
+  | /dev/block/dm-6   6082144 6065760     16384 100% /mnt/pass_through/0/emulated
+ after:
+  pid=7456 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone · Storage is nearly full)
+  knock injected, consumed=yes
+  alerts_posted=1
+== microphone permission revoked
+ before:
+  pid=7639 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+ after:
+  pid=7730 foreground_service=0 recording=no
+  notification android.title=String (Listening stopped)
+  notification android.text=String (Microphone access is off. Tap to allow it.)
+  knock injected, consumed=no
+  alerts_posted=0
+== notifications turned off (appop)
+ before:
+  pid=7806 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  | Starting: Intent { cmp=com.littyl.listenfor/.MainActivity }
+  | Warning: Activity not started, intent has been delivered to currently running top-most instance.
+ after:
+  pid=7806 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+== crash reports on the phone
+events.log
+2026-12-10T10:23:13.917416Z stopped System
+2026-12-10T10:23:23.118348Z capture Call CaptureException: A call or communication app is using audio.
+2026-12-10T10:23:52.487428Z stopped System
+2026-12-10T10:24:01.755275Z capture Call CaptureException: A call or communication app is using audio.
+2026-12-10T10:24:33.991286Z stopped System
+2026-12-10T10:24:46.610744Z capture held MicTaken
+2026-12-10T10:24:54.602533Z capture released
+2026-12-10T10:25:17.112286Z stopped System
+2026-12-10T10:25:56.521504Z stopped System
+2026-12-10T10:26:06.229336Z service recreated by Android
+2026-12-10T10:26:06.230843Z stopped System
+2026-12-10T10:28:12.281762Z stopped System
+2026-12-10T10:28:42.916960Z stopped System
+2026-12-10T10:29:13.283800Z stopped System
+2026-12-10T10:29:43.720740Z stopped System
+2026-12-10T10:29:54.741209Z service task removed
+2026-12-10T10:30:16.376353Z stopped System
+2026-12-10T10:31:26.847012Z stopped System
+2026-12-10T10:31:36.521433Z service recreated by Android
+2026-12-10T10:31:36.523333Z stopped Permission
