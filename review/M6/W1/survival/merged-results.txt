@@ -1,0 +1,103 @@
+== incoming call rings 8 s, never answered
+ before:
+  pid=28675 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (You can lock the phone and put it face-down)
+  | OK
+  |                 android.title=String (Paused during a call)
+  | OK
+ after:
+  pid=28675 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (You can lock the phone and put it face-down)
+  log:  28675 28694 I ListenForMic: closed mode=1
+  log:  28675 28694 W ListenForMic: capture failed: Call A call or communication app is using audio.
+  log:  28675 28694 I ListenForMic: start route=TYPE_BUILTIN_MIC id=8 mode=0 source=6 hz=48000
+  knock injected, consumed=yes
+  alerts_posted=1
+== call answered, then ended
+ before:
+  pid=28909 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  | OK
+  | OK
+ after:
+  pid=28909 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  log:  28909 28927 I ListenForMic: closed mode=1
+  log:  28909 28927 W ListenForMic: capture failed: Call A call or communication app is using audio.
+  log:  28909 28935 I ListenForMic: start route=TYPE_BUILTIN_MIC id=8 mode=0 source=6 hz=48000
+  knock injected, consumed=yes
+  alerts_posted=1
+== second recorder VOICE_COMMUNICATION 8 s
+ before:
+  pid=29119 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  | other recorder done
+ after:
+  pid=29119 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  log:  29119 29136 I ListenForMic: input held=MicTaken
+  log:  29119 29136 I ListenForMic: input held=null
+  knock injected, consumed=yes
+  alerts_posted=1
+== mic taken, with the app on screen
+  on screen: Listen For|Use dark theme|Can’t hear right now.|It starts again by itself.|Needs attention|Not hearing: mic in use|Another app has the microphone. Listening resumes by itself.|Your door|Room level|
+  screenshot review/M6/W1/survival/merged/mic-taken.png
+  notification android.title=String (Not hearing: mic in use)
+  notification android.text=String (Another app has the microphone. Listening resumes by itself.)
+  after the other recorder ends:
+  on screen: Listen For|Use dark theme|Listening.|Your phone is listening for your sounds.|Your door|Room level|00:00:57|Stop listening|Knock at 2:59 AM · Right?|
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected consumed=yes alerts_posted=1
+== process killed (kill -9), then Resume in the app
+  notification android.title=String (Listening stopped)
+  notification android.text=String (Android stopped it. Tap to start again.)
+  on screen: Listen For|Use dark theme|Stopped listening.|Resume when you’re ready.|Needs attention|Listening stopped|Resume now. If it keeps happening, check battery settings.|Resume|Dismiss: Listening stopped|
+  screenshot review/M6/W1/survival/merged/killed.png
+  tapped 'Resume' at 288,927
+  on screen: Listen For|Use dark theme|Listening.|Your phone is listening for your sounds.|Your door|Room level|00:00:06|Stop listening|Knock at 3:00 AM · Right?|
+  knock injected consumed=yes alerts_posted=1
+== microphone permission revoked, then granted and Resume
+  notification android.title=String (Listening stopped)
+  notification android.text=String (Microphone access is off. Tap to allow it.)
+  on screen: Listen For|Use dark theme|Not ready yet.|Fix this and you’re set.|Needs attention|Microphone is off|Listen For can’t hear your door without it.|Allow microphone|Listening stopped|
+  screenshot review/M6/W1/survival/merged/revoked.png
+  on screen: Listen For|Use dark theme|Stopped listening.|Resume when you’re ready.|Needs attention|Listening stopped|Resume now. If it keeps happening, check battery settings.|Resume|Dismiss: Listening stopped|
+  tapped 'Resume' at 288,927
+  on screen: Listen For|Use dark theme|Listening.|Your phone is listening for your sounds.|Your door|Room level|00:00:06|Stop listening|Knock at 3:01 AM · Right?|
+  knock injected consumed=yes alerts_posted=1
+== reboot, then Resume
+  service after boot: 0
+  notification android.title=String (Listening is off)
+  notification android.text=String (Your phone restarted. Tap to resume listening.)
+  on screen: Listen For|Use dark theme|Stopped listening.|Resume when you’re ready.|Needs attention|Listening is off|Resume now. If it keeps happening, check battery settings.|Resume|Dismiss: Listening is off|
+  screenshot review/M6/W1/survival/merged/rebooted.png
+  tapped 'Resume' at 288,927
+  on screen: Listen For|Use dark theme|Listening.|Your phone is listening for your sounds.|Your door|Room level|00:00:06|Stop listening|Knock at 3:02 AM · Right?|
+  knock injected consumed=yes alerts_posted=1
+== crashes and pace guard
+2026-12-10T21:27:47.398676Z capture Call CaptureException: A call or communication app is using audio.
+2026-12-10T21:28:17.166329Z stopped System
+2026-12-10T21:28:25.748416Z capture Call CaptureException: A call or communication app is using audio.
+2026-12-10T21:28:58.835233Z stopped System
+2026-12-10T21:29:07.544049Z capture held MicTaken
+2026-12-10T21:29:15.539071Z capture released
+2026-12-10T21:29:38.548691Z stopped System
+2026-12-10T21:29:50.849945Z capture held MicTaken
+2026-12-10T21:30:35.854912Z capture released
+2026-12-10T21:30:52.968651Z stopped System
+2026-12-10T21:31:08.435155Z service recreated by Android
+2026-12-10T21:31:08.438368Z stopped System
+2026-12-10T21:31:52.641501Z stopped System
+2026-12-10T21:32:08.236368Z service recreated by Android
+2026-12-10T21:32:08.239537Z stopped Permission
+2026-12-10T21:32:54.204901Z stopped System
+2026-12-10T21:33:56.129898Z stopped Restarted
+  crash reports: 0
+  pace guard fired (since boot): 0

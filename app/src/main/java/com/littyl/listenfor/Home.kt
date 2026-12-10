@@ -167,7 +167,10 @@ fun Home(
         }
         if (!compactHeight) listenButton()
         // The card already says why it stopped.
-        val said = HealthIssue.StoppedBySystem in issues && message.endsWith(STOP_HINT)
+        val said =
+            HealthIssue.StoppedBySystem in issues && message.endsWith(STOP_HINT) ||
+                // While paused the card or the headline gives the reason in the same words.
+                message == held?.detail
         if (message.isNotEmpty() && !said) Label(message, color = p.accent)
         LastHeard()
         if (!urgent) attention()
