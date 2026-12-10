@@ -61,13 +61,6 @@ private fun phase(moving: Boolean, period: Int): State<Float> {
         )
 }
 
-/**
- * How far up to move the art so the door stays in view on a plate shorter than the drawing. Rounding
- * can leave `height - 199 * down` a hair above zero, so the lower bound is held at zero or below.
- */
-internal fun doorShift(height: Float, down: Float) =
-    (height / 2 - 115 * down).coerceIn(minOf(height - 199 * down, 0f), 0f)
-
 @Composable
 fun Door(
     kind: Engraving,

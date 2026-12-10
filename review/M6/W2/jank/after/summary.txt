@@ -1,7 +1,7 @@
-tabs | frames 639 | janky 16 (2.50%) | p50 16ms | p90 24ms | p99 48ms
-hearing | frames 197 | janky 33 (16.75%) | p50 17ms | p90 30ms | p99 61ms
-seat | frames 215 | janky 33 (15.35%) | p50 17ms | p90 29ms | p99 69ms
-teach | frames 380 | janky 21 (5.53%) | p50 24ms | p90 32ms | p99 57ms
-home-scroll | frames 305 | janky 11 (3.61%) | p50 16ms | p90 19ms | p99 31ms
-settings-scroll | frames 422 | janky 11 (2.61%) | p50 16ms | p90 17ms | p99 25ms
+tabs | frames 660 | janky 16 (2.42%) | p50 16ms | p90 23ms | p99 48ms
+hearing | frames 198 | janky 32 (16.16%) | p50 16ms | p90 30ms | p99 48ms
+seat | frames 217 | janky 33 (15.21%) | p50 16ms | p90 31ms | p99 48ms
+teach | frames 375 | janky 15 (4.00%) | p50 16ms | p90 27ms | p99 48ms
+home-scroll | frames 309 | janky 10 (3.24%) | p50 16ms | p90 17ms | p99 25ms
+settings-scroll | frames 423 | janky 10 (2.36%) | p50 16ms | p90 17ms | p99 25ms
 listening | frames  | janky  | p50  | p90  | p99 
