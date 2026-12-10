@@ -24,6 +24,7 @@ Evidence paths are under `review/M6/W0/audit/` unless they start with `~`.
 - Suspects (allocation per audio packet): `DoorListening.feed` (`tail += pcm`, `copyOf`, `copyOfRange`),
   `LiveListening.kt:231-262` (per-frame lists, `Decision.trace` builds a row per class and `log` then drops
   most), the JSON motion rows of F1.
+- W1 reports that the TFLite doorbell model (`ModelDetector`) is about 60% of listening CPU (not re-measured here).
 
 ### F3. Tab changes and opening Hearing check or Train at your seat drop frames
 - Area: smoothness. Severity: jank.
@@ -85,9 +86,42 @@ Evidence paths are under `review/M6/W0/audit/` unless they start with `~`.
 - Evidence: `survival-3.txt`, `15-alert-without-notifications.png`, `17-channel-blocked.png`.
 - Code: `AndroidAlerts.kt` (posts without checking `areNotificationsEnabled` or the channel's importance).
 
+### F10. Disk reads on the main thread
+- Area: smoothness / start-up. Severity: jank.
+- Steps: build with a temporary StrictMode `penaltyLog` in `ListenFor.onCreate` (not committed), run the monkey.
+- Worst: the first `preferences` access during the first composition took 601 ms once (`Foundation.kt:159` from
+  `MainActivity.kt:147`). `RoomChecks.sessions()` lists the disk inside composition every time (`RoomScreens.kt:182`,
+  `:209`; 18 hits), and `RoomChecks`, `FieldEvidence` and `SelfTests` read on first use from the main thread.
+- Evidence: `strictmode.txt`, `~/lf-evidence/w0/monkey/logcat-*.txt`.
+
+### F11. In landscape the main button is off screen
+- Area: layout. Severity: polish.
+- The brand row and large title take the whole height: on Home, "Start listening" needs scrolling; Settings shows
+  one checkbox.
+- Evidence: `landscape-contact.png`, `rotation/`.
+
+### F12. Rotating closes the "Use the phone speaker?" dialog
+- Area: Room check. Severity: polish.
+- Also lost after process death. You land back on Train at your seat and must press Start again.
+- Evidence: `lifecycle.txt` (`room-confirm`).
+- Code: `RoomScreens.kt` (dialog state is not saved).
+
+### F13. APK size (corrected: nothing in it is unused)
+- Area: size. Severity: polish.
+- **An earlier version of this finding was wrong. Do not remove the TFLite model or libraries.** `DoorListening.kt:14`
+  constructs `ModelDetector` (`Detector.kt:74`), which loads `listener-v2.tflite`, is fed every packet and supplies
+  the generic Doorbell alert and score. My search matched `Detector(` and missed `ModelDetector(`. Caught by W1.
+- Debug APK 41.8 MB: native TensorFlow Lite libraries 20.0 MB (four ABIs), code 10.3 MB (not minified), detector
+  assets 9.7 MB (the model is 9.2 MB), room prompts 0.4 MB, other 0.6 MB.
+- Only possible saving seen: the two x86 libraries (12.9 MB) are dead weight in an APK installed on a phone; Play
+  delivers one ABI anyway.
+
 ## Survived (no finding)
 Each kept the service, recorded unsilenced and alerted on a knock afterwards: screen off 60 s, `deviceidle
 force-idle`, standby buckets rare and restricted, battery saver, `am kill`, `send-trim-memory RUNNING_CRITICAL`,
 swipe from recents, locale, time zone and dark mode changes, a plain second recorder, about 3 MB free storage.
 `force-stop` ends it, as Android intends. Evidence: `survival.txt`, `survival-2.txt`.
+Monkey: seeds 1 and 2, 20,000 events each, and seed 3 for 4,546 (it stopped on a System UI screenshot hang, not
+ours): no app crash or ANR. Rotation and process death on 13 screen states (`lifecycle.txt`): no crash, and all
+but F12 came back where they were.
 Not tested: plugging or pairing headphones (the code stops on an input route change, `PhoneMicrophone.kt`).

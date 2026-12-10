@@ -14,7 +14,8 @@ a random time in between. Writes into out_dir:
   summary.json  totals
 
 Latency is from the sound's onset in the emulator mic (host clock, corrected to device time) to
-the notification post logged by the app. It includes the few tens of ms pw-play needs to start.
+the notification post logged by the app. It includes the time ffmpeg and the gRPC call take to
+start (roughly 0.2 s), so true latency is a little lower.
 """
 
 import argparse

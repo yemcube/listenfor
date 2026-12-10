@@ -1,0 +1,28 @@
+home: rotate: landscape_marker=True portrait_again=True crash=False
+home: process death: killed=yes restored_marker=True crash=False
+history: rotate: landscape_marker=True portrait_again=True crash=False
+history: process death: killed=yes restored_marker=True crash=False
+settings: rotate: landscape_marker=True portrait_again=True crash=False
+settings: process death: killed=yes restored_marker=True crash=False
+hearing: rotate: landscape_marker=True portrait_again=True crash=False
+hearing: process death: killed=yes restored_marker=True crash=False
+seat: rotate: landscape_marker=True portrait_again=True crash=False
+seat: process death: killed=yes restored_marker=True crash=False
+teach-name: rotate: landscape_marker=True portrait_again=True crash=False
+teach-name: process death: killed=yes restored_marker=True crash=False
+teach-example: rotate: landscape_marker=True portrait_again=True crash=False
+teach-example: process death: killed=yes restored_marker=True crash=False
+teach-recording: rotate: landscape_marker=True portrait_again=True crash=False
+teach-recording: process death: killed=yes restored_marker=True crash=False
+missed: rotate: landscape_marker=True portrait_again=True crash=False
+missed: process death: killed=yes restored_marker=True crash=False
+field-test: rotate: landscape_marker=True portrait_again=True crash=False
+field-test: process death: killed=yes restored_marker=True crash=False
+room-confirm: rotate: landscape_marker=False portrait_again=False crash=False
+    after rotating saw: ['Listen For', 'Use light theme', 'Back', 'Room checks', 'Train at your seat', 'Leave the phone where you watch. Follow the spoken steps at the door.', 'Which sounds?', 'Both', 'Alerts are off for Doorbell. You can still save examples.', 'Where are you?']
+room-confirm: process death: killed=yes restored_marker=False crash=False
+    came back to: ['Listen For', 'Use light theme', 'Back', 'Room checks', 'Train at your seat', 'Leave the phone where you watch. Follow the spoken steps at the door.', 'Which sounds?', 'Both', 'Alerts are off for Doorbell. You can still save examples.', 'Where are you?']
+room-running: rotate: landscape_marker=True portrait_again=True crash=False
+room-running: process death: killed=no (kept: foreground service or visible) restored_marker=True crash=False
+hearing-listening: rotate: landscape_marker=True portrait_again=True crash=False
+hearing-listening: process death: killed=no (kept: foreground service or visible) restored_marker=True crash=False
