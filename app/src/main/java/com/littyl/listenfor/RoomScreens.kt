@@ -15,7 +15,12 @@ import kotlinx.coroutines.*
 import org.json.*
 
 @Composable
-internal fun RoomSetupScreen(app: ListenFor, back: () -> Unit, started: () -> Unit) {
+internal fun RoomSetupScreen(
+    app: ListenFor,
+    back: () -> Unit,
+    started: () -> Unit,
+    from: String = "Room checks",
+) {
     val ctx = LocalContext.current
     DisposableEffect(app) {
         app.rooms.prepareVoice()
@@ -74,7 +79,7 @@ internal fun RoomSetupScreen(app: ListenFor, back: () -> Unit, started: () -> Un
             }
         }
     ) {
-        Back("Room checks", back)
+        Back(from, back)
         Title(
             "Train at your seat",
             "Leave the phone where you watch. Follow the spoken steps at the door.",
@@ -125,7 +130,12 @@ internal fun RoomSetupScreen(app: ListenFor, back: () -> Unit, started: () -> Un
 }
 
 @Composable
-internal fun RoomLive(app: ListenFor, back: () -> Unit, report: (String) -> Unit) {
+internal fun RoomLive(
+    app: ListenFor,
+    back: () -> Unit,
+    report: (String) -> Unit,
+    from: String = "Room checks",
+) {
     val progress by app.rooms.progress.collectAsStateWithLifecycle()
     val latest by app.rooms.latest.collectAsStateWithLifecycle()
     val error by app.listening.error.collectAsStateWithLifecycle()
@@ -152,7 +162,7 @@ internal fun RoomLive(app: ListenFor, back: () -> Unit, report: (String) -> Unit
             }
         }
     ) {
-        Back("Room checks", back)
+        Back(from, back)
         progress?.let { state ->
             if (state.total > 0) Label("Step ${state.step} of ${state.total}", 14, p.muted)
             Title(if (state.paused) "Paused" else state.text)
@@ -210,11 +220,11 @@ internal fun RoomLibrary(
 }
 
 @Composable
-internal fun RoomReport(app: ListenFor, folder: String, back: () -> Unit, again: () -> Unit) {
+internal fun RoomReport(app: ListenFor, folder: String, back: () -> Unit, again: () -> Unit, from: String = "Room checks") {
     val dir = remember(folder) { app.rooms.sessions().find { it.name == folder } }
     if (dir == null) {
         Page {
-            Back("Room checks", back)
+            Back(from, back)
             Label("This check is unavailable.")
         }
         return
@@ -262,7 +272,7 @@ internal fun RoomReport(app: ListenFor, folder: String, back: () -> Unit, again:
         }
     }
     Page {
-        Back("Room checks", back)
+        Back(from, back)
         Title(
             (if (scored != null) "Originally heard " else "Heard ") +
                 "${positive.count { results[it.getString("id")]?.optBoolean("heard")==true }} of ${positive.size}",

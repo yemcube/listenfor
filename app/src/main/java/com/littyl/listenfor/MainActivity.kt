@@ -160,6 +160,8 @@ fun App(opened: String, clearOpen: () -> Unit) {
     var replay by rememberSaveable { mutableStateOf(false) }
     // Teaching or a door check was opened from setup, and returns to it.
     var fromSetup by rememberSaveable { mutableStateOf(false) }
+    // Home has its own shortcut into room training, so Back from there returns to Home.
+    var roomFromHome by rememberSaveable { mutableStateOf(false) }
     var origin by rememberSaveable { mutableStateOf(Screen.Home) }
     var missedFrom by rememberSaveable { mutableStateOf(Screen.Home) }
     var roomFolder by rememberSaveable { mutableStateOf("") }
@@ -260,7 +262,9 @@ fun App(opened: String, clearOpen: () -> Unit) {
             Screen.RoomList -> Screen.FieldTest
             Screen.RoomSetup,
             Screen.RoomLive,
-            Screen.RoomReport -> if (fromSetup) Screen.Setup else Screen.RoomList
+            Screen.RoomReport ->
+                if (fromSetup) Screen.Setup
+                else if (roomFromHome) Screen.Home else Screen.RoomList
             Screen.Profile -> profileFrom
             Screen.Masks,
             Screen.FieldTest -> Screen.Settings
@@ -290,13 +294,17 @@ fun App(opened: String, clearOpen: () -> Unit) {
             Screen.RoomList -> go(Screen.FieldTest)
             Screen.RoomSetup,
             Screen.RoomLive,
-            Screen.RoomReport -> if (fromSetup) backToSetup() else go(Screen.RoomList)
+            Screen.RoomReport ->
+                if (fromSetup) backToSetup()
+                else go(if (roomFromHome) Screen.Home else Screen.RoomList)
             Screen.Profile -> go(profileFrom)
             Screen.Masks,
             Screen.FieldTest -> go(Screen.Settings)
             else -> go(Screen.Home)
         }
     }
+    // What the back arrow on the training screens says it leads to.
+    val roomBack = if (fromSetup) "Setup" else if (roomFromHome) "Home" else "Room checks"
     // On the first run, back from the first setup step leaves the app and setup resumes next time.
     val handlesBack = screen != Screen.Home && !(screen == Screen.Setup && !replay)
     val mic =
@@ -413,6 +421,7 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                     engine::simulateKnock,
                                     { go(Screen.Hearing) },
                                     {
+                                        roomFromHome = true
                                         go(
                                             if (engine.rooms.progress.value != null) Screen.RoomLive
                                             else Screen.RoomSetup
@@ -596,22 +605,34 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                 RoomLibrary(
                                     engine,
                                     ::back,
-                                    { go(Screen.RoomSetup) },
+                                    {
+                                        roomFromHome = false
+                                        go(Screen.RoomSetup)
+                                    },
+                                    {
+                                        roomFromHome = false
+                                        roomFolder = it
+                                        go(Screen.RoomReport)
+                                    },
+                                    {
+                                        roomFromHome = false
+                                        go(Screen.RoomLive)
+                                    },
+                                )
+                            Screen.RoomSetup ->
+                                RoomSetupScreen(engine, ::back, { go(Screen.RoomLive) }, roomBack)
+                            Screen.RoomLive ->
+                                RoomLive(
+                                    engine,
+                                    ::back,
                                     {
                                         roomFolder = it
                                         go(Screen.RoomReport)
                                     },
-                                    { go(Screen.RoomLive) },
+                                    roomBack,
                                 )
-                            Screen.RoomSetup ->
-                                RoomSetupScreen(engine, ::back) { go(Screen.RoomLive) }
-                            Screen.RoomLive ->
-                                RoomLive(engine, ::back) {
-                                    roomFolder = it
-                                    go(Screen.RoomReport)
-                                }
                             Screen.RoomReport ->
-                                RoomReport(engine, roomFolder, ::back) { go(Screen.RoomSetup) }
+                                RoomReport(engine, roomFolder, ::back, { go(Screen.RoomSetup) }, roomBack)
                             Screen.Banner ->
                                 event?.let {
                                     Film(

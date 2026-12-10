@@ -1,0 +1,7 @@
+tabs | frames 609 | janky 29 (4.76%) | p50 16ms | p90 25ms | p99 65ms
+hearing | frames 195 | janky 33 (16.92%) | p50 21ms | p90 31ms | p99 65ms
+seat | frames 170 | janky 15 (8.82%) | p50 16ms | p90 31ms | p99 65ms
+teach | frames 118 | janky 12 (10.17%) | p50 23ms | p90 40ms | p99 250ms
+home-scroll | frames 308 | janky 10 (3.25%) | p50 16ms | p90 17ms | p99 22ms
+settings-scroll | frames 426 | janky 10 (2.35%) | p50 16ms | p90 17ms | p99 22ms
+listening | frames 667 | janky 1 (0.15%) | p50 27ms | p90 30ms | p99 31ms
