@@ -323,6 +323,7 @@ class LiveListening internal constructor(private val app: ListenFor) :
                                         )
                                 }
                                 val rows = mutableListOf<TraceRow>()
+                                val traced = app.field.available
                                 roomLevel.value = meterLevel(pcm)
                                 floor =
                                     if (packets++ == 0) roomLevel.value
@@ -353,9 +354,10 @@ class LiveListening internal constructor(private val app: ListenFor) :
                                             if (token == generation) stream.emit(event)
                                         }
                                     }
-                                    rows.addAll(
-                                        frame.trace(samples.session.wallStart, disabled, events)
-                                    )
+                                    if (traced)
+                                        rows.addAll(
+                                            frame.trace(samples.session.wallStart, disabled, events)
+                                        )
                                 }
                                 val withinLimit =
                                     writer?.let { test ->
@@ -364,7 +366,7 @@ class LiveListening internal constructor(private val app: ListenFor) :
                                             SystemClock.elapsedRealtime() - test.elapsedStart <
                                                 SELF_TEST_SECONDS * 1000L
                                     } ?: true
-                                if (bins.isNotEmpty()) {
+                                if (traced && bins.isNotEmpty()) {
                                     binLog.add(
                                         org.json
                                             .JSONObject()

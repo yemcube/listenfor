@@ -199,12 +199,17 @@ internal class FieldEvidence(private val app: ListenFor) {
         journal(start, rows.joinToString("\n", postfix = "\n"))
     }
 
-    // The journal is a diagnostic. A full disk must never end listening.
+    // The journal is a diagnostic that only the Field test screen can share, so nobody else pays for
+    // it. A full disk must never end listening.
     private fun journal(start: Long, lines: String) {
+        if (!available) return
         try {
             synchronized(archiveLock) {
                 root.mkdirs()
                 val file = File(root, "session-$start.jsonl")
+                // One long night is split too, so pruning can drop its oldest hours.
+                if (file.length() >= JOURNAL_PART_BYTES)
+                    file.renameTo(File(root, "session-$start-${System.currentTimeMillis()}.jsonl"))
                 if (!file.exists()) prune()
                 file.appendText(lines)
             }
@@ -431,6 +436,7 @@ internal class FieldEvidence(private val app: ListenFor) {
 
 internal const val JOURNAL_DAYS = 3
 internal const val JOURNAL_BYTES = 64L * 1024 * 1024
+private const val JOURNAL_PART_BYTES = 16L * 1024 * 1024
 
 /** Removes session journals older than [JOURNAL_DAYS], then the oldest beyond [JOURNAL_BYTES]. */
 internal fun pruneJournals(root: File, now: Long, maxBytes: Long = JOURNAL_BYTES) {
