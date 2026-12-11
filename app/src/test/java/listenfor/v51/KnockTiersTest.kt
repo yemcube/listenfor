@@ -36,11 +36,17 @@ class KnockTiersTest {
     }
 
     @Test
-    fun slowKnocksStillPair() =
-        // Knocking that goes on more than two seconds apart alerts again, as it always has.
+    fun slowKnocksPairAndAlertOnce() =
         assertEquals(
-            listOf(1.0 to Tier.HeadsUp, 3.5 to Tier.Alert, 6.0 to Tier.Alert),
-            hear(1.0, 3.5, 6.0),
+            listOf(1.0 to Tier.HeadsUp, 3.5 to Tier.Alert),
+            hear(1.0, 3.5, 6.0, 8.5, 11.0),
+        )
+
+    @Test
+    fun aBurstAfterTwentyQuietSecondsIsANewVisit() =
+        assertEquals(
+            listOf(1.0 to Tier.HeadsUp, 1.25 to Tier.Alert, 21.5 to Tier.HeadsUp, 21.75 to Tier.Alert),
+            hear(1.0, 1.25, 1.5, 21.5, 21.75),
         )
 
     @Test

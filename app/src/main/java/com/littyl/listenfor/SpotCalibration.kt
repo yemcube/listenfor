@@ -81,19 +81,20 @@ internal fun scoreSpot(app: ListenFor, dir: File, apply: Boolean): JSONObject {
                 prompts[it].getString("kind") in setOf("silence", "confuser_near", "confuser_far")
             }
         fun replay(soft: Double, hard: Double): List<String> {
-            val visit = DoorEvents(app.doors.window)
-            val heard = MutableList(prompts.size) { "Quiet" }
             val own = singles.getValue(name)
             val pairs = p.profile.model == "wave-head"
+            // Each prompt is its own visit: they follow each other faster than real callers do.
+            val visits = spans.map { DoorEvents(app.doors.window) }
+            val heard = MutableList(prompts.size) { "Quiet" }
             values.forEachIndexed { i, v ->
                 val level = severity(v, own[i], soft, hard, pairs, true)
                 if (level > 0) {
                     val end = 512L + i * 160L
-                    val tier = visit.cross(end, level == 2)
-                    if (tier != null)
-                        for ((idx, r) in spans.withIndex()) if (end in r && heard[idx] != "Alert") {
+                    for ((idx, r) in spans.withIndex()) if (end in r) {
+                        val tier = visits[idx].cross(end, level == 2)
+                        if (tier != null && heard[idx] != "Alert")
                             heard[idx] = if (tier == Tier.Alert) "Alert" else "Heads-up"
-                        }
+                    }
                 }
             }
             return heard

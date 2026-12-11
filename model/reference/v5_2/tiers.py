@@ -5,6 +5,7 @@ import json
 
 RATE = 16000
 QUIET = 2 * RATE
+VISIT_QUIET = 15 * RATE  # after a full alert the visit lasts until this long with no crossing
 PAIR_HOPS = 300  # impacts of a taught knock pair up when no further apart than this
 LONE = 1.25  # a lone impact has to be this much stronger than a pair before it ticks
 POLICY = Path(__file__).resolve().parents[2] / "artifacts/v5_2-policy.json"
@@ -19,12 +20,13 @@ class DoorEvents:
 
     def cross(self, end, hard):
         """Call once per time with the strongest tier across all armed routes."""
-        new = end - self.last >= QUIET
+        quiet = end - self.last
+        new = quiet >= QUIET
         self.last = end
-        if new:
-            self.full = False
-        if self.full:
+        # One full alert a visit: knocking that carries on says nothing new.
+        if self.full and quiet < VISIT_QUIET:
             return None
+        self.full = False
         if hard or (
             new and self.pending is not None and end - self.pending <= self.window
         ):

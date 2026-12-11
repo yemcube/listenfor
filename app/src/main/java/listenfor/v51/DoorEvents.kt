@@ -8,6 +8,9 @@ internal const val PAIR_HOPS = 300
 /** A lone impact has to be this much stronger than a pair before it is worth a tick. */
 internal const val LONE = 1.25
 
+/** After a full alert the visit lasts until this long passes with no crossing. */
+private const val VISIT_QUIET = 15 * 16000L
+
 /**
  * What one hop of one route is worth: 0 nothing, 1 a tick, 2 the full alert. On a route that
  * [pairs] impacts, a matching pair is already the whole visit, and a lone impact only ticks.
@@ -35,10 +38,12 @@ internal class DoorEvents(windowSeconds: Int) {
     private var full = false
 
     fun cross(end: Long, hard: Boolean): Tier? {
-        val fresh = end - last >= 32000L
+        val quiet = end - last
+        val fresh = quiet >= 32000L
         last = end
-        if (fresh) full = false
-        if (full) return null
+        // One full alert a visit: knocking that carries on says nothing new.
+        if (full && quiet < VISIT_QUIET) return null
+        full = false
         if (hard || (fresh && pending?.let { end - it <= window } == true)) {
             full = true
             pending = null
