@@ -37,6 +37,12 @@ internal object Access {
         Build.VERSION.SDK_INT < 34 ||
             context.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
 
+    /** "Display over other apps", for the glow over a film. */
+    fun overlay(context: Context) = Settings.canDrawOverlays(context)
+
+    fun overlaySettings(context: Context) =
+        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, app(context))
+
     /** True once Android won't put the app to sleep in the background. */
     fun battery(context: Context): Boolean {
         val unrestricted =
