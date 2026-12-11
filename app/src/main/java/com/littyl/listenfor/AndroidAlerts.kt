@@ -302,6 +302,11 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
         focus = null
     }
 
+    override fun answer() {
+        app.listening.answered()
+        dismiss()
+    }
+
     override fun dismiss() {
         timeout?.cancel()
         timeout = null
@@ -347,6 +352,6 @@ class AlertAction : BroadcastReceiver() {
                 }
             }
         }
-        app.presenter.dismiss()
+        app.presenter.answer()
     }
 }

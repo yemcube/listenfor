@@ -52,6 +52,9 @@ interface AlertPresenter {
     fun present(event: SoundEvent)
 
     fun dismiss()
+
+    /** The owner answered the alert, so its visit is over and the next sound alerts afresh. */
+    fun answer()
 }
 
 enum class SampleQuality {

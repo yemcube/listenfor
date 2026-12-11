@@ -66,6 +66,15 @@ class LiveListening internal constructor(private val app: ListenFor) :
     @Volatile private var ring: CaptureWindow? = null
     internal val route = MutableStateFlow<CaptureRoute?>(null)
     internal var lastPosted: SoundEvent? = null
+
+    /** Counts the owner's answers, for the detector on the capture thread. Main thread writes. */
+    @Volatile
+    internal var answers = 0
+        private set
+
+    internal fun answered() {
+        answers++
+    }
     internal val lastLatencyMs = MutableStateFlow<Long?>(null)
 
     private val clips = android.util.LruCache<String, ShortArray>(48)

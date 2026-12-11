@@ -239,12 +239,13 @@ fun App(opened: String, clearOpen: () -> Unit) {
     }
     fun resume() {
         fallbackPreview = false
-        engine.presenter.dismiss()
+        engine.presenter.answer()
         go(Screen.Home)
     }
     fun feedback(value: String) {
         val id = event?.id ?: return
         if (value == "No") engine.presenter.releasePlayback()
+        engine.listening.answered()
         answer = value
         engine.scope.launch { engine.feedback(id, value) }
     }

@@ -79,6 +79,37 @@ class KnockTiersTest {
     }
 
     @Test
+    fun ringingAgainAlertsAgainWithoutAnAnswer() {
+        val events = DoorEvents(60)
+        fun ring(seconds: Double, hard: Boolean = true) =
+            events.cross((seconds * 16000).toLong(), hard, true)
+        assertEquals(Tier.Alert, ring(1.0))
+        assertEquals(null, ring(2.0))
+        assertEquals(Tier.Alert, ring(7.0))
+        // Even when the second ring only reaches the soft line.
+        assertEquals(Tier.Alert, ring(13.0, hard = false))
+        // A ring that never pauses is still news every four seconds.
+        val held = (140..260).mapNotNull { ring(it / 10.0)?.let { tier -> it to tier } }
+        assertEquals(listOf(170 to Tier.Alert, 210 to Tier.Alert, 250 to Tier.Alert), held)
+    }
+
+    @Test
+    fun anAnswerEndsTheVisitAtOnce() {
+        val events = DoorEvents(60)
+        fun at(seconds: Double, bell: Boolean = false) =
+            events.cross((seconds * 16000).toLong(), true, bell)
+        assertEquals(Tier.Alert, at(1.0))
+        assertEquals(null, at(6.0))
+        events.answered()
+        assertEquals(Tier.Alert, at(8.0))
+        assertEquals(Tier.Alert, at(9.0, bell = true))
+        // The tail of the ring being answered is not a new ring.
+        events.answered()
+        assertEquals(null, at(9.2, bell = true))
+        assertEquals(Tier.Alert, at(10.0, bell = true))
+    }
+
+    @Test
     fun aSecondLoneKnockInTheWindowIsTheFullAlert() =
         assertEquals(listOf(1.0 to Tier.HeadsUp, 21.0 to Tier.Alert), hear(1.0, 21.0))
 
