@@ -1,8 +1,5 @@
 package com.littyl.listenfor
 
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
-import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.KeyguardManager
 import android.content.Context
@@ -20,14 +17,10 @@ import android.provider.Settings
 import android.util.Log
 import android.util.TypedValue
 import android.view.*
-import android.view.animation.DecelerateInterpolator
-import android.view.animation.LinearInterpolator
-import android.view.animation.PathInterpolator
-import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
-import kotlin.math.abs
-import kotlin.math.roundToInt
+import androidx.annotation.RequiresApi
+import kotlin.math.*
 import kotlinx.coroutines.launch
 
 /** The owner's choice to have the glow. It also needs "Display over other apps". */
@@ -39,43 +32,64 @@ internal fun interface Rhythm {
 }
 
 /**
- * Stands in until the knock reader reports each impact: one ripple for a knock tagged as single,
+ * Stands in until the knock reader reports each impact: one pulse for a knock tagged as single,
  * three even ones otherwise (more if the event counts more), and the two notes of a bell.
  */
 internal val GuessedRhythm = Rhythm { event ->
     if (event.name == "Doorbell") longArrayOf(0, 430)
     else {
-        val knocks = if (event.count == 1) 1 else event.count.coerceIn(3, 8)
+        val knocks = if (event.count == 1) 1 else event.count.coerceIn(3, 6)
         LongArray(knocks) { it * 270L }
     }
 }
 
-/** The one line to change when W1's visit read-out lands. */
+/** The one line to change when the visit read-out carries impact times. */
 private val rhythm: Rhythm = GuessedRhythm
 
 /** Cobalt for knocks, a clear aqua for the bell. */
-private class Hue(val core: Int, val mid: Int, val deep: Int)
+internal class Hue(val core: Int, val mid: Int, val deep: Int)
 
-private val Cobalt = Hue(0xD3DFFF, 0x6F8FFF, 0x204BEB)
-private val Aqua = Hue(0xD2FAFF, 0x46D3E6, 0x0A7FB8)
+private val Cobalt = Hue(0xD3DFFF, 0x5B7FFF, 0x1A3FD0)
+private val Aqua = Hue(0xD2FAFF, 0x33CDE6, 0x07699C)
 
-private fun Int.a(alpha: Float) = ((alpha * 255).roundToInt() shl 24) or this
-
-private const val SIZE_DP = 240
-private const val HEADS_UP_MS = 1_600L
-/** The glow arrives first, and the notification's own buzz finishes, before the knocks replay. */
-private const val LEAD_MS = 700L
-private const val RIPPLE_MS = 1_200L
-private const val REPLAY_GAP_MS = 2_200L
-private const val PILL_AT_MS = 850L
+private const val SLOTS = 6
+private const val FIRST_PULSE_MS = 300L
+private const val GATHER_MS = 1_500L
+private const val GATHER_FOR_MS = 620f
+private const val PILL_MS = 2_040L
+private const val REPLAY_MS = 4_300L
 private const val STAY_MS = 12_000L
+private const val LEAVE_MS = 500f
+private const val HEADS_UP_MS = 1_700L
+
+/** Everything the light needs to draw one frame, in screen pixels and 0..1 strengths. */
+internal class Frame {
+    var time = 0f
+    var bloom = 0f
+    var gather = 0f
+    var shape = 0f
+    var halo = 0f
+    var rim = 0f
+    var size = 1f
+    val ages = FloatArray(SLOTS) { -1f }
+    var pillX = 0f
+    var pillY = 0f
+    var pillHalfW = 1f
+    var pillHalfH = 1f
+}
+
+private fun ease(x: Float): Float {
+    val t = x.coerceIn(0f, 1f)
+    return t * t * (3 - 2 * t)
+}
 
 /**
- * The glow over other apps: a light from the top corner with one ring for each knock heard, and a
- * small pill to answer with. It exists only while there is something to show.
+ * The alert over other apps, as one living thing: light blooms over the film, pulses once for each
+ * knock, then gathers into a pill at the top that can be answered. It exists only while there is
+ * something to show.
  *
- * The glow window never takes touches and stays at or below the opacity Android lets touches pass
- * through. Only the pill, a window of its own, can be touched.
+ * The light's window never takes touches and stays at or below the opacity Android lets touches pass
+ * through. Only the pill, a window of its own in the exact place the light settles, can be touched.
  */
 internal class Orb(host: Context) {
     private val app = host.engine
@@ -91,19 +105,22 @@ internal class Orb(host: Context) {
     private val windows = context.getSystemService(WindowManager::class.java)
     private val main = Handler(Looper.getMainLooper())
     private val density = context.resources.displayMetrics.density
-    private var glow: GlowWindow? = null
+    private var light: LightView? = null
     private var pill: PillView? = null
     private var shown: String? = null
     private var previewing = false
-    private val running = mutableListOf<Animator>()
+    private var ticking: Choreographer.FrameCallback? = null
 
     private fun dp(value: Float) = (value * density).roundToInt()
+
+    /** Whether an alert posted now would be shown as light, so the notification can stay quiet. */
+    fun willShow() = SessionService.running && allowed()
 
     /** Follow the active alert. Updates to the one already shown change nothing. */
     fun on(event: SoundEvent?) {
         if (event == null) {
             shown = null
-            fade()
+            leave()
             return
         }
         if (event.id == shown) return
@@ -120,10 +137,10 @@ internal class Orb(host: Context) {
         }
     }
 
-    /** Settings' "Show me": the glow and a pill, over our own screen. Nothing is paused or saved. */
+    /** Settings' "Show me": the light and a pill, over our own screen. Nothing is paused or saved. */
     fun preview() {
         if (!Access.overlay(app)) return
-        val event = SoundEvent("Knock", 3, id = "orb-preview-" + System.nanoTime())
+        val event = SoundEvent("Knock", 3, id = "orb-preview-" + System.nanoTime(), confidence = .8f)
         shown = event.id
         previewing = true
         show(event)
@@ -144,174 +161,142 @@ internal class Orb(host: Context) {
         ) == 0f
 
     private fun show(event: SoundEvent) {
-        stopTimeline()
+        stop()
         removePill()
         val bell = event.name == "Doorbell"
-        val hue = if (bell) Aqua else Cobalt
-        val window = glow ?: addGlow() ?: return
-        window.dress(hue, bell)
+        val window = light ?: addLight()
+        if (window == null) {
+            // The notification was posted quiet, so the buzz has to come from here.
+            Haptics.rhythm(app, rhythm.of(event))
+            return
+        }
+        window.dress(if (bell) Aqua else Cobalt, bell)
         val offsets = rhythm.of(event)
         val still = still()
         Log.i(
             "ListenForOrb",
             "show ${event.name} ${if (event.headsUp) "heads-up" else "alert"} " +
-                "impacts=${offsets.joinToString(",")} still=$still",
+                "impacts=${offsets.joinToString(",")} " +
+                "still=$still shader=${Build.VERSION.SDK_INT >= 33}",
         )
-        if (event.headsUp) return breatheOnce(window, still)
+        val frame = window.frame
+        frame.size = .92f + .2f * event.confidence.coerceIn(0f, 1f)
+        frame.ages.fill(-1f)
+        frame.gather = 0f
+        frame.shape = 0f
+        frame.halo = 0f
+        if (event.headsUp) return breathe(window, still)
+        val hue = if (bell) Aqua else Cobalt
+        main.postDelayed({ Haptics.rhythm(app, offsets) }, if (still) 0 else FIRST_PULSE_MS)
         if (still) {
-            window.rest(1f)
-            window.still(offsets.size)
-        } else {
-            rise(window.halo, 1f, 480)
-            rise(window.core, 1f, 360)
-            for (round in 0..1) {
-                val start = LEAD_MS + round * (offsets.last() + REPLAY_GAP_MS)
-                offsets.forEach { at -> main.postDelayed({ ripple(window, bell) }, start + at) }
-                if (bell) main.postDelayed({ shimmer(window) }, start)
-            }
-            main.postDelayed(
-                { breathe(window) },
-                LEAD_MS + 2 * (offsets.last() + REPLAY_GAP_MS),
-            )
+            frame.bloom = 0f
+            frame.gather = 1f
+            frame.halo = .75f
+            frame.rim = .4f
+            addPill(event, hue, window, false)
+            window.invalidate()
+            main.postDelayed({ leave() }, STAY_MS)
+            return
         }
-        // One buzz per ripple of the first replay.
-        main.postDelayed({ Haptics.rhythm(app, offsets) }, LEAD_MS)
-        main.postDelayed({ addPill(event, hue) }, if (still) 0 else PILL_AT_MS)
-        main.postDelayed({ fade() }, STAY_MS)
+        val pulses =
+            (offsets.map { FIRST_PULSE_MS + it } + offsets.map { REPLAY_MS + it }).take(SLOTS)
+        var added = false
+        var arrived = false
+        run(window) { t ->
+            val gather = ease((t - GATHER_MS) / GATHER_FOR_MS)
+            val rise = ease(t / 450f)
+            frame.gather = gather
+            frame.bloom = rise * (1 - ease((t - GATHER_MS - 150) / 500f))
+            // The drop forms out of the light, carries it up, and hands over to the pill.
+            frame.shape = ease((t - GATHER_MS) / 220f) * (1 - ease((t - PILL_MS - 260) / 240f))
+            frame.halo = .75f * gather
+            frame.rim = rise * (1 - .62f * gather)
+            pulses.forEachIndexed { i, at -> frame.ages[i] = if (t >= at) (t - at) / 1000f else -1f }
+            if (!added && t >= GATHER_MS) {
+                added = true
+                addPill(event, hue, window, true)
+            }
+            if (!arrived && t >= PILL_MS) {
+                arrived = true
+                pill?.arrive()
+            }
+            t < STAY_MS
+        }
+        main.postDelayed({ leave() }, STAY_MS)
     }
 
     /** A maybe: one faint breath, and gone. */
-    private fun breatheOnce(window: GlowWindow, still: Boolean) {
-        if (still) window.rest(.6f)
-        else {
-            listOf(window.halo, window.core).forEach { view ->
-                animate(HEADS_UP_MS - 100, LinearInterpolator()) { t ->
-                    val up = if (t < .4f) t / .4f else 1 - (t - .4f) / .6f
-                    val eased = up * up * (3 - 2 * up)
-                    view.alpha = .9f * eased
-                    view.scaleX = .76f + .24f * eased
-                    view.scaleY = view.scaleX
+    private fun breathe(window: LightView, still: Boolean) {
+        val frame = window.frame
+        if (still) {
+            frame.bloom = .4f
+            frame.rim = .25f
+            window.invalidate()
+        } else
+            run(window) { t ->
+                val breath = sin(PI * (t / HEADS_UP_MS).coerceIn(0f, 1f)).toFloat()
+                frame.bloom = .5f * breath
+                frame.rim = .35f * breath
+                t < HEADS_UP_MS
+            }
+        main.postDelayed({ clear() }, HEADS_UP_MS + 60)
+    }
+
+    /** Draw a frame at every vsync, for as long as [step] says there is more. */
+    private fun run(window: LightView, step: (Float) -> Boolean) {
+        var start = 0L
+        val callback =
+            object : Choreographer.FrameCallback {
+                override fun doFrame(now: Long) {
+                    if (start == 0L) start = now
+                    val t = (now - start) / 1_000_000f
+                    window.frame.time = t / 1000f
+                    val more = step(t)
+                    window.invalidate()
+                    if (more && ticking === this) Choreographer.getInstance().postFrameCallback(this)
                 }
             }
-        }
-        main.postDelayed({ clear() }, HEADS_UP_MS)
+        ticking = callback
+        Choreographer.getInstance().postFrameCallback(callback)
     }
 
-    private fun rise(view: View, to: Float, ms: Long) {
-        val from = view.alpha
-        val size = view.scaleX
-        animate(ms, DecelerateInterpolator(1.6f)) { t ->
-            view.alpha = from + (to - from) * t
-            view.scaleX = size + (1 - size) * t
-            view.scaleY = view.scaleX
-        }
-    }
-
-    private fun ripple(window: GlowWindow, bell: Boolean) {
-        val ring = window.ring()
-        animate(
-            if (bell) RIPPLE_MS + 300 else RIPPLE_MS,
-            PathInterpolator(.12f, .55f, .3f, 1f),
-            { window.removeView(ring) },
-        ) { t ->
-            ring.scaleX = .1f + .9f * t
-            ring.scaleY = ring.scaleX
-            ring.alpha = if (t < .45f) 1f else (1 - t) / .55f
-        }
-        // The orb answers each knock.
-        animate(260, LinearInterpolator()) { t ->
-            val hit = if (t < .25f) t / .25f else 1 - (t - .25f) / .75f
-            window.core.scaleX = 1 + .38f * hit
-            window.core.scaleY = window.core.scaleX
-            window.flash.alpha = hit
-        }
-    }
-
-    /** The decay of a chime: a light that trembles and settles. */
-    private fun shimmer(window: GlowWindow) {
-        animate(1_500, LinearInterpolator()) { t ->
-            window.halo.alpha = 1 - .34f * (1 - t) * abs(kotlin.math.sin(t * 5 * Math.PI)).toFloat()
-        }
-    }
-
-    private fun breathe(window: GlowWindow) {
-        val breath = ValueAnimator.ofFloat(1f, .62f)
-        breath.duration = 1_300
-        breath.repeatCount = ValueAnimator.INFINITE
-        breath.repeatMode = ValueAnimator.REVERSE
-        breath.addUpdateListener {
-            window.halo.alpha = it.animatedValue as Float
-            window.halo.scaleX = .9f + .1f * (it.animatedValue as Float)
-            window.halo.scaleY = window.halo.scaleX
-        }
-        running += breath
-        breath.start()
-    }
-
-    private fun animate(
-        ms: Long,
-        curve: android.animation.TimeInterpolator,
-        done: () -> Unit = {},
-        frame: (Float) -> Unit,
-    ) {
-        val animator = ValueAnimator.ofFloat(0f, 1f)
-        animator.duration = ms
-        animator.interpolator = curve
-        animator.addUpdateListener { frame(it.animatedValue as Float) }
-        animator.addListener(
-            object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    running -= animation
-                    done()
-                }
-            }
-        )
-        running += animator
-        animator.start()
-    }
-
-    private fun stopTimeline() {
+    private fun stop() {
         main.removeCallbacksAndMessages(null)
-        running.toList().forEach {
-            it.removeAllListeners()
-            it.cancel()
-        }
-        running.clear()
-        glow?.settle()
+        ticking?.let { Choreographer.getInstance().removeFrameCallback(it) }
+        ticking = null
     }
 
-    private fun fade() {
-        val window = glow ?: return
+    private fun leave() {
+        val window = light ?: return
         Log.i("ListenForOrb", "fade, alert ${if (shown == null) "over" else "still active"}")
-        main.removeCallbacksAndMessages(null)
-        running.toList().forEach {
-            it.removeAllListeners()
-            it.cancel()
-        }
-        running.clear()
-        // The one leaving now, not one that has taken its place by the time it is gone.
+        stop()
         pill?.let { old -> old.leave { if (pill === old) removePill() } }
         if (still()) return clear()
-        val halo = window.halo.alpha
-        val core = window.core.alpha
-        animate(650, LinearInterpolator(), { clear() }) { t ->
-            window.halo.alpha = halo * (1 - t)
-            window.core.alpha = core * (1 - t)
-            window.flash.alpha = 0f
+        val frame = window.frame
+        val bloom = frame.bloom
+        val halo = frame.halo
+        val rim = frame.rim
+        val shape = frame.shape
+        val time = frame.time
+        run(window) { t ->
+            val left = 1 - ease(t / LEAVE_MS)
+            frame.time = time + t / 1000f
+            frame.bloom = bloom * left
+            frame.halo = halo * left
+            frame.rim = rim * left
+            frame.shape = shape * left
+            frame.ages.fill(-1f)
+            t < LEAVE_MS
         }
+        main.postDelayed({ clear() }, LEAVE_MS.toLong() + 60)
     }
 
     /** Take both windows away. Safe to call twice, and after Android has taken the permission. */
     fun clear() {
-        main.removeCallbacksAndMessages(null)
-        running.toList().forEach {
-            it.removeAllListeners()
-            it.cancel()
-        }
-        running.clear()
+        stop()
         removePill()
-        glow?.let { remove(it) }
-        glow = null
+        light?.let { remove(it) }
+        light = null
     }
 
     private fun remove(view: View) {
@@ -347,7 +332,7 @@ internal class Orb(host: Context) {
                 PixelFormat.TRANSLUCENT,
             )
             .apply {
-                gravity = Gravity.TOP or Gravity.RIGHT
+                gravity = Gravity.TOP or Gravity.LEFT
                 if (Build.VERSION.SDK_INT >= 30) {
                     fitInsetsTypes = 0
                     layoutInDisplayCutoutMode =
@@ -364,51 +349,55 @@ internal class Orb(host: Context) {
                         else .8f
             }
 
-    private fun addGlow(): GlowWindow? {
-        val side = dp(SIZE_DP.toFloat())
-        val window = GlowWindow(context, side, density)
-        return if (add(window, params(side, side, false))) window.also { glow = it } else null
+    private fun screen(): Point =
+        if (Build.VERSION.SDK_INT >= 30)
+            windows.currentWindowMetrics.bounds.let { Point(it.width(), it.height()) }
+        else
+            Point().also {
+                @Suppress("DEPRECATION") windows.defaultDisplay.getRealSize(it)
+            }
+
+    private fun addLight(): LightView? {
+        val size = screen()
+        val view = LightView(context)
+        view.turned = {
+            val now = screen()
+            val params = view.layoutParams as WindowManager.LayoutParams
+            params.width = now.x
+            params.height = now.y
+            if (view.isAttachedToWindow) windows.updateViewLayout(view, params)
+        }
+        return if (add(view, params(size.x, size.y, false))) view.also { light = it } else null
     }
 
-    /** How far the corner is taken up by bars or a cutout, as (right, top). */
-    private fun safe(): Pair<Int, Int> {
-        if (Build.VERSION.SDK_INT < 30) return 0 to dp(24f)
-        val insets =
-            windows.currentWindowMetrics.windowInsets.getInsetsIgnoringVisibility(
-                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+    private fun topInset(): Int {
+        if (Build.VERSION.SDK_INT < 30) return dp(24f)
+        return windows.currentWindowMetrics.windowInsets
+            .getInsetsIgnoringVisibility(
+                WindowInsets.Type.statusBars() or WindowInsets.Type.displayCutout()
             )
-        return insets.right to insets.top
+            .top
     }
 
-    private fun screenWidth() =
-        if (Build.VERSION.SDK_INT >= 30) windows.currentWindowMetrics.bounds.width()
-        else context.resources.displayMetrics.widthPixels
-
-    private fun place(params: WindowManager.LayoutParams) {
-        val (right, top) = safe()
-        // Leave the orb showing beside it, unless a narrow screen needs the room.
-        params.x = maxOf(right, minOf(right + dp(44f), screenWidth() - params.width - dp(8f)))
-        // Below Android's own heads-up banner, which drops over the top of the screen. Held
-        // upright it opens with its buttons showing, so it is taller.
-        val upright =
-            context.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
-        params.y = top + dp(if (upright) 156f else 82f)
-    }
-
-    private fun addPill(event: SoundEvent, hue: Hue) {
+    private fun addPill(
+        event: SoundEvent,
+        hue: Hue,
+        window: LightView,
+        hidden: Boolean,
+    ) {
         if (event.id != shown) return
         val presenter = app.presenter
         val view = PillView(context, density)
-        val title = event.headline
         val note =
             when {
+                previewing -> "Preview"
                 !presenter.interrupted -> null
                 app.preferences.getString("playback", "Pause + chime") ==
                     "Lower volume + chime" && !presenter.strongAlert -> "Lowered your volume"
                 else -> "Paused your film"
             }
-        view.words(title, if (previewing) "Preview" else note, hue.mid)
-        if (previewing) view.button("Close", true) { fade() }
+        view.words(event.headline, note, hue.mid)
+        if (previewing) view.button("Close", true) { leave() }
         else if (presenter.interrupted) view.button("Resume", true) { presenter.dismiss() }
         else if (presenter.playing)
             view.button("Pause", true) {
@@ -417,28 +406,48 @@ internal class Orb(host: Context) {
                 listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP).forEach {
                     audio.dispatchMediaKeyEvent(KeyEvent(it, KeyEvent.KEYCODE_MEDIA_PAUSE))
                 }
-                fade()
+                leave()
             }
         if (!previewing)
             view.button(rejectLabel(event.name, false), false) {
                 app.scope.launch { app.feedback(event.id, "No") }
                 presenter.dismiss()
             }
-        view.swiped = { fade() }
-        view.turned = {
-            val params = view.layoutParams as WindowManager.LayoutParams
-            place(params)
-            if (view.isAttachedToWindow) windows.updateViewLayout(view, params)
-        }
-        // Sized here: a wrap-content window is first measured at dialog width, which cuts buttons.
+        view.swiped = { leave() }
+        if (hidden) view.hide()
+        val size = screen()
         view.measure(
-            View.MeasureSpec.makeMeasureSpec(screenWidth() - dp(16f), View.MeasureSpec.AT_MOST),
+            View.MeasureSpec.makeMeasureSpec(size.x - dp(16f), View.MeasureSpec.AT_MOST),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
         )
-        val params = params(view.measuredWidth, view.measuredHeight, true).also(::place)
+        val width = view.measuredWidth
+        val height = view.measuredHeight
+        val params = params(width, height, true)
+        params.x = (size.x - width) / 2
+        params.y = topInset() + dp(10f)
+        // The light gathers into exactly this rectangle.
+        fun aim(left: Int, top: Int) {
+            window.frame.pillX = left + width / 2f
+            window.frame.pillY = top + height / 2f
+            window.frame.pillHalfW = width / 2f
+            window.frame.pillHalfH = height / 2f - dp(3f)
+        }
+        aim(params.x, params.y)
         if (!add(view, params)) return
         pill = view
-        if (!still()) view.arrive()
+        view.post {
+            val at = IntArray(2)
+            view.getLocationOnScreen(at)
+            aim(at[0], at[1])
+        }
+        view.turned = {
+            val now = screen()
+            params.x = (now.x - width) / 2
+            params.y = topInset() + dp(10f)
+            if (view.isAttachedToWindow) windows.updateViewLayout(view, params)
+            aim(params.x, params.y)
+            window.invalidate()
+        }
     }
 
     private fun removePill() {
@@ -448,204 +457,277 @@ internal class Orb(host: Context) {
 }
 
 /**
- * Halo, orb, ripples. Each is its own view drawing one cached gradient, so a frame only changes a
- * scale or an alpha and the gradient is never rebuilt.
+ * The whole screen's light, drawn by one shader on Android 13 and later and by layered gradients
+ * before that. It is rendered at half size and scaled up, since light has no fine detail.
  */
 @SuppressLint("ViewConstructor")
-private class GlowWindow(context: Context, private val side: Int, private val density: Float) :
-    FrameLayout(context) {
-    private var hue = Cobalt
-    private var double = false
-    private val layers: MutableList<Layer> = mutableListOf()
-    val halo = layer { canvas, paint -> drawHalo(canvas, paint) }
-    val core = layer { canvas, paint -> drawCore(canvas, paint, 56f, 1f) }
-    val flash = layer { canvas, paint -> drawCore(canvas, paint, 96f, .85f) }
+private class LightView(context: Context) : android.widget.FrameLayout(context) {
+    val frame = Frame()
+    var turned: () -> Unit = {}
+    private val surface = Surface(context)
 
     init {
-        settle()
-        halo.alpha = 0f
-        core.alpha = 0f
-        halo.scaleX = .6f
-        halo.scaleY = .6f
-        core.scaleX = .6f
-        core.scaleY = .6f
+        addView(surface, LayoutParams(1, 1))
+        surface.pivotX = 0f
+        surface.pivotY = 0f
+        surface.scaleX = 2f
+        surface.scaleY = 2f
     }
 
-    fun dress(hue: Hue, double: Boolean) {
-        this.hue = hue
-        this.double = double
-        layers.forEach {
-            it.build()
-            it.invalidate()
-        }
+    fun dress(hue: Hue, chime: Boolean) = surface.dress(hue, chime)
+
+    override fun invalidate() {
+        super.invalidate()
+        // The constructor of View may invalidate before the child exists.
+        @Suppress("SENSELESS_COMPARISON") if (surface != null) surface.invalidate()
     }
 
-    /** Back to rest: no rings, no flash. */
-    fun settle() {
-        for (i in childCount - 1 downTo 0) {
-            val child = getChildAt(i)
-            if (child !== halo && child !== core && child !== flash) removeViewAt(i)
-        }
-        flash.alpha = 0f
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        val child = surface.layoutParams
+        child.width = (w + 1) / 2
+        child.height = (h + 1) / 2
+        post { surface.requestLayout() }
     }
 
-    /** Full size at a fixed strength, for reduced motion. */
-    fun rest(alpha: Float) {
-        listOf(halo, core).forEach {
-            it.alpha = alpha
-            it.scaleX = 1f
-            it.scaleY = 1f
-        }
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        post { turned() }
     }
 
-    fun ring(): View {
-        val ring = Layer { canvas, paint -> drawRing(canvas, paint, 1f) }
-        ring.alpha = 0f
-        ring.scaleX = .1f
-        ring.scaleY = .1f
-        addView(ring, LayoutParams(side, side))
-        return ring
-    }
-
-    /** Reduced motion: one fixed arc for each knock. */
-    fun still(count: Int) {
-        for (i in 0 until count.coerceAtMost(6)) {
-            val ring = ring()
-            ring.alpha = 1f
-            ring.scaleX = .34f + .13f * i
-            ring.scaleY = ring.scaleX
-        }
-    }
-
-    private fun layer(draw: Layer.(Canvas, Paint) -> Unit): View {
-        val layer = Layer(draw)
-        layers += layer
-        addView(layer, LayoutParams(side, side))
-        return layer
-    }
-
-    private inner class Layer(private val draw: Layer.(Canvas, Paint) -> Unit) : View(context) {
+    private inner class Surface(context: Context) : View(context) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
+        private var shader: Any? = null
+        private var hue = Cobalt
+        private var chime = false
 
+        // Rasterised once at the surface's own half size, then scaled, so a frame costs a quarter.
         init {
-            pivotX = side.toFloat()
-            pivotY = 0f
+            setLayerType(LAYER_TYPE_HARDWARE, null)
         }
 
-        fun build() {
+        fun dress(hue: Hue, chime: Boolean) {
+            this.hue = hue
+            this.chime = chime
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            if (Build.VERSION.SDK_INT >= 33) shade(canvas) else layers(canvas)
+        }
+
+        @RequiresApi(33)
+        private fun shade(canvas: Canvas) {
+            val light =
+                shader as RuntimeShader? ?: RuntimeShader(LIGHT).also { shader = it }
+            fun colour(name: String, value: Int) =
+                light.setFloatUniform(
+                    name,
+                    Color.red(value) / 255f,
+                    Color.green(value) / 255f,
+                    Color.blue(value) / 255f,
+                )
+            light.setFloatUniform("uRes", width.toFloat(), height.toFloat())
+            light.setFloatUniform("uTime", frame.time)
+            light.setFloatUniform("uChime", if (chime) 1f else 0f)
+            colour("uCore", hue.core)
+            colour("uMid", hue.mid)
+            colour("uDeep", hue.deep)
+            light.setFloatUniform("uBloom", frame.bloom)
+            light.setFloatUniform("uGather", frame.gather)
+            light.setFloatUniform("uShape", frame.shape)
+            light.setFloatUniform("uHalo", frame.halo)
+            light.setFloatUniform("uRim", frame.rim)
+            light.setFloatUniform("uSize", frame.size)
+            light.setFloatUniform(
+                "uPill",
+                frame.pillX / 2,
+                frame.pillY / 2,
+                frame.pillHalfW / 2,
+                frame.pillHalfH / 2,
+            )
+            light.setFloatUniform("uAges", frame.ages)
+            paint.shader = light
+            canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
+        }
+
+        private fun alpha(colour: Int, strength: Float) =
+            ((strength.coerceIn(0f, 1f) * 255).roundToInt() shl 24) or colour
+
+        /** Before Android 13: soft discs, rings, edges and the gathering shape, no noise. */
+        private fun layers(canvas: Canvas) {
+            val w = width.toFloat()
+            val h = height.toFloat()
+            val unit = min(w, h)
+            val g = frame.gather
+            val x = w / 2 + (frame.pillX / 2 - w / 2) * g
+            val y = h / 2 + (frame.pillY / 2 - h / 2) * g
+            fun disc(cx: Float, cy: Float, radius: Float, colour: Int, strength: Float) {
+                paint.style = Paint.Style.FILL
+                paint.color = Color.BLACK
+                paint.shader =
+                    RadialGradient(
+                        cx,
+                        cy,
+                        radius,
+                        intArrayOf(alpha(colour, strength), alpha(colour, strength * .45f), colour),
+                        floatArrayOf(0f, .5f, 1f),
+                        Shader.TileMode.CLAMP,
+                    )
+                canvas.drawCircle(cx, cy, radius, paint)
+            }
+            val swell = 1 + .04f * sin(frame.time * 2.4f)
+            disc(x, y, unit * .62f * swell * frame.size, hue.mid, .9f * frame.bloom)
+            disc(x, y, unit * .26f * swell * frame.size, hue.core, frame.bloom)
             paint.shader = null
+            paint.style = Paint.Style.STROKE
+            for (age in frame.ages) {
+                if (age < 0 || age >= 1.3f) continue
+                val life = 1 - age / 1.3f
+                paint.strokeWidth = unit * (.03f + .05f * age)
+                paint.color = alpha(hue.mid, .7f * life * life)
+                canvas.drawCircle(x, y, unit * (.1f + .85f * (1 - life * life * life)), paint)
+            }
+            paint.style = Paint.Style.FILL
+            val edge = unit * .07f
+            val rim = alpha(hue.mid, .75f * frame.rim)
+            for (side in 0 until 4) {
+                val (x0, y0, x1, y1) =
+                    when (side) {
+                        0 -> listOf(0f, 0f, 0f, edge)
+                        1 -> listOf(0f, h, 0f, h - edge)
+                        2 -> listOf(0f, 0f, edge, 0f)
+                        else -> listOf(w, 0f, w - edge, 0f)
+                    }
+                paint.color = Color.BLACK
+                paint.shader = LinearGradient(x0, y0, x1, y1, rim, hue.mid, Shader.TileMode.CLAMP)
+                when (side) {
+                    0 -> canvas.drawRect(0f, 0f, w, edge, paint)
+                    1 -> canvas.drawRect(0f, h - edge, w, h, paint)
+                    2 -> canvas.drawRect(0f, 0f, edge, h, paint)
+                    else -> canvas.drawRect(w - edge, 0f, w, h, paint)
+                }
+            }
+            paint.shader = null
+            val halfW = unit * .13f + (frame.pillHalfW / 2 - unit * .13f) * g
+            val halfH = unit * .13f + (frame.pillHalfH / 2 - unit * .13f) * g
+            if (frame.halo > 0)
+                disc(x, y, halfW * 1.35f, hue.mid, .55f * frame.halo)
+            if (frame.shape > 0) {
+                paint.shader = null
+                paint.color = alpha(0x1A3FD0, frame.shape)
+                canvas.drawRoundRect(x - halfW, y - halfH, x + halfW, y + halfH, halfH, halfH, paint)
+            }
         }
-
-        override fun onDraw(canvas: Canvas) = draw(canvas, paint)
-
-        // Alpha then multiplies into the draw instead of needing an offscreen buffer.
-        override fun hasOverlappingRendering() = false
-    }
-
-    private fun drawHalo(canvas: Canvas, paint: Paint) {
-        val corner = side.toFloat()
-        paint.shader =
-            RadialGradient(
-                corner,
-                0f,
-                side * .97f,
-                intArrayOf(
-                    hue.mid.a(.96f),
-                    hue.mid.a(.78f),
-                    hue.deep.a(.60f),
-                    hue.deep.a(.30f),
-                    hue.deep.a(.09f),
-                    hue.deep.a(0f),
-                ),
-                floatArrayOf(0f, .16f, .36f, .58f, .80f, 1f),
-                Shader.TileMode.CLAMP,
-            )
-        canvas.drawCircle(corner, 0f, side * .97f, paint)
-        // Light under a door: a seam of it along each edge of the corner.
-        val reach = side * .92f
-        for ((thickness, strength) in listOf(2f * density to 1f, 8f * density to .28f)) {
-            paint.shader =
-                LinearGradient(
-                    corner - reach,
-                    0f,
-                    corner,
-                    0f,
-                    intArrayOf(hue.mid.a(0f), hue.mid.a(.75f * strength), hue.core.a(strength)),
-                    floatArrayOf(0f, .6f, 1f),
-                    Shader.TileMode.CLAMP,
-                )
-            canvas.drawRect(corner - reach, 0f, corner, thickness, paint)
-            paint.shader =
-                LinearGradient(
-                    corner,
-                    reach,
-                    corner,
-                    0f,
-                    intArrayOf(hue.mid.a(0f), hue.mid.a(.75f * strength), hue.core.a(strength)),
-                    floatArrayOf(0f, .6f, 1f),
-                    Shader.TileMode.CLAMP,
-                )
-            canvas.drawRect(corner - thickness, 0f, corner, reach, paint)
-        }
-    }
-
-    private fun drawCore(canvas: Canvas, paint: Paint, radiusDp: Float, strength: Float) {
-        val x = side - 5 * density
-        val y = 5 * density
-        val radius = radiusDp * density
-        paint.shader =
-            RadialGradient(
-                x,
-                y,
-                radius,
-                intArrayOf(
-                    hue.core.a(strength),
-                    hue.core.a(.94f * strength),
-                    hue.mid.a(.62f * strength),
-                    hue.mid.a(.18f * strength),
-                    hue.mid.a(0f),
-                ),
-                floatArrayOf(0f, .22f, .46f, .72f, 1f),
-                Shader.TileMode.CLAMP,
-            )
-        canvas.drawCircle(x, y, radius, paint)
-    }
-
-    private fun drawRing(canvas: Canvas, paint: Paint, strength: Float) {
-        val corner = side.toFloat()
-        // A soft swell with a bright crest; a bell has a second, finer one inside it.
-        val colors =
-            if (double)
-                intArrayOf(
-                    hue.mid.a(0f),
-                    hue.mid.a(0f),
-                    hue.core.a(.62f * strength),
-                    hue.mid.a(.06f * strength),
-                    hue.mid.a(.40f * strength),
-                    hue.core.a(.86f * strength),
-                    hue.mid.a(.28f * strength),
-                    hue.mid.a(0f),
-                )
-            else
-                intArrayOf(
-                    hue.mid.a(0f),
-                    hue.mid.a(.07f * strength),
-                    hue.mid.a(.26f * strength),
-                    hue.mid.a(.62f * strength),
-                    hue.core.a(.84f * strength),
-                    hue.mid.a(.34f * strength),
-                    hue.mid.a(0f),
-                )
-        val stops =
-            if (double) floatArrayOf(0f, .66f, .72f, .77f, .87f, .925f, .96f, 1f)
-            else floatArrayOf(0f, .56f, .74f, .86f, .915f, .955f, 1f)
-        paint.shader =
-            RadialGradient(corner, 0f, side * .98f, colors, stops, Shader.TileMode.CLAMP)
-        canvas.drawCircle(corner, 0f, side * .98f, paint)
     }
 }
 
-/** The answer pill. It slides out from beside the orb and can be swiped away. */
+/** One body of light. Free light, the pulses, the drop that becomes the pill, and the screen rim. */
+private const val LIGHT =
+    """
+uniform float2 uRes;
+uniform float uTime;
+uniform float uChime;
+uniform float3 uCore;
+uniform float3 uMid;
+uniform float3 uDeep;
+uniform float uBloom;
+uniform float uGather;
+uniform float uShape;
+uniform float uHalo;
+uniform float uRim;
+uniform float uSize;
+uniform float4 uPill;
+uniform float uAges[6];
+
+float hash(float2 p) { return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+
+float noise(float2 p) {
+    float2 i = floor(p);
+    float2 f = fract(p);
+    float2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + float2(1.0, 0.0)), u.x),
+               mix(hash(i + float2(0.0, 1.0)), hash(i + float2(1.0, 1.0)), u.x), u.y);
+}
+
+float flow(float2 p) { return 0.67 * noise(p) + 0.33 * noise(p * 2.1 + 17.0); }
+
+float sq(float x) { return x * x; }
+
+float roundBox(float2 p, float2 b, float r) {
+    float2 q = abs(p) - b + r;
+    return length(max(q, float2(0.0))) + min(max(q.x, q.y), 0.0) - r;
+}
+
+half4 main(float2 p) {
+    float unit = min(uRes.x, uRes.y);
+    float2 uv = p / unit;
+    float2 drift = float2(uTime * 0.31, -uTime * 0.23);
+    float2 warp = float2(flow(uv * 2.4 + drift), flow(uv * 2.4 - drift + 5.2)) - 0.5;
+
+    float2 origin = mix(uRes * 0.5, uPill.xy, uGather);
+    float dist = length(p + warp * unit * 0.34 - origin);
+    float ringDist = length(p + warp * unit * 0.12 - origin);
+
+    float kick = 0.0;
+    float wave = 0.0;
+    for (int i = 0; i < 6; i++) {
+        float age = uAges[i];
+        if (age >= 0.0 && age < 1.3) {
+            float life = 1.0 - age / 1.3;
+            float r = unit * (0.08 + 0.92 * (1.0 - life * life * life)) * uSize;
+            float width = unit * (0.030 + 0.075 * age);
+            float band = exp(-sq((ringDist - r) / width));
+            band += uChime * 0.7 * exp(-sq((ringDist - r * 0.76) / (width * 0.55)));
+            wave += band * life * life;
+            kick += exp(-age * 8.0) * min(age * 30.0, 1.0);
+        }
+    }
+
+    float swell = 1.0 + 0.06 * sin(uTime * 2.6) + 0.26 * kick * uSize;
+    float radius = unit * mix(0.40, 0.17, uGather) * swell * uSize;
+    float soft = exp(-sq(dist / radius));
+    float heart = exp(-sq(dist / (radius * 0.40)));
+    float light = soft * (0.72 + 0.55 * flow(uv * 4.2 - drift * 2.0));
+    light *= uBloom;
+
+    float3 colour = mix(uDeep, uMid, clamp(soft * 1.3, 0.0, 1.0));
+    colour = mix(colour, uCore, clamp(heart * 0.9 + 0.5 * kick * soft, 0.0, 1.0));
+    float ring = clamp(wave * 0.8, 0.0, 1.0);
+    colour = mix(colour, mix(uMid, uCore, 0.55), ring);
+    float alpha = clamp(light * 0.96 + ring * (1.0 - light * 0.5), 0.0, 1.0);
+
+    // The one body: a drop of the light that rises and stretches into the pill.
+    if (uShape > 0.0 || uHalo > 0.0) {
+        float2 size = mix(float2(unit * 0.12), uPill.zw, uGather);
+        float2 q = p + warp * unit * 0.24 * (1.0 - uGather) - origin;
+        float edge = roundBox(q, size, min(size.x, size.y));
+        float inside = 1.0 - smoothstep(-1.5, 1.5, edge);
+        float around = exp(-max(edge, 0.0) / (unit * mix(0.11, 0.045, uGather)));
+        float shimmer = 0.78 + 0.34 * flow(uv * 6.0 + drift * 4.0);
+        float halo = clamp(around * (1.0 - inside) * max(uHalo, uShape * 0.8) * shimmer * (1.0 + kick), 0.0, 1.0);
+        colour = mix(colour, uMid, halo);
+        alpha = max(alpha, halo);
+        float3 night = float3(0.071, 0.090, 0.133);
+        float rimIn = 1.0 - smoothstep(0.0, unit * 0.05, -edge);
+        float3 body = mix(mix(uCore, uMid, clamp(-edge / (unit * 0.08), 0.0, 1.0)),
+                          mix(night, uMid, rimIn * 0.7), smoothstep(0.45, 1.0, uGather));
+        colour = mix(colour, body, inside * uShape);
+        alpha = max(alpha, inside * uShape);
+    }
+
+    // The edges of the screen are alive too.
+    float e = min(min(p.x, uRes.x - p.x), min(p.y, uRes.y - p.y));
+    float lap = flow(uv * 3.2 + drift * 3.0);
+    float rim = clamp(exp(-e / (unit * (0.014 + 0.055 * lap))) * uRim * (0.40 + 0.70 * lap) * (1.0 + 0.9 * kick), 0.0, 1.0);
+    colour = mix(colour, uMid, rim * (1.0 - alpha));
+    alpha = alpha + rim * (1.0 - alpha);
+
+    // A little grain keeps the soft edges from banding.
+    alpha = clamp(alpha + (hash(p) - 0.5) / 160.0 * step(0.004, alpha), 0.0, 1.0);
+    return half4(half3(colour * alpha), half(alpha));
+}
+"""
+
+/** The words and buttons the light settles into. It can be swiped away. */
 @SuppressLint("ViewConstructor")
 private class PillView(context: Context, private val density: Float) : LinearLayout(context) {
     var swiped: () -> Unit = {}
@@ -664,9 +746,9 @@ private class PillView(context: Context, private val density: Float) : LinearLay
         body.gravity = Gravity.CENTER_VERTICAL
         body.background =
             GradientDrawable().apply {
-                setColor(0xF5121722.toInt())
+                setColor(0xFF121722.toInt())
                 cornerRadius = dp(30f).toFloat()
-                setStroke(dp(1f), 0x6689A6FF)
+                setStroke(dp(1.5f), 0xB36F8FFF.toInt())
             }
         body.setPadding(dp(16f), dp(6f), dp(8f), dp(6f))
         addView(body)
@@ -737,21 +819,18 @@ private class PillView(context: Context, private val density: Float) : LinearLay
         body.addView(label, LayoutParams(LayoutParams.WRAP_CONTENT, dp(48f)))
     }
 
-    fun arrive() {
+    /** Hidden until the light has taken its shape, then it comes up inside it. */
+    fun hide() {
         body.alpha = 0f
-        body.translationX = dp(72f).toFloat()
-        body.animate()
-            .alpha(1f)
-            .translationX(0f)
-            .setDuration(420)
-            .setInterpolator(PathInterpolator(.2f, .9f, .25f, 1.04f))
-            .start()
+    }
+
+    fun arrive() {
+        body.animate().alpha(1f).setDuration(240).start()
     }
 
     fun leave(done: () -> Unit) {
         body.animate()
             .alpha(0f)
-            .translationX(dp(72f).toFloat())
             .setDuration(260)
             .withEndAction(done)
             .start()

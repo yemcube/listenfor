@@ -157,7 +157,7 @@ object Haptics {
 
     /** One tap for each impact of a visit, in the visit's own rhythm, as the glow replays it. */
     fun rhythm(context: Context, offsets: LongArray) {
-        if (!enabled(context)) return log(Haptic.Knock, "off in app")
+        // This is the alert's own buzz, not touch feedback, so the in-app switch does not apply.
         val vibrator = vibrator(context)
         if (vibrator == null || !vibrator.hasVibrator()) return log(Haptic.Knock, "no vibrator")
         val timings = mutableListOf<Long>()

@@ -19,6 +19,7 @@ class OrbDemo : BroadcastReceiver() {
                 if (bell) "Doorbell" else "Knock",
                 intent.getIntExtra("count", if (bell) 1 else 3),
                 id = "preview-" + UUID.randomUUID(),
+                confidence = .8f,
                 headsUp = kind == "maybe",
             )
         )
