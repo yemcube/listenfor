@@ -82,6 +82,15 @@ internal object Access {
     }
 }
 
+/** The owner had the light on and Android no longer lets it draw. */
+internal fun glowRevoked(context: Context): Boolean {
+    val prefs = context.engine.preferences
+    if (!prefs.getBoolean(ORB, false)) return false
+    if (!Access.overlay(context)) return prefs.getBoolean(ORB_GRANTED, false)
+    if (!prefs.getBoolean(ORB_GRANTED, false)) prefs.edit().putBoolean(ORB_GRANTED, true).apply()
+    return false
+}
+
 /** Plain steps to the background setting on each maker's phone, from the app's info page. */
 internal data class MakerGuide(val maker: String, val steps: List<String>)
 

@@ -13,6 +13,7 @@ enum class HealthIssue(val blocking: Boolean) {
     StoppedBySystem(true),
     NoDoorSoundTaught(false),
     StorageLow(false),
+    GlowRevoked(false),
 }
 
 data class ListeningHealth(

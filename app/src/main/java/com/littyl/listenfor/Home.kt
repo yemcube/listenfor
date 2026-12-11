@@ -109,6 +109,7 @@ fun Home(
                 else -> "Start before your movie or music."
             },
             56,
+            under = { ListeningWave(live && !urgent && !waiting, level, knocks) },
         )
         if (urgent) attention()
         val listenButton =
@@ -156,11 +157,8 @@ fun Home(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (live) {
-                        val envelope = if (Reduced.current) null else rememberLevel(level, 1f)
-                        Meter(false, SampleQuality.Good, ink) { envelope?.value ?: 1f }
-                    } else Glyph(R.drawable.ic_mic, ink, 20)
-                    Label(if (live) "Room level" else "Phone microphone", 14, ink)
+                    Glyph(R.drawable.ic_mic, ink, 20)
+                    Label("Phone microphone", 14, ink)
                 }
                 if (session != null) Elapsed(session, ink) else Label("Off", 14, ink, true)
             }

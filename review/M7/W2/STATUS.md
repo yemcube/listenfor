@@ -1,5 +1,12 @@
 # M7 W2: glow over other apps
 
+## Polish: setup step, privacy wording, listening wave (m7-polish), 11 Dec 12:00
+
+- Setup has an optional "See it over your film" step after Alerts, with the real light looping in a card ([still](stills/10-setup-light.jpg)). Allow and return was run on the emulator. A Home reminder appears only if the permission was seen and then removed (run).
+- Privacy wording on Welcome, Microphone and Settings. Checked: the built APK has no INTERNET permission; alert audio is held in memory and written only when you answer an alert, add a missed sound, teach or run a check. Added Settings > Privacy > Delete saved recordings (run; taught sounds stay). Removed two storage permissions a library implied.
+- A thin wave under the Home headline ([still](stills/11-home-wave.jpg)). It replaces the small "Room level" bars; the rings stay.
+- **Not run:** device (instrumentation) tests, reduce motion, dark theme, large text, the knock lift, CPU before/after.
+
 ## Redesign: one body of light (m7-orb2), 11 Dec 11:20
 
 Replaces the corner glow. Light blooms from the middle over the film, pulses once per knock, then gathers into a pill at top centre ([bloom](stills/8-light-bloom.jpg), [pill](stills/9-light-pill.jpg)). While it shows, the notification goes to a quiet channel: no banner, in the shade, and the app plays the buzz in rhythm.

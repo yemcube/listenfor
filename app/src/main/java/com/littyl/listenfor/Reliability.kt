@@ -343,6 +343,7 @@ internal class Reliability(private val app: ListenFor) {
         if (stopped != null) add(HealthIssue.StoppedBySystem)
         if (!doorSoundTaught()) add(HealthIssue.NoDoorSoundTaught)
         if (app.filesDir.usableSpace < LOW_STORAGE_BYTES) add(HealthIssue.StorageLow)
+        if (glowRevoked(app)) add(HealthIssue.GlowRevoked)
     }
 
     /** Screen tests report problems the test phone does not have. */

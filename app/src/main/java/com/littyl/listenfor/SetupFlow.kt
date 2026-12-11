@@ -12,6 +12,8 @@ enum class SetupStep {
     Spot,
     Teach,
     Alerts,
+    /** Optional: the light over other apps. */
+    Glow,
     FullScreen,
     Battery,
     TryIt,
@@ -63,6 +65,13 @@ internal fun resumeStep(saved: String?, steps: List<SetupStep>): SetupStep {
     val step = SetupStep.entries.firstOrNull { it.name == saved } ?: return SetupStep.Welcome
     return if (step in steps) step else stepBefore(step, steps) ?: SetupStep.Welcome
 }
+
+/** Said the same way in setup and Settings. Keep these true to what the app really stores. */
+internal const val OFFLINE_TITLE = "Works completely offline"
+internal const val OFFLINE_LINE =
+    "No internet access. Sound is checked on your phone and stays there unless you share it."
+internal const val KEPT_TITLE = "Recordings stay on your phone"
+internal const val KEPT_LINE = "Short clips are saved only when you ask or answer. Delete them any time."
 
 internal const val SETUP_STEP = "setup-step"
 internal const val SETUP_SKIPPED = "setup-skipped"
