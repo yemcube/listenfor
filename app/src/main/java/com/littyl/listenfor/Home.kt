@@ -172,8 +172,8 @@ fun Home(
         if (message.isNotEmpty() && !said) Label(message, color = p.accent)
         LastHeard()
         if (!urgent) attention()
-        Action("Hearing check", R.drawable.ic_ear, ButtonKind.Secondary, click = hearing)
-        Action("Train at your seat", R.drawable.ic_mic, ButtonKind.Secondary, click = room)
+        TileCard("Hearing check", R.drawable.ic_ear, hearing)
+        TileCard("Train at your seat", R.drawable.ic_mic, room)
         Column(Modifier.entrance()) {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
