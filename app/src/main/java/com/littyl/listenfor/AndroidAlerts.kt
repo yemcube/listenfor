@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.asStateFlow
 
 internal const val GENTLE = "gentle_v3"
 internal const val STRONG = "strong_v3"
+/** For alerts the light is already showing: in the shade, no banner, no buzz of its own. */
+internal const val QUIET = "quiet-alert"
 internal const val OPEN_ALERT = "com.littyl.listenfor.OPEN_ALERT"
 private const val ALERT_ID = 102
 private const val TEST_ID = 103
@@ -57,6 +59,9 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
     var strongAlert = false
         private set
 
+    /** Shown as light over the screen, so the notification goes to the shade without a banner. */
+    private var quiet = false
+
     /** Whether something was playing when this alert arrived. */
     var playing = false
         private set
@@ -66,8 +71,10 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
         private set
 
     override fun present(event: SoundEvent) {
-        if (!event.update)
+        if (!event.update) {
             strongAlert = !event.headsUp && app.preferences.getBoolean("strong", false)
+            quiet = !event.headsUp && app.orb.willShow()
+        }
         val strong = strongAlert && !event.headsUp
         if (event.update) {
             if (event.id != current.value?.id) return
@@ -132,11 +139,17 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
                     .setData(Uri.parse("listenfor:/${event.id}")),
                 PendingIntent.FLAG_IMMUTABLE,
             )
-        val full = strong && (Build.VERSION.SDK_INT < 34 || manager.canUseFullScreenIntent())
+        val full =
+            strong &&
+                !quiet &&
+                (Build.VERSION.SDK_INT < 34 || manager.canUseFullScreenIntent())
         val notification =
             Notification.Builder(
                     app,
-                    if (event.headsUp) "maybe-door" else if (strong) STRONG else GENTLE,
+                    if (event.headsUp) "maybe-door"
+                    else if (quiet) QUIET
+                    else if (strong) STRONG
+                    else GENTLE,
                 )
                 .setSmallIcon(R.drawable.mark)
                 .setColor(0xff204beb.toInt())

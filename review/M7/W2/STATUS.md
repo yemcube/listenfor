@@ -1,5 +1,15 @@
 # M7 W2: glow over other apps
 
+## Redesign: one body of light (m7-orb2), 11 Dec 11:20
+
+Replaces the corner glow. Light blooms from the middle over the film, pulses once per knock, then gathers into a pill at top centre ([bloom](stills/8-light-bloom.jpg), [pill](stills/9-light-pill.jpg)). While it shows, the notification goes to a quiet channel: no banner, in the shade, and the app plays the buzz in rhythm.
+
+- AGSL shader on Android 13+; layered gradients before that (**not run**).
+- Impact times and strength aren't in the alert: three even pulses (one if the count is 1), sized by overall confidence.
+- Frame time is **over the 2 ms target** on the emulator: median GPU time 15 ms, 1.7 % janky frames over one alert. Not measured on a phone.
+- A tap on the film under the light reached the film. Not run this round: heads-up, reduce motion, rotation, instrumentation tests.
+- The "from the top" variant and recordings were dropped for time. The notes below describe the earlier corner glow.
+
 ## MVP update (boss: build in 30 minutes), 11 Dec 10:45
 
 - Settings → Alerts: "Glow over other apps" switch with live status, and "Show me" (a preview; nothing is paused or saved).

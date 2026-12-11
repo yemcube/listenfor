@@ -27,6 +27,12 @@ fun channels(context: Context) {
                     setSound(null, null)
                     enableVibration(false)
                 },
+            NotificationChannel(QUIET, "Alerts shown on screen", NotificationManager.IMPORTANCE_LOW)
+                .apply {
+                    setSound(null, null)
+                    enableVibration(false)
+                    lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                },
             alertChannel(GENTLE, "Gentle alerts", knockPattern),
             alertChannel(STRONG, "Strong alerts", strongKnockPattern),
         )
