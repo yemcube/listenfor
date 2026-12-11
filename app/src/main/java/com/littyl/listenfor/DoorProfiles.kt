@@ -149,8 +149,13 @@ internal class DoorProfiles(private val app: ListenFor) {
                     var floor = 0.0
                     for (f in negatives) {
                         val detector = listenfor.v51.Detector(mapOf(name to p), layers)
+                        val heard = detector.push(normalizedWav(f)).getValue(name)
+                        // A lone impact the owner rejected must stay under its own, higher line.
                         val peak =
-                            detector.push(normalizedWav(f)).getValue(name).scores.maxOrNull() ?: 0.0
+                            maxOf(
+                                heard.scores.maxOrNull() ?: 0.0,
+                                (heard.singles.maxOrNull() ?: 0.0) / LONE,
+                            )
                         floor = maxOf(floor, Math.nextUp(peak.toFloat()).toDouble())
                     }
                     val soft =

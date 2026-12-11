@@ -21,6 +21,8 @@ internal data class Detection(
     val confidence: Float,
     val fire: Boolean,
     val headsUp: Boolean = false,
+    /** One impact on its own, not a matching pair. */
+    val lone: Boolean = false,
 )
 
 internal data class Decision(

@@ -1,0 +1,70 @@
+package listenfor.v51
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/** Fake impacts of one taught knock through the pairing and the two tiers. */
+class KnockTiersTest {
+    private val soft = .58
+    private val hard = .6
+
+    // Every impact has the same resonance, so a pair scores the weaker impact's value.
+    private val shape = DoubleArray(262).also { it[128] = 1.0 }
+
+    /** (seconds, tier) for impacts at [at] seconds, all scoring [value] on their own. */
+    private fun hear(vararg at: Double, value: Double = .8, low: Boolean = true): List<Pair<Double, Tier>> {
+        val pairing = Pairing()
+        val events = DoorEvents(60)
+        return at.toList().mapNotNull { seconds ->
+            val hop = Math.round(seconds * 100)
+            val pair = pairing.add(hop, value, shape)
+            val level = severity(pair, value, soft, hard, true, low)
+            if (level == 0) null
+            else events.cross(512 + 160 * hop, level == 2)?.let { seconds to it }
+        }
+    }
+
+    @Test
+    fun singleIsATick() = assertEquals(listOf(1.0 to Tier.HeadsUp), hear(1.0))
+
+    @Test
+    fun aBurstOfAnyLengthStopsTheFilmWithinItsFirstBurst() {
+        val expected = listOf(1.0 to Tier.HeadsUp, 1.25 to Tier.Alert)
+        assertEquals(expected, hear(1.0, 1.25))
+        assertEquals(expected, hear(1.0, 1.25, 1.5))
+        assertEquals(expected, hear(1.0, 1.25, 1.5, 1.75, 2.0))
+    }
+
+    @Test
+    fun slowKnocksStillPair() =
+        // Knocking that goes on more than two seconds apart alerts again, as it always has.
+        assertEquals(
+            listOf(1.0 to Tier.HeadsUp, 3.5 to Tier.Alert, 6.0 to Tier.Alert),
+            hear(1.0, 3.5, 6.0),
+        )
+
+    @Test
+    fun aSecondLoneKnockInTheWindowIsTheFullAlert() =
+        assertEquals(listOf(1.0 to Tier.HeadsUp, 21.0 to Tier.Alert), hear(1.0, 21.0))
+
+    @Test
+    fun aWeakLoneImpactStaysQuietButAWeakPairDoesNot() {
+        assertEquals(emptyList<Pair<Double, Tier>>(), hear(1.0, value = .7))
+        assertEquals(listOf(1.3 to Tier.Alert), hear(1.0, 1.3, value = .7))
+        // Over three seconds apart they are two lone impacts.
+        assertEquals(emptyList<Pair<Double, Tier>>(), hear(1.0, 4.1, value = .7))
+    }
+
+    @Test
+    fun withHeadsUpOffALoneImpactDoesNothing() {
+        assertEquals(emptyList<Pair<Double, Tier>>(), hear(1.0, 21.0, low = false))
+        assertEquals(listOf(1.3 to Tier.Alert), hear(1.0, 1.3, low = false))
+    }
+
+    @Test
+    fun otherRoutesKeepBothOfTheirLines() {
+        assertEquals(2, severity(.6, 0.0, soft, hard, false, true))
+        assertEquals(1, severity(.59, 0.0, soft, hard, false, true))
+        assertEquals(0, severity(.59, 0.9, soft, hard, false, false))
+    }
+}

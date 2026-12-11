@@ -14,15 +14,15 @@ def build(tmp):
     dest.mkdir(exist_ok=True)
     binary(tmp, gold)
     (dest / "pcm-fixture.dat").write_bytes(gzip.compress(tmp.read_bytes(), mtime=0))
-    # Stream a known synthetic enrollment with a bound soft cut. This exercises
-    # a sub-alert first burst and the subsequent escalation directly from PCM.
+    # Stream a known synthetic enrollment with bound lines. This exercises a lone
+    # first impact, the pair that escalates it and a later pair, directly from PCM.
     from reference.v5_1.conformance import inputs
     from reference.v5_2.detector import Detector
 
     _, pcm, acceleration, touch = inputs()
-    profile = dict(gold["profiles"]["front"], version="5.2", soft=0.6, threshold=1.0)
+    profile = dict(gold["profiles"]["front"], version="5.2", soft=0.6, threshold=0.65)
     rows = Detector({"front": profile}).push(pcm, acceleration, touch)[1]
-    assert [tier for _, _, tier in rows] == ["heads-up", "alert"]
+    assert [tier for _, _, tier in rows] == ["heads-up", "alert", "alert"]
     (dest / "pcm-tiers.csv").write_text(
         "end,tier\n" + "".join(f"{end},{tier}\n" for end, _, tier in rows)
     )

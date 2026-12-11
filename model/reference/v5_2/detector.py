@@ -5,7 +5,7 @@ from reference.v5_1.detector import (
     policy,
     train as acoustic_train,
 )
-from .tiers import DoorEvents, cuts
+from .tiers import DoorEvents, cuts, severity
 
 
 def train(takes, kind, single=False):
@@ -34,20 +34,22 @@ class Detector:
             kind = p["kind"] if p else "generic"
             hard = p["threshold"] if p else policy()[kind]["cut"]
             soft = p.get("soft", hard) if p else cuts()["routes"][kind]["soft"]
-            for i in (scores >= (min(soft, hard) if self.heads_up else hard)).nonzero()[
-                0
-            ]:
+            pairs = bool(p) and p["model"] == "wave-head"
+            single = self.acoustic.singles[key]
+            for i in ((scores > 0) | (single > 0)).nonzero()[0]:
+                level = severity(scores[i], single[i], soft, hard, pairs, self.heads_up)
+                if not level:
+                    continue
                 end = int(512 + (first + i) * 160)
-                severity = int(scores[i] >= hard)
                 if (
                     end not in crossings
-                    or severity > crossings[end][0]
-                    or (severity == crossings[end][0] and p)
+                    or level > crossings[end][0]
+                    or (level == crossings[end][0] and p)
                 ):
-                    crossings[end] = severity, key
+                    crossings[end] = level, key
         decisions = []
-        for end, (hard, key) in sorted(crossings.items()):
-            tier = self.visit.cross(end, hard)
+        for end, (level, key) in sorted(crossings.items()):
+            tier = self.visit.cross(end, level == 2)
             if tier:
                 decisions.append((end, key, tier))
         return {k: s for k, (s, _) in output.items()}, decisions

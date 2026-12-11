@@ -14,7 +14,16 @@ internal data class Profile(
     val landmarks: List<Landmarks.Print> = emptyList(),
 ) : java.io.Serializable
 
-internal data class Output(val scores: DoubleArray, val alerts: List<Long>)
+/**
+ * [scores] and [alerts] need two matching impacts on a taught knock. [singles] and [lone] are the
+ * same route judging one impact by itself, against the stricter [LONE] line.
+ */
+internal data class Output(
+    val scores: DoubleArray,
+    val alerts: List<Long>,
+    val singles: DoubleArray = DoubleArray(scores.size),
+    val lone: List<Long> = emptyList(),
+)
 
 internal object Trainer {
     fun train(takes: List<DoubleArray>, kind: String, model: String, cut: Double): Profile {
@@ -22,6 +31,27 @@ internal object Trainer {
         val refs = Signatures.teach(takes, kind == "knock")
         val tonal = if (kind == "tonal") takes.take(12).map(Landmarks::teach) else emptyList()
         return Profile(kind, model, cut, refs, tonal)
+    }
+}
+
+/** The taught-knock route: one profile's recent impacts, scored in pairs. */
+internal class Pairing {
+    private data class Hit(val hop: Long, val value: Double, val vector: DoubleArray)
+
+    private val history = ArrayDeque<Hit>()
+
+    fun clear() = history.clear()
+
+    /** Adds an impact and returns the best pair it makes with an earlier one, or zero. */
+    fun add(hop: Long, value: Double, vector: DoubleArray): Double {
+        while (history.isNotEmpty() && hop - history.first.hop > PAIR_HOPS) history.removeFirst()
+        var best = 0.0
+        for (prior in history) if (hop - prior.hop >= 8) {
+            val sim = Signatures.dot(vector, prior.vector, 128, 256)
+            best = max(best, min(value, prior.value) * (.78 + .22 * sim))
+        }
+        history.addLast(Hit(hop, value, vector))
+        return best
     }
 }
 
@@ -42,13 +72,12 @@ internal class Detector(
     private val frames = ArrayList<Landmarks.Frame>()
     private var framesAt = 0L
 
-    private data class Hit(val hop: Long, val value: Double, val vector: DoubleArray)
-
     private data class Point(val end: Long, val value: Double)
 
-    private val bursts = profiles.mapValues { ArrayDeque<Hit>() }
+    private val bursts = profiles.mapValues { Pairing() }
     private val support = profiles.mapValues { listOf(ArrayDeque<Point>(), ArrayDeque<Point>()) }
     private val last = profiles.mapValues { -32000L }.toMutableMap()
+    private val lastLone = profiles.mapValues { -32000L }.toMutableMap()
 
     private fun semantic(x: DoubleArray): Double {
         var input = x
@@ -159,6 +188,7 @@ internal class Detector(
         for ((key, profile) in profiles) {
             val knock = profile.kind != "tonal"
             val values = mutableMapOf<Long, Double>()
+            val own = mutableMapOf<Long, Double>()
             val history = bursts.getValue(key)
             for (e in events) {
                 if (e.hit != knock) continue
@@ -186,15 +216,8 @@ internal class Detector(
                         "patch-head" -> generic.getValue(e.hop)
                         "wave-head" -> {
                             val value = personal * (.5 + .5 * generic.getValue(e.hop))
-                            while (history.isNotEmpty() && e.hop - history.first.hop > 150) history
-                                .removeFirst()
-                            var best = 0.0
-                            for (prior in history) if (e.hop - prior.hop >= 8) {
-                                val sim = Signatures.dot(e.vector, prior.vector, 128, 256)
-                                best = max(best, min(value, prior.value) * (.78 + .22 * sim))
-                            }
-                            history.addLast(Hit(e.hop, value, e.vector))
-                            best
+                            own[end] = value.toFloat().toDouble()
+                            history.add(e.hop, value, e.vector)
                         }
                         else -> error("Unsupported v5.1 route")
                     }
@@ -207,6 +230,9 @@ internal class Detector(
             for ((end, value) in complete) {
                 scores[((end - 512) / 160 - first).toInt()] = value
             }
+            val singles = DoubleArray(scores.size)
+            val lone = mutableListOf<Long>()
+            for ((end, value) in own) singles[((end - 512) / 160 - first).toInt()] = value
             val room = rooms[key]
             var start = old
             val cursor = complete.entries.iterator()
@@ -226,10 +252,19 @@ internal class Detector(
                     }
                     point = if (cursor.hasNext()) cursor.next() else null
                 }
+                for ((end, value) in own) if (
+                    end > start &&
+                        end <= stop &&
+                        value >= LONE * cut &&
+                        end - lastLone.getValue(key) >= 32000
+                ) {
+                    lone.add(end)
+                    lastLone[key] = end
+                }
                 if (room != null && background) room.addSpan((stop - start).toInt(), peak)
                 start = stop
             }
-            outputs[key] = Output(scores, alerts)
+            outputs[key] = Output(scores, alerts, singles, lone)
         }
         val keep = max(0L, (samples / 2560 - 16) * 2560)
         val gone = (keep - origin).toInt()

@@ -13,6 +13,7 @@ from reference.v5_1.signature import Front
 from reference.v5_1.matcher import atoms, baseband, semantic, teach_wave, wave_score
 from reference.v5_1.signature import similarity
 from reference.v5_1.cfar import BLOCK
+from reference.v5_2.tiers import LONE, PAIR_HOPS
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -61,6 +62,10 @@ class Detector:
         self.history = {k: deque() for k in profiles}
         self.support = {k: (deque(), deque()) for k in profiles}
         self.last = {k: -32000 for k in profiles}
+        # The same routes judging one impact by itself; see reference/v5_2/tiers.py.
+        self.singles = {}
+        self.lone = {}
+        self.last_lone = {k: -32000 for k in profiles}
         self.bank = {}
         for k, p in profiles.items():
             if p:
@@ -146,6 +151,7 @@ class Detector:
                 ends, s = self._fuse(key, ends, _f32(personal), u, b)
             else:
                 s = np.zeros(len(h))
+                own = np.zeros(len(h))
                 queue = self.history[key]
                 for i, j in enumerate(h):
                     cell = (ends[i] - 1) // 160 - origin // 160
@@ -158,18 +164,25 @@ class Detector:
                         s[i] = personal[i]
                     elif model == "wave-head":
                         event = personal[i] * (0.50 + 0.50 * g[i])
-                        while queue and j - queue[0][0] > 150:
+                        while queue and j - queue[0][0] > PAIR_HOPS:
                             queue.popleft()
                         for prev, score, vector in queue:
                             if j - prev >= 8:
                                 sim = v[i, 128:256] @ vector
                                 s[i] = max(s[i], min(score, event) * (0.78 + 0.22 * sim))
                         queue.append((j, event, v[i, 128:256].copy()))
+                        own[i] = event
                     else:
                         raise ValueError("Unknown knock route")
                 s = _f32(s)
             dense = np.zeros(self.front.frames - first)
             np.maximum.at(dense, (ends - 512) // 160 - first, s)
+            alone = np.zeros(len(ends))
+            if kind != "tonal":
+                alone = _f32(own)
+            single = np.zeros(len(dense))
+            np.maximum.at(single, (ends - 512) // 160 - first, alone)
+            lone = []
             cut = p["threshold"] if p else policy()["generic"]["cut"]
             alerts = []
             room = self.rooms.get(key)
@@ -186,10 +199,16 @@ class Detector:
                     if end - self.last[key] >= 32000:
                         self.last[key] = int(end)
                         alerts.append(int(end))
+                for end in ends[lo:hi][(alone[lo:hi] > 0) & (alone[lo:hi] >= LONE * threshold)]:
+                    if end - self.last_lone[key] >= 32000:
+                        self.last_lone[key] = int(end)
+                        lone.append(int(end))
                 if room and background:
                     room.ingest(start, stop, ends, s)
                 start = stop
             output[key] = dense, alerts
+            self.singles[key] = single
+            self.lone[key] = lone
         # Preserve a whole number of legacy hops. The motion veto and all waveform windows fit.
         self.origin = max(0, (self.samples // LEGACY_HOP - 16) * LEGACY_HOP)
         self.raw = raw[self.origin - origin :].copy()

@@ -3,6 +3,9 @@ package listenfor.v51
 import java.io.DataInputStream
 import kotlin.math.*
 
+/** Heads-up and full lines of the tier gold: low enough for a lone first impact, then a pair. */
+private val TIER_LINES = .6 to .65
+
 /** Independent JVM replay from normalized PCM; no Python-generated event features are supplied. */
 internal fun verifyPcm(stream: java.io.InputStream, tierGold: List<String>) {
     DataInputStream(java.util.zip.GZIPInputStream(stream).buffered()).use { input ->
@@ -71,6 +74,8 @@ internal fun verifyPcm(stream: java.io.InputStream, tierGold: List<String>) {
             val detector = Detector(profiles, layers, rooms)
             val scores = profiles.mapValues { mutableListOf<Double>() }
             val alerts = profiles.mapValues { mutableListOf<Long>() }
+            val singles = profiles.mapValues { mutableListOf<Double>() }
+            val lone = profiles.mapValues { mutableListOf<Long>() }
             val blocks = intArrayOf(160, 1120, 7840, 2560, 16320)
             var block = 0
             var start = 0
@@ -85,6 +90,8 @@ internal fun verifyPcm(stream: java.io.InputStream, tierGold: List<String>) {
                 for ((key, v) in output) {
                     scores.getValue(key).addAll(v.scores.toList())
                     alerts.getValue(key).addAll(v.alerts)
+                    singles.getValue(key).addAll(v.singles.toList())
+                    lone.getValue(key).addAll(v.lone)
                 }
                 start = end
             }
@@ -99,7 +106,10 @@ internal fun verifyPcm(stream: java.io.InputStream, tierGold: List<String>) {
                     val tiers =
                         observed.mapIndexedNotNull { i, score ->
                             val end = 512 + i * 160L
-                            val tier = if (score >= 0.6) state.cross(end, score >= 1.0) else null
+                            val (soft, hard) = TIER_LINES
+                            val level =
+                                severity(score, singles.getValue(key)[i], soft, hard, true, true)
+                            val tier = if (level > 0) state.cross(end, level == 2) else null
                             when (tier) {
                                 Tier.Alert -> "$end,alert"
                                 Tier.HeadsUp -> "$end,heads-up"
@@ -110,6 +120,12 @@ internal fun verifyPcm(stream: java.io.InputStream, tierGold: List<String>) {
                 }
                 val ends = List(input.readInt()) { input.readInt().toLong() }
                 check(alerts[key] == ends) { "$key alerts differ: ${alerts[key]} vs $ends" }
+                val own = vec()
+                check(singles.getValue(key).size == own.size)
+                for (i in own.indices) scoreError =
+                    max(scoreError, abs(own[i] - singles.getValue(key)[i]))
+                val alone = List(input.readInt()) { input.readInt().toLong() }
+                check(lone[key] == alone) { "$key lone alerts differ: ${lone[key]} vs $alone" }
             }
         }
         check(scoreError <= 1e-7) { "Score difference $scoreError" }
