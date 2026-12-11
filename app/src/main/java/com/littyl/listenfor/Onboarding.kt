@@ -17,8 +17,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -109,8 +107,6 @@ private fun Progress(steps: List<SetupStep>, step: SetupStep, back: () -> Unit) 
             if (Reduced.current) snap() else Motion.smooth(),
             label = "progress",
         )
-    val accent = p.accent
-    val track = p.panel
     Row(
         Modifier.fillMaxWidth().padding(start = 12.dp, end = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -122,40 +118,14 @@ private fun Progress(steps: List<SetupStep>, step: SetupStep, back: () -> Unit) 
         ) {
             Glyph(R.drawable.ic_back, desc = "Back")
         }
-        Box(
-            Modifier.weight(1f)
-                .height(6.dp)
-                .clearAndSetSemantics { contentDescription = "Step $number of $total" }
-                .drawBehind {
-                    val gap = 4.dp.toPx()
-                    val width = (size.width - gap * (total - 1)) / total
-                    val radius = CornerRadius(size.height / 2)
-                    repeat(total) { i ->
-                        val x = i * (width + gap)
-                        drawRoundRect(
-                            track,
-                            androidx.compose.ui.geometry.Offset(x, 0f),
-                            Size(width, size.height),
-                            radius,
-                        )
-                        val part = (filled - i).coerceIn(0f, 1f)
-                        if (part > 0f)
-                            drawRoundRect(
-                                accent,
-                                androidx.compose.ui.geometry.Offset(x, 0f),
-                                Size(width * part, size.height),
-                                radius,
-                            )
-                    }
-                }
-        )
+        SetupBar({ filled }, total, "Step $number of $total", Modifier.weight(1f))
         Label("$number/$total", 13, p.muted, mod = Modifier.clearAndSetSemantics {})
     }
 }
 
 @Composable
 private fun Heading(title: String, body: String, size: Int = 40) {
-    Column(Modifier.entrance(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.entrance(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Label(title, if (largeType) 30 else size, serif = true, mod = Modifier.semantics { heading() })
         if (body.isNotEmpty()) Label(body, 17, p.muted)
     }
@@ -168,12 +138,7 @@ private fun Fact(icon: Int, title: String, body: String = "") {
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier.size(44.dp).background(p.panel, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Glyph(icon, p.accent, 22)
-        }
+        FactIcon(icon)
         Column(Modifier.weight(1f)) {
             Label(title, bold = true)
             if (body.isNotEmpty()) Label(body, 14, p.muted)
@@ -208,7 +173,7 @@ private fun Welcome(next: () -> Unit, skipAll: () -> Unit) {
                 .then(if (largeType) Modifier.height(96.dp) else Modifier.aspectRatio(400f / 230f))
                 .clip(corner),
         )
-        Heading("Hear your door while you wear headphones.", "", 46)
+        Heading("Hear your door while you wear headphones.", "")
         Fact(R.drawable.ic_mic, "Your phone’s own mic listens", "Put it down where you watch.")
         Fact(
             R.drawable.ic_head,
@@ -859,9 +824,9 @@ private fun DoneStep(app: ListenFor, actions: SetupActions) {
             } else Action("Go to Home", R.drawable.ic_home) { actions.finish(false) }
         }
     ) {
-        Box(Modifier.sharedHero(), contentAlignment = Alignment.Center) {
-            Emblem(R.drawable.ic_check)
-            Burst(burst, Modifier.matchParentSize())
+        Box(contentAlignment = Alignment.Center) {
+            DoneScene()
+            Burst(burst, Modifier.matchParentSize(), Color.White)
         }
         Heading(
             "You’re all set.",
@@ -899,7 +864,7 @@ private fun Tick(done: Boolean, text: String) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Glyph(if (done) R.drawable.ic_check else R.drawable.ic_circle, if (done) p.accent else p.muted, 20)
+        DrawnTick(done)
         Label(text, bold = done, color = if (done) p.fg else p.muted, mod = Modifier.weight(1f))
         if (!done) Label("Later", 13, p.muted)
     }

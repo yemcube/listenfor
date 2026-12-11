@@ -90,7 +90,7 @@ fun Label(
                 fontFamily = if (serif) Display else Sans,
                 fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
                 fontSize = type(size.toFloat()),
-                lineHeight = type(size * if (serif) 1.04f else 1.36f),
+                lineHeight = type(size * if (serif) 1.08f else 1.4f),
                 platformStyle = PlatformTextStyle(includeFontPadding = false),
                 lineHeightStyle =
                     LineHeightStyle(

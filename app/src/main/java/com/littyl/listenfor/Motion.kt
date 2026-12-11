@@ -158,10 +158,16 @@ fun Modifier.entrance(): Modifier = composed {
 fun Modifier.pressFeedback(): Modifier = composed {
     var down by remember { mutableStateOf(false) }
     val reduced = Reduced.current
-    val ink = p.fg.copy(alpha = .09f)
+    val ink = p.fg
+    val shade =
+        animateFloatAsState(
+            if (down) .08f else 0f,
+            if (reduced) snap() else tween(if (down) 60 else 220),
+            label = "press shade",
+        )
     val scale =
         animateFloatAsState(
-            if (down && !reduced) .965f else 1f,
+            if (down && !reduced) .975f else 1f,
             if (reduced) snap() else Motion.quick(),
             label = "press",
         )
@@ -189,7 +195,7 @@ fun Modifier.pressFeedback(): Modifier = composed {
         }
         .drawWithContent {
             drawContent()
-            if (down) drawRect(ink)
+            if (shade.value > 0f) drawRect(ink, alpha = shade.value)
         }
 }
 
