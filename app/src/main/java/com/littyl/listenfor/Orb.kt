@@ -109,7 +109,15 @@ internal class Orb(host: Context) {
         if (event.id == shown) return
         shown = event.id
         previewing = false
-        if (allowed()) show(event) else clear()
+        if (allowed()) show(event)
+        else {
+            Log.i(
+                "ListenForOrb",
+                "no glow: chosen=${app.preferences.getBoolean(ORB, false)} " +
+                    "allowed=${Access.overlay(app)} ownScreens=${app.visibleActivities}",
+            )
+            clear()
+        }
     }
 
     /** Settings' "Show me": the glow and a pill, over our own screen. Nothing is paused or saved. */
@@ -380,8 +388,11 @@ internal class Orb(host: Context) {
         val (right, top) = safe()
         // Leave the orb showing beside it, unless a narrow screen needs the room.
         params.x = maxOf(right, minOf(right + dp(44f), screenWidth() - params.width - dp(8f)))
-        // Below Android's own heads-up banner, which drops over the top of a film.
-        params.y = top + dp(82f)
+        // Below Android's own heads-up banner, which drops over the top of the screen. Held
+        // upright it opens with its buttons showing, so it is taller.
+        val upright =
+            context.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+        params.y = top + dp(if (upright) 156f else 82f)
     }
 
     private fun addPill(event: SoundEvent, hue: Hue) {

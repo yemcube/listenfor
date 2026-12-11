@@ -1,6 +1,17 @@
 # M7 W2: glow over other apps
 
-Branch `m7-orb` (from master `6a49073`). **This is the checkpoint, before polishing.** No `DONE.txt` yet.
+## MVP update (boss: build in 30 minutes), 11 Dec 10:45
+
+- Settings → Alerts: "Glow over other apps" switch with live status, and "Show me" (a preview; nothing is paused or saved).
+- Ripples: W1's single/pair tag isn't published yet (`m7-knock` has no commits). The glow reads the event's count: 1 gives one ripple, anything else three.
+- Fixed: pill off the edge on a portrait screen, pill hidden behind Android's expanded banner, shrunken glow with reduce motion.
+- Checked: "Show me", a real alert over the [home screen](stills/7-home-screen.jpg), reduce motion (still arcs), JVM tests.
+- One alert in the first run after a cold boot drew no glow. Two later runs of the same steps did. The log now names the reason (`ListenForOrb: no glow`).
+- The recording and the other stills below are from the checkpoint build, before these changes.
+
+## Checkpoint
+
+Branch `m7-orb` (from master `6a49073`). No `DONE.txt` yet.
 
 ## What to look at
 
@@ -18,7 +29,7 @@ Alerts in the recording are posted on demand by a debug-only receiver (`OrbDemo`
 - **Doorbell:** the same shapes in aqua, a double ring per note and a short shimmer.
 - **Pill:** "Paused your film · Resume · Not a knock", or "Pause · Not a knock" if nothing was paused. Swipe to dismiss. Gone after 12 s.
 - **Rhythm is a placeholder:** every knock shows 3 even rings. `Rhythm` in `Orb.kt` is the one line to change when W1's read-out lands.
-- **Permission:** "Glow over your film" in Settings → Alerts, opening Android's "Display over other apps" page. Off until chosen.
+- **Permission:** "Glow over other apps" in Settings → Alerts, opening Android's "Display over other apps" page. Off until chosen.
 - **Not shown** when our app is on screen, the screen is off or the phone is locked. The notification and chime are unchanged and always fire.
 
 Two windows: the glow (240 dp square, never takes touches, opacity 0.8) and the pill. Both are removed when idle.
@@ -48,8 +59,8 @@ The 2 ms target is met at the median, not at p90. `gfxinfo` over whole alerts ma
 
 - Setup's Alert style step: the choice and live preview.
 - Health card "Glow over apps is off".
-- Rotation mid-alert, two visits back to back, over the home screen, lock screen behaviour.
-- CPU during an alert; release-build frame times; reduce-motion run (code is there, not run).
+- Rotation mid-alert, two visits back to back, lock screen behaviour.
+- CPU during an alert; release-build frame times.
 - Instrumentation tests not rerun since the Settings row was added.
 
 ## Decisions for review
