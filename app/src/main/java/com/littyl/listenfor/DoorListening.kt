@@ -89,6 +89,10 @@ internal class DoorListening(private val app: ListenFor, private val route: () -
             visit = DoorEvents(app.doors.window)
             peaks.clear()
         }
+        if (answers != app.listening.answers) {
+            answers = app.listening.answers
+            visit.answered()
+        }
         val cells = List(n / 160) { movement.removeFirstOrNull() }
         val old = samples
         samples += n
@@ -208,6 +212,7 @@ internal class DoorListening(private val app: ListenFor, private val route: () -
     }
 
     private var bellLine = .9
+    private var answers = app.listening.answers
 
     override fun close() {
         saveRooms()

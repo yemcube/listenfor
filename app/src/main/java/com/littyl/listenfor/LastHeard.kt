@@ -49,7 +49,7 @@ internal fun LastHeard() {
         // The notification and any paused film belong to the same alert.
         if (app.presenter.active.value?.id == entry.id) {
             if (value == "No") app.presenter.releasePlayback()
-            app.presenter.dismiss()
+            app.presenter.answer()
         }
         app.scope.launch { app.feedback(entry.id, value) }
     }

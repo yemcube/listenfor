@@ -398,7 +398,7 @@ internal class Orb(host: Context) {
             }
         view.words(event.headline, note, hue.mid)
         if (previewing) view.button("Close", true) { leave() }
-        else if (presenter.interrupted) view.button("Resume", true) { presenter.dismiss() }
+        else if (presenter.interrupted) view.button("Resume", true) { presenter.answer() }
         else if (presenter.playing)
             view.button("Pause", true) {
                 // A real pause key, so the film stays paused until the owner presses play.
@@ -406,12 +406,13 @@ internal class Orb(host: Context) {
                 listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP).forEach {
                     audio.dispatchMediaKeyEvent(KeyEvent(it, KeyEvent.KEYCODE_MEDIA_PAUSE))
                 }
+                app.listening.answered()
                 leave()
             }
         if (!previewing)
             view.button(rejectLabel(event.name, false), false) {
                 app.scope.launch { app.feedback(event.id, "No") }
-                presenter.dismiss()
+                presenter.answer()
             }
         view.swiped = { leave() }
         if (hidden) view.hide()
