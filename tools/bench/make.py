@@ -60,6 +60,8 @@ CONFUSERS = [
     "speech", "tv", "music", "bang", "typing",
 ]
 LEAD, TAIL = 3.0, 10.0
+VISIT_LEVELS = list(LEVELS)  # quick.py narrows this
+CONFUSERS_ALONE = list(CONFUSERS)  # confusers played on their own
 
 
 def db(value):
@@ -387,7 +389,7 @@ def main():
 
     # ---- visits ----
     for pattern in PATTERNS:
-        for level in LEVELS:
+        for level in VISIT_LEVELS:
             for door_type in DOORS:
                 for n in range(VISITS_PER_CELL):
                     pool = doors[door_type]
@@ -502,7 +504,7 @@ def main():
         raise ValueError(kind)
 
     all_doors = [d for pool in doors.values() for d in pool]
-    for kind in CONFUSERS:
+    for kind in CONFUSERS_ALONE:
         for level in ("near", "hall", "seat12"):
             for n in range(5):
                 path = paths[level][n % len(irs)]

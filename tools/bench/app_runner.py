@@ -52,7 +52,9 @@ def build(source):
     import hashlib
 
     main = source / "app/src/main/java/listenfor"
-    files = sorted(main.glob("v51/*.kt")) + sorted(main.glob("v5/*.kt")) + [Path(__file__).with_name("Harness.kt")]
+    lone = "fun severity(" in (main / "v51/DoorEvents.kt").read_text()
+    glue = Path(__file__).with_name("HarnessM7.kt" if lone else "Harness.kt")
+    files = sorted(main.glob("v51/*.kt")) + sorted(main.glob("v5/*.kt")) + [glue]
     key = hashlib.sha256(b"".join(f.read_bytes() for f in files)).hexdigest()[:16]
     out = CACHE / f"harness-{key}.jar"
     stdlib = jar("org.jetbrains.kotlin", "kotlin-stdlib", "2.2.10")
@@ -71,6 +73,10 @@ def build(source):
             check=True,
         )
     return f"{out}:{stdlib}"
+
+
+def classpath_is_lone(source):
+    return "fun severity(" in (source / "app/src/main/java/listenfor/v51/DoorEvents.kt").read_text()
 
 
 def checkout(ref):
@@ -188,7 +194,7 @@ def main():
     with tempfile.NamedTemporaryFile("w", suffix=".cfg") as config:
         write_config(source, config.name)
         done = subprocess.run(
-            [str(JAVA), "-Xmx2g", "-cp", classpath, "HarnessKt", config.name, str(args.workers)],
+            [str(JAVA), "-Xmx2g", "-cp", classpath, "HarnessM7Kt" if classpath_is_lone(source) else "HarnessKt", config.name, str(args.workers)],
             input="".join(jobs), capture_output=True, text=True,
         )
     if done.returncode:
