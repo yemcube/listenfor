@@ -67,13 +67,19 @@ def build():
             )
             return Detector(p, rooms)
 
-        full = detector().push(
+        whole = detector()
+        full = whole.push(
             x, accel if motion != "stationary" else None, touch if motion != "stationary" else None
         )
-        results[motion] = {k: dict(scores=s.tolist(), alerts=a) for k, (s, a) in full.items()}
+        results[motion] = {
+            k: dict(scores=s.tolist(), alerts=a, singles=whole.singles[k].tolist(), lone=whole.lone[k])
+            for k, (s, a) in full.items()
+        }
         stream = detector()
         scores = {k: [] for k in p}
         alarms = {k: [] for k in p}
+        singles = {k: [] for k in p}
+        lone = {k: [] for k in p}
         start = 0
         block = 0
         while start < len(x):
@@ -87,11 +93,15 @@ def build():
             for k, (s, a) in values.items():
                 scores[k].extend(s)
                 alarms[k].extend(a)
+                singles[k].extend(stream.singles[k])
+                lone[k].extend(stream.lone[k])
             start = end
             block += 1
         for k, (s, a) in full.items():
             np.testing.assert_allclose(scores[k], s, rtol=0, atol=1e-7)
             assert alarms[k] == a, (k, alarms[k], a)
+            np.testing.assert_allclose(singles[k], whole.singles[k], rtol=0, atol=1e-7)
+            assert lone[k] == whole.lone[k], (k, lone[k], whole.lone[k])
     rooms = []
     for history in (x1[:119], x1[:120], x1, [0.1] * 150):
         cut, status = tail_cut(history, 0.83)
@@ -172,6 +182,10 @@ def binary(destination, gold):
                 vec(r["scores"])
                 integer(len(r["alerts"]))
                 for t in r["alerts"]:
+                    integer(t)
+                vec(r["singles"])
+                integer(len(r["lone"]))
+                for t in r["lone"]:
                     integer(t)
         integer(len(gold["room"]))
         for case in gold["room"]:
