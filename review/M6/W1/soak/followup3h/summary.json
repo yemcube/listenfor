@@ -1,0 +1,111 @@
+{
+  "pss_mb_per_hour_after_10_min": 3.16,
+  "void_trials": [],
+  "minutes": 180.01,
+  "targets": {
+    "injected": 48,
+    "alert": 48,
+    "heads_up": 0,
+    "missed": 0
+  },
+  "by_sound": {
+    "knock.wav": {
+      "injected": 24,
+      "alert": 24,
+      "heads_up": 0,
+      "missed": 0
+    },
+    "chime.wav": {
+      "injected": 24,
+      "alert": 24,
+      "heads_up": 0,
+      "missed": 0
+    }
+  },
+  "by_level_db": {
+    "0": {
+      "injected": 12,
+      "alert": 12,
+      "heads_up": 0,
+      "missed": 0
+    },
+    "-10": {
+      "injected": 12,
+      "alert": 12,
+      "heads_up": 0,
+      "missed": 0
+    },
+    "-20": {
+      "injected": 12,
+      "alert": 12,
+      "heads_up": 0,
+      "missed": 0
+    },
+    "-30": {
+      "injected": 12,
+      "alert": 12,
+      "heads_up": 0,
+      "missed": 0
+    }
+  },
+  "by_phase": {
+    "chrome video": {
+      "injected": 6,
+      "alert": 6,
+      "heads_up": 0,
+      "missed": 0
+    },
+    "doze 1": {
+      "injected": 3,
+      "alert": 3,
+      "heads_up": 0,
+      "missed": 0
+    },
+    "doze 2": {
+      "injected": 3,
+      "alert": 3,
+      "heads_up": 0,
+      "missed": 0
+    },
+    "screen off": {
+      "injected": 36,
+      "alert": 36,
+      "heads_up": 0,
+      "missed": 0
+    }
+  },
+  "latency_s": {
+    "median": 0.7849999999999999,
+    "p90": 1.27,
+    "max": 1.33
+  },
+  "confusers": {
+    "injected": 48,
+    "alerted": 0,
+    "which": []
+  },
+  "process_restarts": 0,
+  "audio_pace": {
+    "median": 1.0,
+    "listening_restarted_by_this_script": []
+  },
+  "samples_not_foreground": 0,
+  "java_crashes": 0,
+  "native_crashes": 0,
+  "anrs": 0,
+  "mic_reopens": 0,
+  "pss_mb": {
+    "first": 105.3,
+    "last": 114.3,
+    "max": 121.6,
+    "median": 113.7
+  },
+  "cpu_s_per_hour": {
+    "chrome video": 711,
+    "doze 1": 567,
+    "doze 2": 543,
+    "screen off": 585
+  },
+  "cpu_s_per_hour_all": 597,
+  "crash_files": []
+}

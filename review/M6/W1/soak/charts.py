@@ -87,6 +87,9 @@ def main():
         return (f'<path d="M{px - 5:.1f} {py - 5:.1f}l10 10M{px + 5:.1f} {py - 5:.1f}l-10 10" '
                 f'stroke="{CRITICAL}" stroke-width="3" fill="none"/>')
 
+    restarts = len(summary.get("audio_pace", {}).get("listening_restarted_by_this_script", []))
+    pace_note = (f"The emulator's microphone ran off real time {restarts} times; the test script restarted "
+                 "listening each time." if restarts else "The test script never had to step in.")
     # Sounds played while the emulator's microphone ran off real time are drawn apart and not counted.
     void = [float(v[0]) for v in summary.get("void_trials", [])]
     counted = [t for t in trials if float(t["minute"]) not in void]
@@ -156,7 +159,7 @@ h1{{font-size:22px;margin:0 0 4px}} p{{margin:0 0 18px;color:{MUTED};font-size:1
 .legend span{{display:flex;gap:6px;align-items:center}} svg text{{font-family:system-ui,sans-serif}}
 </style>
 <h1>{hours:.1f}-hour listening run</h1>
-<p>Android 17 emulator, sound injected digitally. Shaded: forced deep Doze and Chrome playing video; the screen is off elsewhere. The emulator's microphone ran off real time {len(summary.get("audio_pace", {}).get("listening_restarted_by_this_script", []))} times; the test script restarted listening each time.</p>
+<p>Android 17 emulator, sound injected digitally. Shaded: forced deep Doze and Chrome playing video; the screen is off elsewhere. {pace_note}</p>
 <div class="tiles">{"".join(f'<div class="tile"><span>{html.escape(a)}</span><b>{b}</b><small>{html.escape(c)}</small></div>' for a, b, c in tiles)}</div>
 <div class="legend">{legend}</div>
 {panel("Seconds from the sound to its alert", 250, ceiling, latency_marks, True)}

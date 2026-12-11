@@ -2,6 +2,7 @@
 # CPU time of a listening, backgrounded app on a worker emulator.
 #   measure.sh <worker> <debug.apk> <apk-to-measure> <label> [seconds]
 # NOISE=<file longer than the window> plays that into the microphone meanwhile; without it the input is silent.
+# VISIBLE=1 leaves the listening screen on show.
 # The debug apk seeds two taught sounds (it needs run-as); the measured apk is installed over it.
 set -euo pipefail
 root=$(git -C "$(dirname "$(readlink -f "$0")")" rev-parse --show-toplevel)
@@ -19,7 +20,7 @@ adb shell am start -W -n "$LF_PKG"/.MainActivity >/dev/null
 sleep 6
 "$root/tools/asus/ui.py" "$w" tap "Start listening" >/dev/null
 sleep 5
-adb shell input keyevent KEYCODE_HOME
+[ -n "${VISIBLE:-}" ] || adb shell input keyevent KEYCODE_HOME
 sleep 40
 pid=$(adb shell pidof "$LF_PKG")
 ticks() { adb shell "cat /proc/$pid/stat" | sed 's/.*) //' | awk '{print $12 + $13}'; }

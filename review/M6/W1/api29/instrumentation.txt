@@ -1,4 +1,4 @@
-# all tests on API 29 (merged build)
+# all tests on API 29 (final build)
 
 com.littyl.listenfor.ConformanceTest:..
 com.littyl.listenfor.FieldDiagnosticsTest:.
@@ -14,7 +14,7 @@ com.littyl.listenfor.SetupGrantedTest:......
 com.littyl.listenfor.SpotCalibrationTest:.
 listenfor.v51.DoorParityTest:..
 
-Time: 53.054
+Time: 54.983
 
 OK (36 tests)
 

@@ -1,0 +1,5 @@
+(a) fast audio the app recovered from by itself: 0
+(b) times the test script restarted listening: 0
+    microphone reopenings in the app's log, by anyone: 0
+(c) knocks and bells with no script restart since the one before, at real-time audio: 48 of 48: {'alert': 48, 'heads-up': 0, 'none': 0, 'not-injected': 0}
+    minutes sampled off real time: 0 []

@@ -1,3 +1,4 @@
+DISCARDED: the emulator microphone ran faster than real time during these runs. Use results.txt.
 base debug: 54.69 CPU s in 180.1 s = 1093 CPU s per listening hour (service foreground: 1)
   busiest threads (CPU s over the window):
       40.32  DefaultDispatch
