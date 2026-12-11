@@ -89,6 +89,7 @@ internal fun Setup(
                         SetupStep.Spot -> SpotStep(app, forward)
                         SetupStep.Teach -> TeachStep(app, actions, forward, skip)
                         SetupStep.Alerts -> AlertStep(app, choices, actions, forward)
+                        SetupStep.Glow -> GlowStep(app, forward, skip)
                         SetupStep.FullScreen -> FullScreenStep(forward, skip)
                         SetupStep.Battery -> BatteryStep(forward, skip)
                         SetupStep.TryIt -> TryItStep(app, actions, forward, skip)
@@ -215,7 +216,7 @@ private fun Welcome(next: () -> Unit, skipAll: () -> Unit) {
             "Your sound never changes",
             "Music and films keep their full quality.",
         )
-        Fact(R.drawable.ic_lock, "Nothing leaves your phone", "No account. No internet.")
+        Fact(R.drawable.ic_lock, OFFLINE_TITLE, OFFLINE_LINE)
     }
 }
 
@@ -337,7 +338,8 @@ private fun MicrophoneStep(app: ListenFor, next: () -> Unit, skip: () -> Unit) {
             "Let your phone listen.",
             "To hear a knock, the microphone has to be on while you watch.",
         )
-        Fact(R.drawable.ic_lock, "Heard only on this phone", "The app has no internet access.")
+        Fact(R.drawable.ic_lock, OFFLINE_TITLE, OFFLINE_LINE)
+        Fact(R.drawable.ic_mic, KEPT_TITLE, KEPT_LINE)
         Fact(R.drawable.ic_stop, "You start and stop it", "Listening never switches on by itself.")
         if (granted) {
             StatusNote(true, "Microphone is allowed")
@@ -587,6 +589,51 @@ private fun AlertStep(
                 actions.strength(!choices.strong)
             }
         }
+    }
+}
+
+@Composable
+private fun GlowStep(app: ListenFor, next: () -> Unit, skip: () -> Unit) {
+    val context = LocalContext.current
+    val granted by rememberOnResume(Access::overlay)
+    var wanted by remember { mutableStateOf(app.preferences.getBoolean(ORB, false)) }
+    val on = wanted && granted
+    LaunchedEffect(on) {
+        if (on) app.preferences.edit().putBoolean(ORB_GRANTED, true).apply()
+    }
+    Page(
+        footer = {
+            if (on) Action("Next", R.drawable.ic_arrow, click = next)
+            else {
+                Action("Allow", R.drawable.ic_arrow) {
+                    wanted = true
+                    app.preferences.edit().putBoolean(ORB, true).apply()
+                    if (!granted) Access.open(context, Access.overlaySettings(context))
+                }
+                Action("Skip for now", style = ButtonKind.Link) {
+                    app.preferences.edit().putBoolean(ORB, false).apply()
+                    skip()
+                }
+            }
+        }
+    ) {
+        GlowPreview(
+            Modifier.fillMaxWidth().height(if (compactHeight || largeType) 150.dp else 220.dp)
+        )
+        Heading(
+            "See it over your film.",
+            "When someone’s at the door, light comes from the middle of the screen, " +
+                "then settles into Resume at the top.",
+        )
+        Fact(R.drawable.ic_stop, "Your film stays touchable", "Only the small pill takes taps.")
+        if (on) StatusNote(true, "The light is on")
+        else if (wanted)
+            Label(
+                "Not allowed yet. Turn on “Display over other apps” for Listen For.",
+                15,
+                p.accent,
+                mod = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
     }
 }
 

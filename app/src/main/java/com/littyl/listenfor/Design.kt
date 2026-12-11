@@ -110,14 +110,24 @@ fun Glyph(id: Int, tint: Color = p.fg, size: Int = 23, desc: String? = null) {
 }
 
 @Composable
-fun Title(s: String, subtitle: String = "", size: Int = 48, titleKey: String? = null) {
+fun Title(
+    s: String,
+    subtitle: String = "",
+    size: Int = 48,
+    titleKey: String? = null,
+    under: (@Composable () -> Unit)? = null,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Label(
-            s,
-            if (compactHeight) minOf(size, 32) else if (largeType && size > 48) 45 else size,
-            serif = true,
-            mod = Modifier.sharedTitle(titleKey).semantics { heading() },
-        )
+        // As wide as the headline, so what sits under it matches the words.
+        Column(if (under != null) Modifier.width(IntrinsicSize.Max) else Modifier) {
+            Label(
+                s,
+                if (compactHeight) minOf(size, 32) else if (largeType && size > 48) 45 else size,
+                serif = true,
+                mod = Modifier.sharedTitle(titleKey).semantics { heading() },
+            )
+            under?.invoke()
+        }
         if (subtitle.isNotEmpty()) Label(subtitle, color = p.muted)
     }
 }

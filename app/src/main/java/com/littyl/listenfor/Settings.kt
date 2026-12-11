@@ -1,5 +1,8 @@
 package com.littyl.listenfor
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
 import android.app.StatusBarManager
 import android.content.ComponentName
 import android.content.Intent
@@ -87,6 +90,60 @@ private fun Disclosure(
 }
 
 /** The glow over other apps: the owner's choice, and Android's permission for it. */
+/** Clips from answers, missed sounds and checks. Taught sounds are removed on their own page. */
+@Composable
+private fun DeleteRecordings() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var asking by remember { mutableStateOf(false) }
+    var done by remember { mutableStateOf(false) }
+    Action("Delete saved recordings", style = ButtonKind.Link, full = false) { asking = true }
+    if (done) Label("Deleted.", 14, p.muted)
+    if (asking) {
+        val listening = SessionService.running
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Label("Delete saved recordings?", 20, bold = true) },
+            text = {
+                Label(
+                    if (listening) "Stop listening first."
+                    else
+                        "This removes clips from answered alerts, missed sounds and checks, and " +
+                            "what was learned from them. Sounds you taught stay; remove those " +
+                            "from their own page."
+                )
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(
+                    enabled = !listening,
+                    onClick = {
+                        asking = false
+                        scope.launch {
+                            withContext(Dispatchers.IO) {
+                                val app = context.engine
+                                app.profiles.forgetClips()
+                                listOf("room-checks", "self-tests", "field-test").forEach {
+                                    java.io.File(app.filesDir, it).deleteRecursively()
+                                }
+                                java.io.File(app.cacheDir, "field-exports").deleteRecursively()
+                            }
+                            done = true
+                        }
+                    },
+                ) {
+                    androidx.compose.material3.Text("Delete")
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { asking = false }) {
+                    androidx.compose.material3.Text("Keep")
+                }
+            },
+            containerColor = p.bg,
+        )
+    }
+}
+
 @Composable
 private fun GlowChoice() {
     val context = LocalContext.current
@@ -279,10 +336,10 @@ fun SettingsScreen(
         Column(Modifier.entrance()) {
             Group("Privacy")
             Gap(16)
-            Label(
-                "Sound is heard only on this phone. You choose when to share a recording or diagnostics. No account or internet needed.",
-                color = p.muted,
-            )
+            Label(OFFLINE_TITLE + ". " + OFFLINE_LINE, color = p.muted)
+            Gap(8)
+            Label(KEPT_LINE, color = p.muted)
+            DeleteRecordings()
             Gap(8)
             Label("Free and open source.", 14, p.muted)
             val version = "Version ${BuildConfig.VERSION_NAME}"

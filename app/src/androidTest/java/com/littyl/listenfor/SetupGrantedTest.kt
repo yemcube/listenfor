@@ -97,6 +97,9 @@ class SetupGrantedTest {
         launch().use {
             compose.tap("Strong alerts")
             compose.tap("Next")
+            compose.await("See it over your film.")
+            // The test phone may already allow drawing over apps, with the light left off.
+            compose.tap("Skip for now")
             if (android.os.Build.VERSION.SDK_INT >= 34)
                 compose.await("Show it over the lock screen.")
             else compose.await("Keep listening, screen off.")

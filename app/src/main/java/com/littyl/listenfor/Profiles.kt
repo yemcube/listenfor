@@ -384,6 +384,17 @@ internal class Profiles(
         (e.wrong - keep.toSet()).forEach { File(dir, it).delete() }
     }
 
+    /** Delete every clip kept from answers, missed sounds and checks. Taught sounds stay. */
+    @Synchronized
+    fun forgetClips() {
+        positives.deleteRecursively()
+        File(context.filesDir, "negative-examples").deleteRecursively()
+        entries.forEach { e -> e.wrong.forEach { File(File(root, e.folder), it).delete() } }
+        if (entries.any { it.wrong.isNotEmpty() })
+            publish(entries.map { it.copy(wrong = emptyList()) })
+        revision.value++
+    }
+
     @Synchronized
     fun visitExamples(visit: (ProfileEntry, File) -> Unit) {
         entries.forEach { visit(it, File(root, it.folder)) }

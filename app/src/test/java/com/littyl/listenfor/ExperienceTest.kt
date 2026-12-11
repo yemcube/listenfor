@@ -14,8 +14,8 @@ class ExperienceTest {
     @Test
     fun stepsWalkForwardsAndBack() {
         val steps = setupSteps(strong = false, sdk = 37)
-        assertEquals(SetupStep.Battery, stepAfter(SetupStep.Alerts, steps))
-        assertEquals(SetupStep.Alerts, stepBefore(SetupStep.Battery, steps))
+        assertEquals(SetupStep.Glow, stepAfter(SetupStep.Alerts, steps))
+        assertEquals(SetupStep.Glow, stepBefore(SetupStep.Battery, steps))
         assertEquals(SetupStep.Done, stepAfter(SetupStep.Done, steps))
         assertNull(stepBefore(SetupStep.Welcome, steps))
     }
@@ -27,7 +27,7 @@ class ExperienceTest {
         assertEquals(SetupStep.Welcome, resumeStep(null, plain))
         assertEquals(SetupStep.Welcome, resumeStep("Gone", plain))
         // Strong alerts were turned off since the step was saved.
-        assertEquals(SetupStep.Alerts, resumeStep("FullScreen", plain))
+        assertEquals(SetupStep.Glow, resumeStep("FullScreen", plain))
     }
 
     private val nothing =
@@ -115,18 +115,18 @@ class ExperienceTest {
     fun theStepCountHoldsWithGentleAlerts() {
         val steps = setupSteps(strong = false, sdk = 37)
         val shown = steps.drop(1).map { progressOf(it, steps) }
-        assertEquals((1..10).toList(), shown.map { it.first })
-        assertEquals(setOf(10), shown.map { it.second }.toSet())
+        assertEquals((1..11).toList(), shown.map { it.first })
+        assertEquals(setOf(11), shown.map { it.second }.toSet())
     }
 
     @Test
     fun theStepCountHoldsWithStrongAlerts() {
         val steps = setupSteps(strong = true, sdk = 37)
         val shown = steps.drop(1).map { progressOf(it, steps) }
-        assertEquals((1..11).toList(), shown.map { it.first })
-        assertEquals(setOf(11), shown.map { it.second }.toSet())
-        assertEquals(8 to 11, progressOf(SetupStep.FullScreen, steps))
-        assertEquals(9 to 11, progressOf(SetupStep.Battery, steps))
+        assertEquals((1..12).toList(), shown.map { it.first })
+        assertEquals(setOf(12), shown.map { it.second }.toSet())
+        assertEquals(9 to 12, progressOf(SetupStep.FullScreen, steps))
+        assertEquals(10 to 12, progressOf(SetupStep.Battery, steps))
     }
 
 

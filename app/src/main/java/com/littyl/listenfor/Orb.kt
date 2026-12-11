@@ -26,6 +26,9 @@ import kotlinx.coroutines.launch
 /** The owner's choice to have the glow. It also needs "Display over other apps". */
 internal const val ORB = "orb"
 
+/** Set once the permission has been seen, so only a later removal is worth a reminder. */
+internal const val ORB_GRANTED = "orb-granted"
+
 /** When each impact of a visit landed, in ms after the first one. */
 internal fun interface Rhythm {
     fun of(event: SoundEvent): LongArray
@@ -49,14 +52,14 @@ private val rhythm: Rhythm = GuessedRhythm
 /** Cobalt for knocks, a clear aqua for the bell. */
 internal class Hue(val core: Int, val mid: Int, val deep: Int)
 
-private val Cobalt = Hue(0xD3DFFF, 0x5B7FFF, 0x1A3FD0)
+internal val Cobalt = Hue(0xD3DFFF, 0x5B7FFF, 0x1A3FD0)
 private val Aqua = Hue(0xD2FAFF, 0x33CDE6, 0x07699C)
 
 private const val SLOTS = 6
-private const val FIRST_PULSE_MS = 300L
-private const val GATHER_MS = 1_500L
-private const val GATHER_FOR_MS = 620f
-private const val PILL_MS = 2_040L
+internal const val FIRST_PULSE_MS = 300L
+internal const val GATHER_MS = 1_500L
+internal const val GATHER_FOR_MS = 620f
+internal const val PILL_MS = 2_040L
 private const val REPLAY_MS = 4_300L
 private const val STAY_MS = 12_000L
 private const val LEAVE_MS = 500f
@@ -78,7 +81,7 @@ internal class Frame {
     var pillHalfH = 1f
 }
 
-private fun ease(x: Float): Float {
+internal fun ease(x: Float): Float {
     val t = x.coerceIn(0f, 1f)
     return t * t * (3 - 2 * t)
 }
@@ -461,7 +464,7 @@ internal class Orb(host: Context) {
  * before that. It is rendered at half size and scaled up, since light has no fine detail.
  */
 @SuppressLint("ViewConstructor")
-private class LightView(context: Context) : android.widget.FrameLayout(context) {
+internal class LightView(context: Context) : android.widget.FrameLayout(context) {
     val frame = Frame()
     var turned: () -> Unit = {}
     private val surface = Surface(context)

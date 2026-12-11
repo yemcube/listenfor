@@ -93,6 +93,13 @@ internal fun issueText(issue: HealthIssue, error: String = "", pause: Pause? = n
                 "Free some space",
                 R.drawable.ic_phone,
             )
+        HealthIssue.GlowRevoked ->
+            IssueText(
+                "The light can’t show",
+                "You turned it on, but “Display over other apps” is off now.",
+                "Allow it again",
+                R.drawable.ic_sun,
+            )
     }
 
 /** What Android allows right now, for the reminders left by skipped setup steps. */
@@ -102,6 +109,7 @@ internal data class Allowed(
     val fullScreen: Boolean = true,
     val battery: Boolean = true,
     val taught: Boolean = true,
+    val glow: Boolean = true,
 )
 
 /** Reported problems plus whatever the user skipped in setup and still hasn't done. */
@@ -120,6 +128,7 @@ internal fun cardIssues(
             add(HealthIssue.FullScreenAlertsBlocked)
         if (SetupStep.Battery in skipped && !allowed.battery) add(HealthIssue.BatteryRestricted)
         if (SetupStep.Teach in skipped && !allowed.taught) add(HealthIssue.NoDoorSoundTaught)
+        if (!allowed.glow) add(HealthIssue.GlowRevoked)
     }
     return (reported + reminders)
         .distinct()
@@ -156,6 +165,7 @@ internal fun rememberCardIssues(app: ListenFor, strong: Boolean): List<HealthIss
                 Access.fullScreen(context),
                 Access.battery(context),
                 taught,
+                !glowRevoked(context),
             ),
             strong,
             snoozed(context),
@@ -216,6 +226,7 @@ internal fun AttentionCard(
             HealthIssue.StoppedBySystem -> listen()
             HealthIssue.NoDoorSoundTaught -> teach()
             HealthIssue.StorageLow -> Access.open(context, Access.storageSettings())
+            HealthIssue.GlowRevoked -> Access.open(context, Access.overlaySettings(context))
         }
     }
     val visible = issues.filterNot { it in hidden }
