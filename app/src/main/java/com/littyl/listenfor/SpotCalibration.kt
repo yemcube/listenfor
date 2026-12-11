@@ -91,7 +91,7 @@ internal fun scoreSpot(app: ListenFor, dir: File, apply: Boolean): JSONObject {
                 if (level > 0) {
                     val end = 512L + i * 160L
                     for ((idx, r) in spans.withIndex()) if (end in r) {
-                        val tier = visits[idx].cross(end, level == 2)
+                        val tier = visits[idx].cross(end, level == 2, p.profile.kind == "tonal")
                         if (tier != null && heard[idx] != "Alert")
                             heard[idx] = if (tier == Tier.Alert) "Alert" else "Heads-up"
                     }
