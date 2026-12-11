@@ -5,32 +5,50 @@ import json
 
 RATE = 16000
 QUIET = 2 * RATE
-VISIT_QUIET = 15 * RATE  # after a full alert the visit lasts until this long with no crossing
+VISIT_QUIET = 15 * RATE  # a knock visit that has alerted ends after this long without a knock,
+VISIT_MAX = 30 * RATE  # or this long after its alert
 PAIR_HOPS = 300  # impacts of a taught knock pair up when no further apart than this
 LONE = 1.25  # a lone impact has to be this much stronger than a pair before it ticks
 POLICY = Path(__file__).resolve().parents[2] / "artifacts/v5_2-policy.json"
 
 
 class DoorEvents:
+    """A knock visit gets one full alert, until 15 s pass with no knock or 30 s pass since that
+    alert. A bell is its own news and is never hidden by knocking."""
+
     def __init__(self, window):
         self.window = window * RATE
-        self.last = -QUIET
+        self.last_knock = -VISIT_QUIET
+        self.last_bell = -QUIET
         self.pending = None
-        self.full = False
+        self.knocked = None
+        self.rang = False
 
-    def cross(self, end, hard):
+    def cross(self, end, hard, bell=False):
         """Call once per time with the strongest tier across all armed routes."""
-        quiet = end - self.last
-        new = quiet >= QUIET
-        self.last = end
-        # One full alert a visit: knocking that carries on says nothing new.
-        if self.full and quiet < VISIT_QUIET:
-            return None
-        self.full = False
+        quiet = end - (self.last_bell if bell else self.last_knock)
+        new = end - max(self.last_knock, self.last_bell) >= QUIET
+        if bell:
+            self.last_bell = end
+            if quiet >= QUIET:
+                self.rang = False
+            if self.rang:
+                return None
+        else:
+            self.last_knock = end
+            if self.knocked is not None and quiet < VISIT_QUIET and end - self.knocked < VISIT_MAX:
+                return None
+            self.knocked = None
+            # The strikes of a ring that has just alerted are not a knock as well.
+            if self.rang and end - self.last_bell < QUIET:
+                return None
         if hard or (
             new and self.pending is not None and end - self.pending <= self.window
         ):
-            self.full = True
+            if bell:
+                self.rang = True
+            else:
+                self.knocked = end
             self.pending = None
             return "alert"
         if new:

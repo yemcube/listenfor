@@ -150,7 +150,7 @@ internal fun verifyTiers(stream: java.io.InputStream) {
             val (end, route, score, soft, hard) = it.split(',')
             val decision =
                 if (score.toDouble() >= soft.toDouble())
-                    policy.cross(end.toLong(), score.toDouble() >= hard.toDouble())
+                    policy.cross(end.toLong(), score.toDouble() >= hard.toDouble(), route == "bell")
                 else null
             val label =
                 when (decision) {

@@ -41,15 +41,17 @@ class Detector:
                 if not level:
                     continue
                 end = int(512 + (first + i) * 160)
+                # At equal strength a bell goes first, so that a knock visit cannot hide it.
+                rank = level, kind == "tonal"
                 if (
                     end not in crossings
-                    or level > crossings[end][0]
-                    or (level == crossings[end][0] and p)
+                    or rank > crossings[end][0]
+                    or (rank == crossings[end][0] and p)
                 ):
-                    crossings[end] = level, key
+                    crossings[end] = rank, key
         decisions = []
-        for end, (level, key) in sorted(crossings.items()):
-            tier = self.visit.cross(end, level == 2)
+        for end, ((level, bell), key) in sorted(crossings.items()):
+            tier = self.visit.cross(end, level == 2, bell)
             if tier:
                 decisions.append((end, key, tier))
         return {k: s for k, (s, _) in output.items()}, decisions

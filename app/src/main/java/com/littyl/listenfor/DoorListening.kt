@@ -164,15 +164,18 @@ internal class DoorListening(private val app: ListenFor, private val route: () -
                     }
                 // Only a lone impact ticks on a route that pairs.
                 lone[i] = pairs && severity == 1
+                // At equal strength a bell goes first, so that a knock visit cannot hide it.
+                val ringing = p?.profile?.kind == "tonal" || p == null && name == "Doorbell"
+                val rank = if (severity == 0) 0 else 2 * severity + if (ringing) 1 else 0
                 if (
-                    severity > strongest ||
-                        (severity > 0 && severity == strongest && p?.profile?.references != null)
+                    rank > strongest ||
+                        (rank > 0 && rank == strongest && p?.profile?.references != null)
                 ) {
                     winner = i
-                    strongest = severity
+                    strongest = rank
                 }
             }
-            val tier = if (winner >= 0) visit.cross(end, strongest == 2) else null
+            val tier = if (winner >= 0) visit.cross(end, strongest >= 4, bell = strongest % 2 == 1) else null
             if (tier != null || oldBell != null) {
                 val heard =
                     if (tier == null) emptyList()

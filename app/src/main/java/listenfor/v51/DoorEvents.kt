@@ -8,8 +8,11 @@ internal const val PAIR_HOPS = 300
 /** A lone impact has to be this much stronger than a pair before it is worth a tick. */
 internal const val LONE = 1.25
 
-/** After a full alert the visit lasts until this long passes with no crossing. */
+/** A knock visit that has alerted ends after this long without a knock, */
 private const val VISIT_QUIET = 15 * 16000L
+
+/** or this long after its alert, so constant noise cannot hide the next caller. */
+private const val VISIT_MAX = 30 * 16000L
 
 /**
  * What one hop of one route is worth: 0 nothing, 1 a tick, 2 the full alert. On a route that
@@ -31,21 +34,34 @@ internal fun severity(
         else -> 0
     }
 
+/**
+ * Turns crossings into ticks and alerts. A knock visit gets one full alert, until 15 s pass with no
+ * knock or 30 s pass since that alert. A [bell] is its own news and is never hidden by knocking.
+ */
 internal class DoorEvents(windowSeconds: Int) {
     private val window = windowSeconds * 16000L
-    private var last = -32000L
+    private var lastKnock = -VISIT_QUIET
+    private var lastBell = -32000L
     private var pending: Long? = null
-    private var full = false
+    private var knocked: Long? = null
+    private var rang = false
 
-    fun cross(end: Long, hard: Boolean): Tier? {
-        val quiet = end - last
-        val fresh = quiet >= 32000L
-        last = end
-        // One full alert a visit: knocking that carries on says nothing new.
-        if (full && quiet < VISIT_QUIET) return null
-        full = false
+    fun cross(end: Long, hard: Boolean, bell: Boolean = false): Tier? {
+        val quiet = end - if (bell) lastBell else lastKnock
+        val fresh = end - maxOf(lastKnock, lastBell) >= 32000L
+        if (bell) {
+            lastBell = end
+            if (quiet >= 32000L) rang = false
+            if (rang) return null
+        } else {
+            lastKnock = end
+            if (knocked?.let { quiet < VISIT_QUIET && end - it < VISIT_MAX } == true) return null
+            knocked = null
+            // The strikes of a ring that has just alerted are not a knock as well.
+            if (rang && end - lastBell < 32000L) return null
+        }
         if (hard || (fresh && pending?.let { end - it <= window } == true)) {
-            full = true
+            if (bell) rang = true else knocked = end
             pending = null
             return Tier.Alert
         }
@@ -56,4 +72,3 @@ internal class DoorEvents(windowSeconds: Int) {
         return null
     }
 }
-

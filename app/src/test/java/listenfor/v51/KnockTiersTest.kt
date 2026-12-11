@@ -50,6 +50,35 @@ class KnockTiersTest {
         )
 
     @Test
+    fun constantKnockingCannotHideTheNextCallerForLong() {
+        val everyTwoAndAHalf = DoubleArray(27) { 1.0 + 2.5 * it }
+        assertEquals(
+            listOf(1.0 to Tier.HeadsUp) + listOf(3.5, 33.5, 63.5).map { it to Tier.Alert },
+            hear(*everyTwoAndAHalf),
+        )
+    }
+
+    @Test
+    fun aDoorbellStillRingsInsideAKnockVisit() {
+        val events = DoorEvents(60)
+        fun at(seconds: Int, bell: Boolean = false) = events.cross(seconds * 16000L, true, bell)
+        assertEquals(Tier.Alert, at(1))
+        assertEquals(null, at(4))
+        assertEquals(Tier.Alert, at(5, bell = true))
+        assertEquals(null, at(8))
+        // A new ring alerts again; it is only knocking on knocking that is held back.
+        assertEquals(Tier.Alert, at(9, bell = true))
+    }
+
+    @Test
+    fun theStrikesOfARingAreNotAKnockAsWell() {
+        val events = DoorEvents(60)
+        assertEquals(Tier.Alert, events.cross(16000, true, true))
+        assertEquals(null, events.cross(24000, true))
+        assertEquals(Tier.Alert, events.cross(200000, true))
+    }
+
+    @Test
     fun aSecondLoneKnockInTheWindowIsTheFullAlert() =
         assertEquals(listOf(1.0 to Tier.HeadsUp, 21.0 to Tier.Alert), hear(1.0, 21.0))
 

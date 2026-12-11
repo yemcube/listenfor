@@ -51,7 +51,7 @@ def build(tmp):
                     s,
                     0.6,
                     0.8,
-                    (state.cross(end, s >= 0.8) if s >= 0.6 else None) or "-",
+                    (state.cross(end, s >= 0.8, k == "bell") if s >= 0.6 else None) or "-",
                 ]
             )
 
