@@ -1,0 +1,54 @@
+19:07:56 api37 1 Home Stop button +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:08:56 api37 1 Home Stop button +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:09:27 api37 2 notification Stop +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:10:27 api37 2 notification Stop +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:10:57 api37 3 Quick Settings tile +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:11:57 api37 3 Quick Settings tile +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:12:32 api37 4a stop while the glow and alert show +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:13:32 api37 4a stop while the glow and alert show +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:14:09 api37 4b False alert on the pill, then stop +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:15:09 api37 4b False alert on the pill, then stop +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:15:49 api37 4c Done (same button as Resume), then stop +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:16:49 api37 4c Done (same button as Resume), then stop +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:17:35 api37 4d False alert in the shade, then stop +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:18:35 api37 4d False alert in the shade, then stop +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:19:16 api37 4e swiped away, then stop +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:20:16 api37 4e swiped away, then stop +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:21:25 api37 7a screen off, tile +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:22:25 api37 7a screen off, tile +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:23:07 api37 7b after screen off, notification Stop +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:24:07 api37 7b after screen off, notification Stop +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:24:44 api37 8 swiped from recents, then notification Stop +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:25:44 api37 8 swiped from recents, then notification Stop +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:26:37 api37 5a stop during Hearing check +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:27:37 api37 5a stop during Hearing check +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:29:35 api37 5d Try it, tile +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:30:35 api37 5d Try it, tile +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:31:01 api37 5e Try it, notification Stop +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:32:01 api37 5e Try it, notification Stop +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:34:47 api37 5b Room check, Stop and keep +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:35:47 api37 5b Room check, Stop and keep +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:36:41 api37 5c Room check, notification Stop +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:37:41 api37 5c Room check, notification Stop +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:39:08 api37 10 stop after a restart +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:40:08 api37 10 stop after a restart +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:41:25 api37 9a 30 fast toggles, button +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:42:25 api37 9a 30 fast toggles, button +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:43:31 api37 9b 30 fast toggles, tile +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:44:31 api37 9b 30 fast toggles, tile +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:45:01 api37 revoke +5 {'notes': [(103, 'Listening stopped', 1796998496425, 'ONLY_ALERT_ONCE|AUTO_CANCEL')], 'service': False, 'mic': False, 'overlays': []}
+19:46:02 api37 revoke +60 {'notes': [(103, 'Listening stopped', 1796998496425, 'ONLY_ALERT_ONCE|AUTO_CANCEL')], 'service': False, 'mic': False, 'overlays': []}
+19:47:14 api37 9b 30 fast toggles, tile +5s {'notes': [(101, 'Listening', 1796998627220, 'ONGOING_EVENT|ONLY_ALERT_ONCE|NO_CLEAR|FOREGROUND_SERVICE')], 'service': True, 'mic': True, 'overlays': []}
+19:48:14 api37 9b 30 fast toggles, tile +65s {'notes': [(101, 'Listening', 1796998627220, 'ONGOING_EVENT|ONLY_ALERT_ONCE|NO_CLEAR|FOREGROUND_SERVICE')], 'service': True, 'mic': True, 'overlays': []}
+19:54:52 api37 9b 30 fast toggles, tile +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+19:55:52 api37 9b 30 fast toggles, tile +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+20:16:40 api37 6 self-test time limit +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+20:17:40 api37 6 self-test time limit +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+20:20:13 api29 0 stop while paused (mic held by another app) +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+20:21:13 api29 0 stop while paused (mic held by another app) +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+20:21:45 api29 1 Home Stop button +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+20:22:45 api29 1 Home Stop button +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+20:28:58 api29 3 Quick Settings tile +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+20:29:58 api29 3 Quick Settings tile +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+20:31:48 api29 2 notification Stop +5s {'notes': [], 'service': False, 'mic': False, 'overlays': []}
+20:32:48 api29 2 notification Stop +65s {'notes': [], 'service': False, 'mic': False, 'overlays': []}

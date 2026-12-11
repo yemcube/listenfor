@@ -18,7 +18,8 @@ internal const val STRONG = "strong_v3"
 internal const val QUIET = "quiet-alert"
 internal const val OPEN_ALERT = "com.littyl.listenfor.OPEN_ALERT"
 private const val ALERT_ID = 102
-private const val TEST_ID = 103
+// 103 is the listening problem notice (PROBLEM_ID).
+private const val TEST_ID = 104
 
 internal fun alertChannel(id: String, title: String, pattern: LongArray) =
     NotificationChannel(id, title, NotificationManager.IMPORTANCE_HIGH).apply {
@@ -50,6 +51,7 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
     /** Until then, whatever Android says is playing may only be our own sound. */
     private var chimeUntil = 0L
     private var timeout: Job? = null
+    private var rehearsal: Job? = null
     private val attributes =
         AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -252,14 +254,20 @@ class AndroidAlerts(private val app: ListenFor) : AlertPresenter {
                 .setTimeoutAfter(8_000)
                 .build()
         // A beat after the success haptic, so the two don't run into each other.
-        app.scope.launch {
-            delay(700)
-            manager.notify(TEST_ID, notification)
-        }
+        rehearsal?.cancel()
+        rehearsal =
+            app.scope.launch {
+                delay(700)
+                manager.notify(TEST_ID, notification)
+            }
         Log.i("ListenForAlert", "posted test ${event.name}")
     }
 
-    internal fun endRehearsal() = manager.cancel(TEST_ID)
+    internal fun endRehearsal() {
+        rehearsal?.cancel()
+        rehearsal = null
+        manager.cancel(TEST_ID)
+    }
 
     internal fun playClip(id: String) {
         app.listening.clip(id)?.let { playChime(it, RATE) }

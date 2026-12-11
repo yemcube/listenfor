@@ -165,6 +165,8 @@ internal class Reliability(private val app: ListenFor) {
     /** Called from places that run when the service should already be up. */
     fun verify(from: String) {
         if (SessionService.running) return
+        // No service, so a listening notification here is a leftover.
+        notifications.cancel(SESSION_ID)
         if (!wanted) {
             stopped?.let(::explain)
             return
@@ -186,7 +188,7 @@ internal class Reliability(private val app: ListenFor) {
 
     private fun startQuietly(): Boolean =
         try {
-            app.startForegroundService(Intent(app, SessionService::class.java))
+            SessionService.start(app, Intent(app, SessionService::class.java))
             true
         } catch (e: RuntimeException) {
             Log.w("ListenForHealth", "background restart refused", e)
@@ -220,7 +222,7 @@ internal class Reliability(private val app: ListenFor) {
         // A short interruption only updates the ongoing notification.
         if (blockedNotice == null && reason != Pause.Call) {
             blockedNotice =
-                work.launch {
+                app.scope.launch {
                     delay(BLOCKED_NOTICE_MS)
                     val now = pause.value ?: return@launch
                     if (wanted) post(now.title, now.detail, false, false)

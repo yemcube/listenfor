@@ -1,0 +1,16 @@
+# master 78206c7: after Home Stop
+    NotificationRecord(0x0d81ec58: pkg=com.littyl.listenfor user=UserHandle{0} id=101 tag=null importance=2 key=0|com.littyl.listenfor|101|null|10252: Notification(channel=listening shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE color=0xff204beb actions=2 vis=PUBLIC))
+      flags=ONGOING_EVENT|ONLY_ALERT_ONCE
+            actions={
+                [0] "Stop" -> PendingIntent{602f696: PendingIntentRecord{bceaf37 com.littyl.listenfor startService (allowlist: 11ff204:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                [1] "Missed a sound" -> PendingIntent{468e217: PendingIntentRecord{994436 com.littyl.listenfor startActivity (allowlist: 11ff204:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                android.title=String (Listening)
+# services
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  (nothing)
+after tapping its Stop: 1
+after tapping the stuck notification's own Stop, 5 s later:
+    NotificationRecord(0x0d81ec58: pkg=com.littyl.listenfor user=UserHandle{0} id=101 tag=null importance=2 key=0|com.littyl.listenfor|101|null|10252: Notification(channel=listening shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE color=0xff204beb actions=2 vis=PUBLIC))
+                android.title=String (Listening)
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  (nothing)

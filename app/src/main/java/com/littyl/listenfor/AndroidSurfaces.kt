@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private const val CHANNEL_SESSION = "listening"
-private const val SESSION_ID = 101
+internal const val SESSION_ID = 101
 internal const val OPEN_MISS = "com.littyl.listenfor.MISSED"
 private const val STOP = "com.littyl.listenfor.STOP"
 
@@ -63,10 +63,11 @@ fun changeSession(context: Context, start: Boolean, selfTest: Boolean = false) {
             return
         }
         try {
-            context.startForegroundService(
+            SessionService.start(
+                context,
                 Intent(context, SessionService::class.java).apply {
                     if (selfTest && engine.field.available) action = SELF_TEST
-                }
+                },
             )
         } catch (_: IllegalStateException) {
             engine.rooms.finish()
@@ -78,7 +79,31 @@ fun changeSession(context: Context, start: Boolean, selfTest: Boolean = false) {
     } else {
         engine.reliability.userStopped()
         engine.listening.stop()
-        context.stopService(Intent(context, SessionService::class.java))
+        SessionService.stop(context)
+    }
+}
+
+/**
+ * The ongoing notification belongs to the service only while it holds it in the foreground. Android
+ * takes it down as soon as a stop is asked for, which is before onDestroy; an update after that
+ * would leave a notification nothing owns and Stop cannot remove.
+ */
+internal class OngoingNotice(private val update: () -> Unit, private val remove: () -> Unit) {
+    var held = false
+        private set
+
+    fun promoted() {
+        held = true
+    }
+
+    fun refresh() {
+        if (held) update()
+    }
+
+    /** Safe to repeat, and clears a leftover even when nothing was ever held. */
+    fun release() {
+        held = false
+        remove()
     }
 }
 
@@ -91,11 +116,54 @@ class SessionService : Service() {
         @Volatile
         var running = false
             private set
+
+        // Everything below is only touched on the main thread.
+        private var live: SessionService? = null
+
+        /** Android has accepted a start that onStartCommand has not yet answered. */
+        private var awaited = false
+
+        /** The owner stopped before that start arrived. */
+        private var cancelled = false
+
+        fun start(context: Context, intent: Intent) {
+            context.startForegroundService(intent)
+            awaited = true
+            cancelled = false
+        }
+
+        /** Every stop of the service comes through here. */
+        fun stop(context: Context) {
+            val service = live
+            val held = service?.ongoing?.held == true
+            service?.retire()
+            // Stopping a service that still owes Android its startForeground crashes the app, so
+            // that start is left to arrive, answer and stop itself.
+            if (awaited && !held) cancelled = true
+            else context.stopService(Intent(context, SessionService::class.java))
+            notices(context).cancel(SESSION_ID)
+        }
+
+        /**
+         * Every post and cancel of the ongoing notification goes through the application's one
+         * manager. Android may drop a cancel from a manager that did not see the post.
+         */
+        fun notices(context: Context): NotificationManager =
+            context.applicationContext.getSystemService(NotificationManager::class.java)
     }
 
     private var deadline: Job? = null
     private var watch: Job? = null
-    private var foreground = false
+
+    private val ongoing =
+        OngoingNotice(
+            update = { notices(this).notify(SESSION_ID, notification(false)) },
+            remove = {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                // Android takes its own copy down on a stop; this takes down any other.
+                notices(this).cancel(SESSION_ID)
+            },
+        )
 
     /** The first listening notification ever says the phone can be locked, for that session. */
     private val lockHint by lazy {
@@ -109,6 +177,26 @@ class SessionService : Service() {
     override fun onCreate() {
         super.onCreate()
         running = true
+        live = this
+    }
+
+    /** Ends everything that could post or show again. Comes before Android is told to stop. */
+    private fun retire() {
+        watch?.cancel()
+        watch = null
+        deadline?.cancel()
+        ongoing.release()
+    }
+
+    private fun promote(selfTest: Boolean) {
+        if (Build.VERSION.SDK_INT >= 30)
+            startForeground(
+                SESSION_ID,
+                notification(selfTest),
+                android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
+            )
+        else startForeground(SESSION_ID, notification(selfTest))
+        ongoing.promoted()
     }
 
     private fun notification(selfTest: Boolean): Notification {
@@ -189,13 +277,26 @@ class SessionService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val reliability = engine.reliability
         if (intent?.action == STOP) {
-            reliability.userStopped()
-            stopSelf()
+            changeSession(this, false)
+            // A notification left over from an earlier run starts this service only to stop it.
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+        awaited = false
+        if (cancelled && intent != null) {
+            try {
+                promote(false)
+            } catch (e: RuntimeException) {
+                Crashes.note(this, "service", "startForeground refused: $e")
+            }
+            ongoing.release()
+            stopSelf(startId)
             return START_NOT_STICKY
         }
         if (intent == null) {
             // Android recreated the service after it killed the process.
             if (!reliability.wanted) {
+                ongoing.release()
                 stopSelf(startId)
                 return START_NOT_STICKY
             }
@@ -205,26 +306,21 @@ class SessionService : Service() {
                 reliability.stoppedBySystem(
                     if (microphoneAllowed()) StopCause.System else StopCause.Permission
                 )
+                ongoing.release()
                 stopSelf(startId)
                 return START_NOT_STICKY
             }
         }
         val selfTest = intent?.action == SELF_TEST && engine.field.available
         try {
-            if (Build.VERSION.SDK_INT >= 30)
-                startForeground(
-                    SESSION_ID,
-                    notification(selfTest),
-                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
-                )
-            else startForeground(SESSION_ID, notification(selfTest))
-            foreground = true
+            promote(selfTest)
         } catch (e: RuntimeException) {
             // SecurityException, or Android 12's ForegroundServiceStartNotAllowedException.
             Crashes.note(this, "service", "startForeground refused: $e")
-            if (!foreground) {
+            if (!ongoing.held) {
                 reliability.stoppedBySystem(StopCause.NotAllowed)
                 engine.listening.fail("Open Listen For to start the phone microphone.")
+                ongoing.release()
                 stopSelf(startId)
                 return START_NOT_STICKY
             }
@@ -270,10 +366,7 @@ class SessionService : Service() {
                         listOf(health, pause, room, phase)
                     }
                     .distinctUntilChanged()
-                    .collect {
-                        getSystemService(NotificationManager::class.java)
-                            .notify(SESSION_ID, notification(false))
-                    }
+                    .collect { ongoing.refresh() }
             }
     }
 
@@ -286,13 +379,12 @@ class SessionService : Service() {
 
     override fun onDestroy() {
         running = false
+        if (live === this) live = null
         // Every deliberate stop clears `wanted` first.
         if (engine.reliability.wanted) engine.reliability.stoppedBySystem(StopCause.System)
-        deadline?.cancel()
-        watch?.cancel()
+        retire()
         engine.orb.clear()
         engine.listening.stop()
-        stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
 }
