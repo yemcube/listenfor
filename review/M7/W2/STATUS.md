@@ -65,5 +65,5 @@ The 2 ms target is met at the median, not at p90. `gfxinfo` over whole alerts ma
 
 ## Decisions for review
 
-1. **Android's own banner.** It drops in with the same words as the pill, so the pill sits about 110 dp down to stay clear of it. Hiding the banner when the glow shows would need a second, quiet notification channel; then the pill could sit next to the orb.
+1. **Android's own banner.** It drops in with the same words as the pill, so the pill sits about 110 dp down in landscape and 180 dp upright to stay clear of it. Hiding the banner when the glow shows would need a second, quiet notification channel; then the pill could sit next to the orb.
 2. **Two buzzes.** The notification's own pattern plays at once; the rhythm taps follow 0.7 s later with the rings.
