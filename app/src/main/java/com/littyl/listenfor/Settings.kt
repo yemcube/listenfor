@@ -86,6 +86,34 @@ private fun Disclosure(
     }
 }
 
+/** The glow over other apps: the owner's choice, and Android's permission for it. */
+@Composable
+private fun GlowChoice() {
+    val context = LocalContext.current
+    val prefs = context.engine.preferences
+    val allowed by rememberOnResume(Access::overlay)
+    var wanted by remember { mutableStateOf(prefs.getBoolean(ORB, false)) }
+    val on = wanted && allowed
+    Choice(
+        "Glow over other apps",
+        when {
+            on -> "On. A light in the corner of your film while listening."
+            wanted -> "Not allowed yet. Tap, then allow “Display over other apps”."
+            else -> "Off. A soft light in the corner when someone’s at the door."
+        },
+        on,
+        true,
+    ) {
+        wanted = !on
+        prefs.edit().putBoolean(ORB, wanted).apply()
+        if (wanted && !allowed) Access.open(context, Access.overlaySettings(context))
+    }
+    if (allowed)
+        Action("Show me", R.drawable.ic_play, ButtonKind.Link, full = false) {
+            context.engine.orb.preview()
+        }
+}
+
 @Composable
 fun SettingsScreen(
     strong: Boolean,
@@ -126,6 +154,7 @@ fun SettingsScreen(
                 heads = !heads
                 prefs.edit().putBoolean("heads-up", heads).apply()
             }
+            GlowChoice()
             Gap(16)
             Label("Alert strength", bold = true)
             Gap(8)

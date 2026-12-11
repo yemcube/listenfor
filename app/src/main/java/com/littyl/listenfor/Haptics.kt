@@ -155,6 +155,34 @@ object Haptics {
         vibrate(context.applicationContext, haptic, alert = true)
     }
 
+    /** One tap for each impact of a visit, in the visit's own rhythm, as the glow replays it. */
+    fun rhythm(context: Context, offsets: LongArray) {
+        if (!enabled(context)) return log(Haptic.Knock, "off in app")
+        val vibrator = vibrator(context)
+        if (vibrator == null || !vibrator.hasVibrator()) return log(Haptic.Knock, "no vibrator")
+        val timings = mutableListOf<Long>()
+        val strengths = mutableListOf<Int>()
+        var end = 0L
+        for (at in offsets) {
+            timings += (at - end).coerceAtLeast(0)
+            strengths += 0
+            timings += TAP_MS
+            strengths += 255
+            end = maxOf(at, end) + TAP_MS
+        }
+        // Our own buzz must not make the detector think the phone was picked up.
+        shakingFrom = android.os.SystemClock.elapsedRealtimeNanos()
+        shakingUntil = shakingFrom + (end + 120) * 1_000_000L
+        val effect =
+            if (vibrator.hasAmplitudeControl())
+                VibrationEffect.createWaveform(timings.toLongArray(), strengths.toIntArray(), -1)
+            else VibrationEffect.createWaveform(timings.toLongArray(), -1)
+        play(vibrator, effect, alert = true)
+        log(Haptic.Knock, "rhythm ${offsets.joinToString(",")}")
+    }
+
+    private const val TAP_MS = 38L
+
     private fun vibrator(context: Context): Vibrator? =
         if (Build.VERSION.SDK_INT >= 31)
             context.getSystemService(VibratorManager::class.java)?.defaultVibrator
@@ -198,6 +226,11 @@ object Haptics {
                     VibrationEffect.createWaveform(wave.timings, wave.amplitudes, -1)
                 else VibrationEffect.createWaveform(wave.timings, -1)
         }
+        play(vibrator, effect, alert)
+        log(haptic, route)
+    }
+
+    private fun play(vibrator: Vibrator, effect: VibrationEffect, alert: Boolean) {
         if (Build.VERSION.SDK_INT >= 33)
             vibrator.vibrate(
                 effect,
@@ -218,7 +251,6 @@ object Haptics {
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build(),
             )
-        log(haptic, route)
     }
 
     private fun log(haptic: Haptic, route: String) {

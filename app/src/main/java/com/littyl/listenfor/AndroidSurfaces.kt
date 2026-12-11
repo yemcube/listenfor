@@ -247,6 +247,7 @@ class SessionService : Service() {
         if (watch?.isActive == true) return
         watch =
             engine.scope.launch {
+                launch { engine.presenter.active.collect(engine.orb::on) }
                 launch {
                     while (true) {
                         delay(60_000)
@@ -283,6 +284,7 @@ class SessionService : Service() {
         if (engine.reliability.wanted) engine.reliability.stoppedBySystem(StopCause.System)
         deadline?.cancel()
         watch?.cancel()
+        engine.orb.clear()
         engine.listening.stop()
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()

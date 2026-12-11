@@ -155,6 +155,7 @@ class ListenFor : Application() {
         get() = listening
 
     val presenter by lazy { AndroidAlerts(this) }
+    internal val orb by lazy { Orb(this) }
     internal val recorder by lazy { PrivateRecorder(this) }
     val history: HistoryRepository by lazy { LocalHistory(this) }
     internal val doors by lazy { DoorProfiles(this) }
