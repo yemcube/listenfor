@@ -90,7 +90,6 @@ class SessionService : Service() {
     private var deadline: Job? = null
     private var watch: Job? = null
     private var foreground = false
-    private var orb: Orb? = null
 
     /** The first listening notification ever says the phone can be locked, for that session. */
     private val lockHint by lazy {
@@ -246,10 +245,9 @@ class SessionService : Service() {
     /** Keep the ongoing notification honest and the dead man's switch pushed forward. */
     private fun observe() {
         if (watch?.isActive == true) return
-        val glow = orb ?: Orb(this).also { orb = it }
         watch =
             engine.scope.launch {
-                launch { engine.presenter.active.collect(glow::on) }
+                launch { engine.presenter.active.collect(engine.orb::on) }
                 launch {
                     while (true) {
                         delay(60_000)
@@ -286,7 +284,7 @@ class SessionService : Service() {
         if (engine.reliability.wanted) engine.reliability.stoppedBySystem(StopCause.System)
         deadline?.cancel()
         watch?.cancel()
-        orb?.clear()
+        engine.orb.clear()
         engine.listening.stop()
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()

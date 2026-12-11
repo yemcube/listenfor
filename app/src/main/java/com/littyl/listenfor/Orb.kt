@@ -39,12 +39,15 @@ internal fun interface Rhythm {
 }
 
 /**
- * Stands in until the knock reader reports each impact: three even knocks (or the event's count), and
- * the two notes of a bell.
+ * Stands in until the knock reader reports each impact: one ripple for a knock tagged as single,
+ * three even ones otherwise (more if the event counts more), and the two notes of a bell.
  */
 internal val GuessedRhythm = Rhythm { event ->
     if (event.name == "Doorbell") longArrayOf(0, 430)
-    else LongArray(if (event.count > 0) event.count.coerceAtMost(8) else 3) { it * 270L }
+    else {
+        val knocks = if (event.count == 1) 1 else event.count.coerceIn(3, 8)
+        LongArray(knocks) { it * 270L }
+    }
 }
 
 /** The one line to change when W1's visit read-out lands. */
@@ -91,6 +94,7 @@ internal class Orb(host: Context) {
     private var glow: GlowWindow? = null
     private var pill: PillView? = null
     private var shown: String? = null
+    private var previewing = false
     private val running = mutableListOf<Animator>()
 
     private fun dp(value: Float) = (value * density).roundToInt()
@@ -104,7 +108,17 @@ internal class Orb(host: Context) {
         }
         if (event.id == shown) return
         shown = event.id
+        previewing = false
         if (allowed()) show(event) else clear()
+    }
+
+    /** Settings' "Show me": the glow and a pill, over our own screen. Nothing is paused or saved. */
+    fun preview() {
+        if (!Access.overlay(app)) return
+        val event = SoundEvent("Knock", 3, id = "orb-preview-" + System.nanoTime())
+        shown = event.id
+        previewing = true
+        show(event)
     }
 
     private fun allowed() =
@@ -137,8 +151,7 @@ internal class Orb(host: Context) {
         )
         if (event.headsUp) return breatheOnce(window, still)
         if (still) {
-            window.halo.alpha = 1f
-            window.core.alpha = 1f
+            window.rest(1f)
             window.still(offsets.size)
         } else {
             rise(window.halo, 1f, 480)
@@ -161,10 +174,8 @@ internal class Orb(host: Context) {
 
     /** A maybe: one faint breath, and gone. */
     private fun breatheOnce(window: GlowWindow, still: Boolean) {
-        if (still) {
-            window.halo.alpha = .6f
-            window.core.alpha = .6f
-        } else {
+        if (still) window.rest(.6f)
+        else {
             listOf(window.halo, window.core).forEach { view ->
                 animate(HEADS_UP_MS - 100, LinearInterpolator()) { t ->
                     val up = if (t < .4f) t / .4f else 1 - (t - .4f) / .6f
@@ -270,7 +281,8 @@ internal class Orb(host: Context) {
             it.cancel()
         }
         running.clear()
-        pill?.leave { removePill() }
+        // The one leaving now, not one that has taken its place by the time it is gone.
+        pill?.let { old -> old.leave { if (pill === old) removePill() } }
         if (still()) return clear()
         val halo = window.halo.alpha
         val core = window.core.alpha
@@ -360,9 +372,14 @@ internal class Orb(host: Context) {
         return insets.right to insets.top
     }
 
+    private fun screenWidth() =
+        if (Build.VERSION.SDK_INT >= 30) windows.currentWindowMetrics.bounds.width()
+        else context.resources.displayMetrics.widthPixels
+
     private fun place(params: WindowManager.LayoutParams) {
         val (right, top) = safe()
-        params.x = right + dp(44f)
+        // Leave the orb showing beside it, unless a narrow screen needs the room.
+        params.x = maxOf(right, minOf(right + dp(44f), screenWidth() - params.width - dp(8f)))
         // Below Android's own heads-up banner, which drops over the top of a film.
         params.y = top + dp(82f)
     }
@@ -379,8 +396,9 @@ internal class Orb(host: Context) {
                     "Lower volume + chime" && !presenter.strongAlert -> "Lowered your volume"
                 else -> "Paused your film"
             }
-        view.words(title, note, hue.mid)
-        if (presenter.interrupted) view.button("Resume", true) { presenter.dismiss() }
+        view.words(title, if (previewing) "Preview" else note, hue.mid)
+        if (previewing) view.button("Close", true) { fade() }
+        else if (presenter.interrupted) view.button("Resume", true) { presenter.dismiss() }
         else if (presenter.playing)
             view.button("Pause", true) {
                 // A real pause key, so the film stays paused until the owner presses play.
@@ -390,10 +408,11 @@ internal class Orb(host: Context) {
                 }
                 fade()
             }
-        view.button(rejectLabel(event.name, false), false) {
-            app.scope.launch { app.feedback(event.id, "No") }
-            presenter.dismiss()
-        }
+        if (!previewing)
+            view.button(rejectLabel(event.name, false), false) {
+                app.scope.launch { app.feedback(event.id, "No") }
+                presenter.dismiss()
+            }
         view.swiped = { fade() }
         view.turned = {
             val params = view.layoutParams as WindowManager.LayoutParams
@@ -401,8 +420,10 @@ internal class Orb(host: Context) {
             if (view.isAttachedToWindow) windows.updateViewLayout(view, params)
         }
         // Sized here: a wrap-content window is first measured at dialog width, which cuts buttons.
-        val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        view.measure(free, free)
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(screenWidth() - dp(16f), View.MeasureSpec.AT_MOST),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+        )
         val params = params(view.measuredWidth, view.measuredHeight, true).also(::place)
         if (!add(view, params)) return
         pill = view
@@ -455,6 +476,15 @@ private class GlowWindow(context: Context, private val side: Int, private val de
             if (child !== halo && child !== core && child !== flash) removeViewAt(i)
         }
         flash.alpha = 0f
+    }
+
+    /** Full size at a fixed strength, for reduced motion. */
+    fun rest(alpha: Float) {
+        listOf(halo, core).forEach {
+            it.alpha = alpha
+            it.scaleX = 1f
+            it.scaleY = 1f
+        }
     }
 
     fun ring(): View {
@@ -638,6 +668,7 @@ private class PillView(context: Context, private val density: Float) : LinearLay
             setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
             typeface = if (bold) Typeface.create(face, Typeface.BOLD) else face
             maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
         }
 
     fun words(title: String, note: String?, hue: Int) {
@@ -657,7 +688,8 @@ private class PillView(context: Context, private val density: Float) : LinearLay
                 addView(text(title, 15f, 0xFFF3F6FF.toInt(), true))
                 if (note != null) addView(text(note, 12.5f, 0xFFB9C5D9.toInt()))
             },
-            LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+            // The words give way first when the screen is narrow or the type is large.
+            LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, 1f).apply {
                 marginEnd = dp(14f)
             },
         )

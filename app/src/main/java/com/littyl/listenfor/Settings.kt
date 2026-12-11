@@ -93,17 +93,25 @@ private fun GlowChoice() {
     val prefs = context.engine.preferences
     val allowed by rememberOnResume(Access::overlay)
     var wanted by remember { mutableStateOf(prefs.getBoolean(ORB, false)) }
+    val on = wanted && allowed
     Choice(
-        "Glow over your film",
-        if (wanted && !allowed) "Allow “Display over other apps” for Listen For."
-        else "A soft light in the corner when someone’s at the door.",
-        wanted && allowed,
+        "Glow over other apps",
+        when {
+            on -> "On. A light in the corner of your film while listening."
+            wanted -> "Not allowed yet. Tap, then allow “Display over other apps”."
+            else -> "Off. A soft light in the corner when someone’s at the door."
+        },
+        on,
         true,
     ) {
-        wanted = !(wanted && allowed)
+        wanted = !on
         prefs.edit().putBoolean(ORB, wanted).apply()
         if (wanted && !allowed) Access.open(context, Access.overlaySettings(context))
     }
+    if (allowed)
+        Action("Show me", R.drawable.ic_play, ButtonKind.Link, full = false) {
+            context.engine.orb.preview()
+        }
 }
 
 @Composable
