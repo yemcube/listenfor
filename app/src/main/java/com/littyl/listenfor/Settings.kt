@@ -278,7 +278,7 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Glyph(soundIcon(name), p.muted)
+                    FactIcon(soundIcon(name), on)
                     Label(name, bold = true, mod = Modifier.weight(1f))
                     Box(
                         Modifier.size(48.dp, 32.dp)

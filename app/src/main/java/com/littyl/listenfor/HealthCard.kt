@@ -252,7 +252,7 @@ internal fun AttentionCard(
         shown.forEach { issue ->
             val text = issueText(issue, error, pause)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Glyph(text.icon, p.accent, 22)
+                FactIcon(text.icon)
                 Column(Modifier.weight(1f)) {
                     Column(Modifier.semantics(mergeDescendants = true) {}) {
                         Label(text.title, bold = true)

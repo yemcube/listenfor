@@ -48,7 +48,7 @@ fun HistoryScreen(records: List<Entry>, message: String, missed: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Emblem(R.drawable.ic_ear)
+                    QuietScene()
                     Label("All quiet so far.", 28, serif = true, center = true)
                     Label(
                         "Knocks and rings show up here, so you can say which ones were right.",
@@ -101,12 +101,7 @@ fun HistoryScreen(records: List<Entry>, message: String, missed: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Box(
-                            Modifier.size(40.dp).background(p.panel, corner),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Glyph(soundIcon(entry.name), p.accent)
-                        }
+                        FactIcon(soundIcon(entry.name))
                         Column(Modifier.weight(1f)) {
                             Label(entry.name, bold = true)
                             Label(

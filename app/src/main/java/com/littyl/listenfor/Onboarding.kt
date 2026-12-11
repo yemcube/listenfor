@@ -22,8 +22,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -222,22 +220,15 @@ private fun HowItWorks(next: () -> Unit) {
                 },
         )
         Heading("How it works", "")
-        listOf(
-                "Someone knocks or rings.",
-                "Your phone hears it from where you sit.",
-                "Your headphones tick. A sure knock pauses the film.",
-            )
-            .forEachIndexed { i, text ->
-                val on = !reduced && phase == i
-                Row(
-                    Modifier.entrance().fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    NumberBadge(i + 1, if (on) p.accent else p.panel, if (on) p.ink else p.accent)
-                    Label(text, 17, if (on || reduced) p.fg else p.muted, on, Modifier.weight(1f))
-                }
-            }
+        StepTrail(
+            listOf(
+                TrailStep(R.drawable.ic_knock, "Someone knocks or rings."),
+                TrailStep(R.drawable.ic_ear, "Your phone hears it from where you sit."),
+                TrailStep(R.drawable.ic_head, "Your headphones tick. A sure knock pauses the film."),
+            ),
+            active = if (reduced) -1 else phase,
+            follow = !reduced,
+        )
     }
 }
 
@@ -511,7 +502,8 @@ private fun AlertStep(
         app.presenter.preview(headsUp, playback)
         Haptics.play(view, if (headsUp) Haptic.MaybeTick else Haptic.Knock)
     }
-    Page(footer = { Action("Next", R.drawable.ic_arrow, click = next) }) {
+    Page(gap = 12, footer = { Action("Next", R.drawable.ic_arrow, click = next) }) {
+        AlertsScene()
         Heading("How should it tell you?", "Try each one. You can change them later.")
         if (rememberDoorTaught(app)) StatusNote(true, "Your door sound is taught")
         Column(Modifier.entrance()) {
@@ -638,6 +630,7 @@ private fun BatteryStep(next: () -> Unit, skip: () -> Unit) {
     val guide = remember { makerGuide(Build.MANUFACTURER) }
     Celebrate(ready)
     Page(
+        gap = 20,
         footer = {
             if (ready) Action("Next", R.drawable.ic_arrow, click = next)
             else {
@@ -655,16 +648,7 @@ private fun BatteryStep(next: () -> Unit, skip: () -> Unit) {
         )
         if (!ready) {
             Label("On ${guide.maker}", 14, p.accent, true, Modifier.entrance())
-            guide.steps.forEachIndexed { i, text ->
-                Row(
-                    Modifier.entrance().fillMaxWidth().semantics(mergeDescendants = true) {},
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    NumberBadge(i + 1, p.panel, p.accent)
-                    Label(text, mod = Modifier.weight(1f))
-                }
-            }
+            StepTrail(guide.steps.map { TrailStep(guideIcon(it), it) })
         }
         StatusNote(ready, if (ready) "Background listening is allowed" else "Not set yet")
     }
@@ -914,14 +898,5 @@ private fun Tick(done: Boolean, text: String) {
         DrawnTick(done)
         Label(text, bold = done, color = if (done) p.fg else p.muted, mod = Modifier.weight(1f))
         if (!done) Label("Later", 13, p.muted)
-    }
-}
-
-/** A step number in a circle that grows with the text size, so large fonts aren't clipped. */
-@Composable
-private fun NumberBadge(number: Int, fill: Color, ink: Color) {
-    val across = with(LocalDensity.current) { 32.sp.toDp() }.coerceAtLeast(32.dp)
-    Box(Modifier.size(across).background(fill, CircleShape), contentAlignment = Alignment.Center) {
-        Label("$number", 14, ink, true)
     }
 }

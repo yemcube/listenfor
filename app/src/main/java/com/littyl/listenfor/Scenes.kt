@@ -3,6 +3,7 @@ package com.littyl.listenfor
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.*
@@ -128,11 +129,16 @@ internal fun archway(left: Float, top: Float, width: Float, bottom: Float): Path
         close()
     }
 
-/** The frame every setup picture sits in. */
+/** The frame every setup picture sits in. `tall` is the height of its 400-wide drawing space. */
 @Composable
-internal fun Hero(description: String, modifier: Modifier = Modifier, draw: DrawScope.() -> Unit) {
+internal fun Hero(
+    description: String,
+    modifier: Modifier = Modifier,
+    tall: Float = 220f,
+    draw: DrawScope.() -> Unit,
+) {
     val size =
-        if (largeType || compactHeight) Modifier.height(120.dp) else Modifier.aspectRatio(400f / 220f)
+        if (largeType || compactHeight) Modifier.height(120.dp) else Modifier.aspectRatio(400f / tall)
     Canvas(
         modifier
             .sharedHero()
@@ -142,9 +148,9 @@ internal fun Hero(description: String, modifier: Modifier = Modifier, draw: Draw
             .semantics { contentDescription = description }
     ) {
         drawRect(Art.field)
-        val zoom = min(this.size.width / 400f, this.size.height / 220f)
+        val zoom = min(this.size.width / 400f, this.size.height / tall)
         withTransform({
-            translate((this.size.width - 400 * zoom) / 2, (this.size.height - 220 * zoom) / 2)
+            translate((this.size.width - 400 * zoom) / 2, (this.size.height - tall * zoom) / 2)
             scale(zoom, zoom, Offset.Zero)
         }) {
             glow(Offset(40f, -10f), 220f, .38f)
@@ -233,6 +239,15 @@ private fun DrawScope.phone(left: Float, top: Float, width: Float, height: Float
     )
 }
 
+private fun bellShape() =
+    Path().apply {
+        moveTo(-8f, 4f)
+        cubicTo(-5f, 2f, -6f, -2f, -6f, -4f)
+        cubicTo(-5f, -11f, 5f, -11f, 6f, -4f)
+        cubicTo(6f, -2f, 5f, 2f, 8f, 4f)
+        close()
+    }
+
 private fun DrawScope.microphone(color: Color, at: Offset, size: Float) {
     drawRoundRect(
         color,
@@ -298,22 +313,15 @@ internal fun MicScene(allowed: Boolean, level: () -> Float, modifier: Modifier =
 internal fun BellScene(allowed: Boolean, modifier: Modifier = Modifier) {
     val clock = loop(4200, .6f)
     val check = appear(allowed)
-    val bell = remember {
-        Path().apply {
-            moveTo(-8f, 4f)
-            cubicTo(-5f, 2f, -6f, -2f, -6f, -4f)
-            cubicTo(-5f, -11f, 5f, -11f, 6f, -4f)
-            cubicTo(6f, -2f, 5f, 2f, 8f, 4f)
-            close()
-        }
-    }
+    val bell = remember { bellShape() }
     Hero(if (allowed) "A door notification, allowed." else "A door notification.", modifier) {
         val t = clock.value
         val bloom = FastOutSlowInEasing.transform(span(t, 0f, .3f))
         val form = FastOutSlowInEasing.transform(span(t, .18f, .44f))
         val fade = 1f - span(t, .9f, 1f)
         val middle = Offset(200f, 110f)
-        glow(middle, 70f + bloom * 120f, (.45f + bloom * .55f) * (.4f + .6f * fade))
+        // The light falls back with the pill, so the loop restarts without a jump.
+        glow(middle, 70f + bloom * fade * 120f, .45f + bloom * fade * .55f)
         val ripple = span(t, .3f, .75f)
         if (ripple > 0f && ripple < 1f) sides(Art.soft, middle, 130f + ripple * 46f, 1f - ripple)
         val shown = form * fade
@@ -511,6 +519,119 @@ internal fun GlowScene(modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * The three ways it can tell you, left to right and quietest first: a tick, a pause with a chime,
+ * and the strong alert. Each takes its turn; with motion off all three are lit together.
+ */
+@Composable
+internal fun AlertsScene(modifier: Modifier = Modifier) {
+    val reduced = Reduced.current
+    val clock = loop(5400, 0f)
+    val bell = remember { bellShape() }
+    Hero(
+        "Three alert levels: a quiet tick, a pause with a chime, and a strong full-screen alert.",
+        modifier,
+        tall = 144f,
+    ) {
+        val t = clock.value
+        fun turn(i: Int) =
+            if (reduced) 1f
+            else span(t, i / 3f, i / 3f + .08f) * (1f - span(t, (i + 1) / 3f - .08f, (i + 1) / 3f))
+        // How far through its turn, for the one-off movement inside it.
+        fun part(i: Int) = if (reduced) .35f else span(t, i / 3f, (i + 1) / 3f)
+        for (i in 0..2) {
+            val on = turn(i)
+            val x = 84f + i * 116f
+            val middle = Offset(x, 70f)
+            glow(middle, 66f + i * 12f, .2f + on * .7f)
+            val shake =
+                if (i == 2 && !reduced) sin(part(i) * 2 * PI.toFloat() * 9f) * 2.5f * on else 0f
+            val show = .55f + on * .45f
+            translate(shake, 0f) {
+                drawRoundRect(Art.deep, Offset(x - 32f, 22f), Size(64f, 94f), CornerRadius(14f), alpha = .55f)
+                slab(x - 32f, 22f, 64f, 94f, CornerRadius(14f), alpha = show)
+                drawLine(Art.white, Offset(x - 7f, 31f), Offset(x + 7f, 31f), Art.LINE, StrokeCap.Round, alpha = show)
+                when (i) {
+                    0 -> {
+                        drawCircle(Art.white, 5f, middle, alpha = show)
+                        sides(Art.white, middle, 14f, show)
+                    }
+                    1 -> {
+                        translate(x, 60f) {
+                            scale(1.3f, 1.3f, Offset.Zero) {
+                                drawPath(bell, Art.white, alpha = show)
+                                drawCircle(Art.white, 2.2f, Offset(0f, 8f), alpha = show)
+                            }
+                        }
+                        for (left in listOf(x - 9f, x + 3f))
+                            drawRoundRect(Art.white, Offset(left, 80f), Size(6f, 18f), CornerRadius(3f), alpha = show)
+                    }
+                    else -> {
+                        // The whole screen lights.
+                        drawRoundRect(Art.white, Offset(x - 25f, 38f), Size(50f, 70f), CornerRadius(8f), alpha = .3f + on * .7f)
+                        translate(x, 74f) {
+                            scale(1.8f, 1.8f, Offset.Zero) {
+                                drawPath(bell, hex(0x234BE0))
+                                drawCircle(hex(0x234BE0), 2.2f, Offset(0f, 8f))
+                            }
+                        }
+                    }
+                }
+            }
+            when (i) {
+                0, 1 -> {
+                    // A single small ripple for the tick, two wider ones for the chime.
+                    repeat(i + 1) { n ->
+                        val r = span(part(i), .12f + n * .22f, .62f + n * .22f)
+                        if (r > 0f && r < 1f)
+                            sides(Art.soft, middle, 36f + r * (10f + i * 8f), (1f - r) * on)
+                    }
+                }
+                else -> {
+                    for (side in listOf(-1f, 1f)) {
+                        val edge = x + side * 40f + shake
+                        drawLine(Art.white, Offset(edge, 54f), Offset(edge, 86f), Art.LINE, StrokeCap.Round, alpha = on)
+                        drawLine(Art.white, Offset(edge + side * 8f, 62f), Offset(edge + side * 8f, 78f), Art.LINE, StrokeCap.Round, alpha = on * .6f)
+                    }
+                    // The flash.
+                    for (ray in listOf(-1f, 0f, 1f))
+                        drawLine(
+                            Art.white,
+                            Offset(x + ray * 14f, 15f - (1f - abs(ray)) * 2f),
+                            Offset(x + ray * 22f, 6f - (1f - abs(ray)) * 3f),
+                            Art.LINE,
+                            StrokeCap.Round,
+                            alpha = on,
+                        )
+                }
+            }
+            // One, two, three: how much it asks of you.
+            repeat(i + 1) { n ->
+                drawCircle(Art.white, 4f, Offset(x - i * 7f + n * 14f, 130f), alpha = .4f + on * .6f)
+            }
+        }
+    }
+}
+
+/** Nothing heard yet: a shut door and a line with hardly a ripple in it. */
+@Composable
+internal fun QuietScene(modifier: Modifier = Modifier) {
+    val clock = loop(5200, .2f)
+    val door = remember { archway(172f, 38f, 56f, 140f) }
+    val line = remember { Path() }
+    Hero("A shut door. Nothing heard yet.", modifier, tall = 172f) {
+        glow(Offset(200f, 90f), 112f, .6f)
+        wave(line, 16f, 384f, 104f, 4f, clock.value, .75f, Art.soft)
+        floor(140f, 48f, 352f)
+        drawPath(door, hex(0x1B38B0))
+        drawPath(door, Art.glass)
+        drawPath(door, Art.white, style = Art.stroke)
+        slab(182f, 62f, 36f, 30f, CornerRadius(8f))
+        slab(182f, 100f, 36f, 32f, CornerRadius(8f))
+        drawCircle(Art.white, 3.5f, Offset(182f, 96f))
+    }
+}
+
 /** The screen goes dark and the listening carries on. */
 @Composable
 internal fun ScreenOffScene(ready: Boolean, modifier: Modifier = Modifier) {
@@ -611,8 +732,8 @@ internal fun DoneScene(modifier: Modifier = Modifier) {
 }
 
 /**
- * Try it's centrepiece: rings that move with the room, and a dot for each of the two knocks as it
- * is heard.
+ * Try it's centrepiece, in the same card as the other pictures: rings that move with the room, and a
+ * dot for each of the two knocks as it is heard.
  */
 @Composable
 internal fun LiveRings(
@@ -624,40 +745,36 @@ internal fun LiveRings(
     modifier: Modifier = Modifier,
 ) {
     val reduced = Reduced.current
-    val accent = p.accent
     val clock = loop(4800, .25f)
     val small = largeType || compactHeight
-    // Centred on the canvas and as wide as its shorter side, so it is made once.
-    val pool =
-        remember(accent) {
-            Brush.radialGradient(listOf(accent.copy(alpha = .22f), Color.Transparent))
-        }
+    val across = if (small) 60.dp else 84.dp
     Column(
-        modifier.sharedHero().fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier
+            .sharedHero()
+            .fillMaxWidth()
+            .then(if (small) Modifier.height(176.dp) else Modifier.aspectRatio(400f / 256f))
+            .clip(corner)
+            .background(Art.field),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            Modifier.fillMaxWidth().height(if (small) 140.dp else 256.dp),
-            contentAlignment = Alignment.Center,
-        ) {
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) {
-                val base = size.height / 2
-                drawCircle(pool, base)
                 val heard = if (reduced) 0f else level().coerceIn(0f, 1f)
+                glow(center, size.height * (.72f + heard * .3f), .55f + heard * .45f)
                 repeat(4) { i ->
                     val breath =
                         if (live) .5f - .5f * cos(2 * PI.toFloat() * (clock.value - i * .12f)) else 0f
                     drawCircle(
-                        accent,
-                        base * (.46f + i * .15f) + breath * 5.dp.toPx() + heard * (i + 1) * 12.dp.toPx(),
-                        alpha = (.38f - i * .08f + heard * .4f).coerceIn(0f, 1f),
+                        Art.white,
+                        across.toPx() / 2 + (i + 1) * 15.dp.toPx() + breath * 4.dp.toPx() +
+                            heard * (i + 1) * 10.dp.toPx(),
+                        alpha = (.48f - i * .11f + heard * .4f).coerceIn(0f, 1f),
                         style = Stroke(1.5.dp.toPx() + heard * 2.dp.toPx()),
                     )
                 }
             }
             Box(
-                Modifier.size(if (small) 72.dp else 104.dp).background(discBrush(), CircleShape),
+                Modifier.size(across).background(Art.white, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Glyph(
@@ -666,16 +783,17 @@ internal fun LiveRings(
                         live -> R.drawable.ic_ear
                         else -> R.drawable.ic_mic
                     },
-                    p.ink,
-                    if (small) 32 else 46,
+                    hex(0x234BE0),
+                    if (small) 30 else 40,
                 )
             }
-            Burst(burst, Modifier.matchParentSize())
+            Burst(burst, Modifier.matchParentSize(), Art.white)
         }
         Row(
-            Modifier.semantics(mergeDescendants = true) {
-                contentDescription = "$knocks of 2 knocks heard"
-            },
+            Modifier.padding(bottom = if (small) 8.dp else 14.dp)
+                .semantics(mergeDescendants = true) {
+                    contentDescription = "$knocks of 2 knocks heard"
+                },
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             repeat(2) { KnockDot(it + 1, it < knocks) }
@@ -710,10 +828,11 @@ private fun KnockDot(number: Int, on: Boolean) {
                 scaleX = pop.value
                 scaleY = pop.value
             }
-            .background(if (on) p.accent else p.panel, CircleShape),
+            .background(if (on) Art.white else hex(0x1B38B0), CircleShape)
+            .border(1.5.dp, Art.white.copy(alpha = if (on) 1f else .65f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Label("$number", 16, if (on) p.ink else p.muted, true, Modifier.clearAndSetSemantics {})
+        Label("$number", 16, if (on) hex(0x234BE0) else Art.white, true, Modifier.clearAndSetSemantics {})
     }
 }
 

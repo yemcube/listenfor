@@ -2,11 +2,7 @@ package com.littyl.listenfor
 
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -18,47 +14,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import kotlin.math.*
 
-/** A cobalt disc inside breathing rings, the same rhythm as the door arches. */
-@Composable
-internal fun Emblem(icon: Int) {
-    val reduced = Reduced.current
-    val accent = p.accent
-    val phase =
-        if (!reduced)
-            rememberInfiniteTransition(label = "emblem")
-                .animateFloat(
-                    0f,
-                    1f,
-                    infiniteRepeatable(tween(4800, easing = LinearEasing)),
-                    label = "breath",
-                )
-        else remember { mutableFloatStateOf(.25f) }
-    val height = if (largeType || compactHeight) 128.dp else 196.dp
-    Box(Modifier.fillMaxWidth().height(height), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            val base = size.height / 2
-            repeat(3) { i ->
-                val wave = .5f - .5f * cos(2 * PI.toFloat() * (phase.value - i * .14f))
-                drawCircle(
-                    accent,
-                    base * (.58f + i * .17f) + wave * 5.dp.toPx(),
-                    center,
-                    alpha = .34f - i * .1f,
-                    style = Stroke(1.5.dp.toPx()),
-                )
-            }
-        }
-        Box(
-            Modifier.size(if (largeType || compactHeight) 72.dp else 96.dp)
-                .background(discBrush(), CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Glyph(icon, p.ink, 44)
-        }
-    }
-}
-
-/** A short celebration over the emblem: two rings and a crown of strokes. */
+/** A short celebration: two rings and a crown of strokes. */
 @Composable
 internal fun Burst(fire: Int, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
     if (fire == 0 || Reduced.current) return
