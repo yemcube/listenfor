@@ -13,7 +13,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
@@ -477,45 +476,6 @@ internal fun DoorScene(taught: Boolean, modifier: Modifier = Modifier) {
             drawCircle(Art.white, 4.5f, Offset(171f, 125f))
         }
         badge(Offset(252f, 48f), check.value)
-    }
-}
-
-/** The centre light over a film frame: it blooms, then gathers into the pill. */
-@Composable
-internal fun GlowScene(modifier: Modifier = Modifier) {
-    val clock = loop(4600, .62f)
-    val film = remember { Path().apply { addRoundRect(RoundRect(52f, 28f, 348f, 192f, Art.round)) } }
-    Hero("A soft light over your film that gathers into an alert.", modifier) {
-        val t = clock.value
-        val bloom = FastOutSlowInEasing.transform(span(t, .06f, .36f))
-        val gather = FastOutSlowInEasing.transform(span(t, .4f, .66f))
-        val fade = 1f - span(t, .88f, 1f)
-        // The film
-        drawRoundRect(Art.night, Offset(52f, 28f), Size(296f, 164f), Art.round)
-        clipPath(film) {
-            drawCircle(Art.soft, 14f, Offset(298f, 66f), alpha = .18f)
-            drawOval(Art.light, Offset(20f, 144f), Size(230f, 120f), alpha = .14f)
-            drawOval(Art.light, Offset(170f, 156f), Size(240f, 110f), alpha = .1f)
-            glow(
-                Offset(200f, 110f - gather * 50f),
-                30f + bloom * 130f - gather * 80f,
-                bloom * fade,
-            )
-        }
-        drawRoundRect(Art.white, Offset(52f, 28f), Size(296f, 164f), Art.round, style = Art.stroke)
-        val width = 22f + gather * 98f
-        val height = 22f + gather * 4f
-        val top = 99f - gather * 52f
-        drawRoundRect(
-            Art.white,
-            Offset(200f - width / 2, top),
-            Size(width, height),
-            CornerRadius(height / 2),
-            alpha = bloom * fade,
-        )
-        val words = span(gather, .7f, 1f) * fade
-        drawCircle(hex(0x234BE0), 7f, Offset(200f - width / 2 + 14f, top + height / 2), alpha = words)
-        drawRoundRect(Art.deep, Offset(200f - width / 2 + 28f, top + height / 2 - 3.5f), Size(70f, 7f), CornerRadius(3.5f), alpha = words)
     }
 }
 

@@ -24,6 +24,8 @@ internal fun firstRun(step: SetupStep? = null) {
         .edit()
         .putBoolean("onboarded", false)
         .remove(SETUP_SKIPPED)
+        .remove(ORB)
+        .remove(ORB_GRANTED)
         .putBoolean("strong", false)
         .apply { if (step == null) remove(SETUP_STEP) else putString(SETUP_STEP, step.name) }
         .commit()

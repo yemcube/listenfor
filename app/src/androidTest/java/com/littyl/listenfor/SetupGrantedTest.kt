@@ -43,7 +43,16 @@ class SetupGrantedTest {
             compose.tap("Use built-in knock for now")
             compose.await("How should it tell you?")
             compose.tap("Next")
+            compose.await("See it over your film.")
+            // Android grants this outside the app, so the test takes whichever way the phone allows.
+            val overlay = Access.overlay(instrumentation.targetContext)
+            if (overlay) {
+                compose.tap("Allow")
+                compose.await("The light is on")
+                compose.tap("Next")
+            } else compose.tap("Skip for now")
             compose.await("Keep listening, screen off.")
+            assertEquals(!overlay, SetupStep.Glow in testApp.preferences.skippedSteps())
             compose.tap("Skip for now")
             compose.await("Try it now.")
             compose.tap("Skip for now")
