@@ -12,6 +12,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
@@ -475,6 +476,7 @@ internal fun DoorScene(taught: Boolean, modifier: Modifier = Modifier) {
 @Composable
 internal fun GlowScene(modifier: Modifier = Modifier) {
     val clock = loop(4600, .62f)
+    val film = remember { Path().apply { addRoundRect(RoundRect(52f, 28f, 348f, 192f, Art.round)) } }
     Hero("A soft light over your film that gathers into an alert.", modifier) {
         val t = clock.value
         val bloom = FastOutSlowInEasing.transform(span(t, .06f, .36f))
@@ -482,7 +484,7 @@ internal fun GlowScene(modifier: Modifier = Modifier) {
         val fade = 1f - span(t, .88f, 1f)
         // The film
         drawRoundRect(Art.night, Offset(52f, 28f), Size(296f, 164f), Art.round)
-        clipRect(52f, 28f, 348f, 192f) {
+        clipPath(film) {
             drawCircle(Art.soft, 14f, Offset(298f, 66f), alpha = .18f)
             drawOval(Art.light, Offset(20f, 144f), Size(230f, 120f), alpha = .14f)
             drawOval(Art.light, Offset(170f, 156f), Size(240f, 110f), alpha = .1f)
