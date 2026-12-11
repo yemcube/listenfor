@@ -228,6 +228,7 @@ class LiveListening internal constructor(private val app: ListenFor) :
         Log.w("ListenForMic", "capture failed: $fault ${e.message}")
         Crashes.note(app, "capture", "$fault ${e.javaClass.simpleName}: ${e.message}")
         if (fault == CaptureFault.Other) Log.w("ListenForMic", "unexpected capture failure", e)
+        if (token != generation) return
         roomLevel.value = 0f
         app.reliability.capturePaused(pause)
         app.scope.launch {
@@ -240,6 +241,8 @@ class LiveListening internal constructor(private val app: ListenFor) :
     }
 
     private fun silenced(token: Int, pause: Pause?) {
+        // A capture that is winding down after a stop has nothing to report.
+        if (token != generation) return
         if (pause != null) {
             Crashes.note(app, "capture", "held $pause")
             app.reliability.capturePaused(pause)
@@ -255,7 +258,7 @@ class LiveListening internal constructor(private val app: ListenFor) :
             if (token == generation) {
                 fail(reason)
                 app.reliability.stoppedBySystem(cause)
-                app.stopService(Intent(app, SessionService::class.java))
+                SessionService.stop(app)
             }
         }
 
@@ -299,7 +302,7 @@ class LiveListening internal constructor(private val app: ListenFor) :
                                         )
                                     }
                                     beat = SystemClock.uptimeMillis()
-                                    app.reliability.captureRunning()
+                                    if (token == generation) app.reliability.captureRunning()
                                     app.scope.launch {
                                         if (token == generation) {
                                             app.field.recent.value = emptyList()
@@ -483,6 +486,7 @@ class LiveListening internal constructor(private val app: ListenFor) :
         ring = null
         beat = 0
         app.reliability.captureEnded()
+        app.presenter.endRehearsal()
         app.presenter.dismiss()
     }
 }
