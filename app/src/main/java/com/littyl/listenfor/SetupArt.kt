@@ -50,7 +50,7 @@ internal fun Emblem(icon: Int) {
         }
         Box(
             Modifier.size(if (largeType || compactHeight) 72.dp else 96.dp)
-                .background(accent, CircleShape),
+                .background(discBrush(), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Glyph(icon, p.ink, 44)
@@ -60,11 +60,11 @@ internal fun Emblem(icon: Int) {
 
 /** A short celebration over the emblem: two rings and a crown of strokes. */
 @Composable
-internal fun Burst(fire: Int, modifier: Modifier = Modifier) {
+internal fun Burst(fire: Int, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
     if (fire == 0 || Reduced.current) return
     val t = remember(fire) { Animatable(0f) }
     LaunchedEffect(fire) { t.animateTo(1f, tween(900, easing = LinearOutSlowInEasing)) }
-    val accent = p.accent
+    val accent = if (color == Color.Unspecified) p.accent else color
     Canvas(modifier) {
         val v = t.value
         if (v >= 1f) return@Canvas
@@ -106,7 +106,7 @@ private fun DrawScope.ring(color: Color, at: Offset, radius: Float, alpha: Float
         Offset(at.x - radius, at.y - radius),
         Size(radius * 2, radius * 2),
         alpha.coerceIn(0f, 1f),
-        Stroke(3f, cap = StrokeCap.Round),
+        Art.stroke,
     )
 }
 
@@ -121,59 +121,57 @@ internal fun scenePhase(t: Float) = if (t < .34f) 0 else if (t < .64f) 1 else 2
  */
 @Composable
 internal fun SetupScene(t: () -> Float, modifier: Modifier = Modifier) {
-    val ink = p.fg
-    val accent = p.accent
-    val soft = if (p.dark) hex(0x27344E) else hex(0xDDE6F8)
-    val light = if (p.dark) hex(0x101A32) else Color.White
+    val door = remember { archway(308f, 56f, 72f, 196f) }
     Canvas(modifier) {
+        drawRect(Art.field)
         val zoom = min(size.width / 400f, size.height / 220f)
         withTransform({
             translate((size.width - 400 * zoom) / 2, (size.height - 220 * zoom) / 2)
             scale(zoom, zoom, Offset.Zero)
         }) {
             val now = t()
-            val line = Stroke(3f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-            // Floor
-            drawLine(ink, Offset(12f, 198f), Offset(388f, 198f), 2f, StrokeCap.Round, alpha = .35f)
+            glow(Offset(40f, -10f), 220f, .38f)
+            floor(196f)
             // Sofa
-            drawRoundRect(soft, Offset(22f, 128f), Size(132f, 52f), CornerRadius(18f))
-            drawRoundRect(soft, Offset(14f, 150f), Size(26f, 42f), CornerRadius(12f))
-            drawRoundRect(soft, Offset(136f, 150f), Size(26f, 42f), CornerRadius(12f))
-            drawRoundRect(accent, Offset(34f, 164f), Size(108f, 24f), CornerRadius(10f), alpha = .35f)
+            slab(26f, 128f, 124f, 52f)
+            slab(16f, 150f, 24f, 44f)
+            slab(138f, 150f, 24f, 44f)
             // The person watching, wearing headphones
             val head = Offset(82f, 96f)
-            drawRoundRect(ink, Offset(60f, 118f), Size(46f, 52f), CornerRadius(22f), alpha = .85f)
-            drawCircle(ink, 19f, head, alpha = .85f)
-            val glow = window(now, .66f, .78f) * (1f - window(now, .9f, 1f))
-            if (glow > 0f) {
-                drawCircle(accent, 30f + glow * 10f, head, alpha = .18f * glow)
-                ring(accent, head, 38f, glow, 200f, 40f)
-                ring(accent, head, 48f, glow * .6f, 205f, 30f)
+            drawRoundRect(Art.white, Offset(60f, 118f), Size(46f, 52f), CornerRadius(22f), alpha = .92f)
+            val glowing = window(now, .66f, .78f) * (1f - window(now, .9f, 1f))
+            if (glowing > 0f) {
+                glow(head, 70f, glowing)
+                ring(Art.white, head, 40f, glowing, 200f, 40f)
+                ring(Art.white, head, 50f, glowing * .6f, 205f, 30f)
             }
+            drawCircle(Art.white, 19f, head, alpha = .92f)
             drawArc(
-                accent,
+                Art.soft,
                 180f,
                 180f,
                 false,
                 Offset(head.x - 25f, head.y - 27f),
                 Size(50f, 54f),
-                style = Stroke(5f, cap = StrokeCap.Round),
+                style = Art.stroke,
             )
-            drawRoundRect(accent, Offset(head.x - 30f, head.y - 6f), Size(11f, 22f), CornerRadius(5f))
-            drawRoundRect(accent, Offset(head.x + 19f, head.y - 6f), Size(11f, 22f), CornerRadius(5f))
+            for (x in listOf(head.x - 29f, head.x + 18f)) {
+                drawRoundRect(Art.deep, Offset(x, head.y - 6f), Size(11f, 22f), CornerRadius(5f))
+                drawRoundRect(Art.soft, Offset(x, head.y - 6f), Size(11f, 22f), CornerRadius(5f), style = Art.stroke)
+            }
             // Side table and phone
-            drawLine(ink, Offset(178f, 164f), Offset(232f, 164f), 4f, StrokeCap.Round)
-            drawLine(ink, Offset(186f, 164f), Offset(186f, 196f), 3f, StrokeCap.Round)
-            drawLine(ink, Offset(224f, 164f), Offset(224f, 196f), 3f, StrokeCap.Round)
+            drawLine(Art.white, Offset(178f, 166f), Offset(232f, 166f), Art.LINE, StrokeCap.Round)
+            drawLine(Art.white, Offset(186f, 166f), Offset(186f, 196f), Art.LINE, StrokeCap.Round)
+            drawLine(Art.white, Offset(224f, 166f), Offset(224f, 196f), Art.LINE, StrokeCap.Round)
             val lit = window(now, .36f, .46f) * (1f - window(now, .9f, 1f))
-            drawRoundRect(light, Offset(193f, 112f), Size(28f, 52f), CornerRadius(6f))
-            drawRoundRect(accent, Offset(196f, 115f), Size(22f, 46f), CornerRadius(4f), alpha = lit)
-            drawRoundRect(ink, Offset(193f, 112f), Size(28f, 52f), CornerRadius(6f), style = line)
+            glow(Offset(207f, 138f), 62f, lit)
+            drawRoundRect(Art.deep, Offset(193f, 112f), Size(28f, 52f), CornerRadius(8f))
+            drawRoundRect(Art.white, Offset(193f, 112f), Size(28f, 52f), CornerRadius(8f), style = Art.stroke)
             if (lit > 0f)
                 repeat(5) { i ->
                     val h = (5f + 9f * abs(sin(i * 1.3f + now * 40f))) * lit
                     val x = 200f + i * 3.6f
-                    drawLine(light, Offset(x, 138f - h / 2), Offset(x, 138f + h / 2), 2f, StrokeCap.Round)
+                    drawLine(Art.white, Offset(x, 138f - h / 2), Offset(x, 138f + h / 2), 2f, StrokeCap.Round)
                 }
             // Door
             val knock =
@@ -181,26 +179,20 @@ internal fun SetupScene(t: () -> Float, modifier: Modifier = Modifier) {
                     1f - abs(now - .07f) / .035f,
                     1f - abs(now - .17f) / .035f,
                 ).coerceAtLeast(0f)
-            val door =
-                Path().apply {
-                    moveTo(308f, 198f)
-                    lineTo(308f, 92f)
-                    arcTo(Rect(308f, 56f, 380f, 128f), 180f, 180f, false)
-                    lineTo(380f, 198f)
-                    close()
-                }
+            glow(Offset(344f, 122f), 84f, .45f + knock * .55f)
             translate(-knock * 2.5f, 0f) {
-                drawPath(door, soft)
-                drawPath(door, ink, style = line)
-                drawRoundRect(accent, Offset(320f, 92f), Size(48f, 40f), CornerRadius(8f), alpha = .28f)
-                drawRoundRect(accent, Offset(320f, 142f), Size(48f, 44f), CornerRadius(8f), alpha = .28f)
-                drawCircle(ink, 4f, Offset(318f, 140f))
+                drawPath(door, hex(0x1B38B0))
+                drawPath(door, Art.glass)
+                drawPath(door, Art.white, style = Art.stroke)
+                slab(320f, 92f, 48f, 40f, CornerRadius(8f))
+                slab(320f, 142f, 48f, 44f, CornerRadius(8f))
+                drawCircle(Art.white, 4f, Offset(318f, 140f))
             }
             // Knock rings travel from the door to the phone
             for (start in listOf(.07f, .17f)) {
                 val r = window(now, start, start + .34f)
                 if (r > 0f && r < 1f)
-                    ring(accent, Offset(318f, 122f), 14f + r * 92f, 1f - r * .75f, 138f, 84f)
+                    ring(Art.soft, Offset(318f, 122f), 14f + r * 92f, 1f - r * .75f, 138f, 84f)
             }
             // The tick travels back to the headphones
             val send = window(now, .54f, .68f)
@@ -210,9 +202,10 @@ internal fun SetupScene(t: () -> Float, modifier: Modifier = Modifier) {
                 val to = Offset(104f, 82f)
                 fun at(s: Float) =
                     from * ((1 - s) * (1 - s)) + peak * (2 * (1 - s) * s) + to * (s * s)
+                glow(at(send), 22f)
                 repeat(4) { i ->
                     val s = (send - i * .07f).coerceAtLeast(0f)
-                    drawCircle(accent, 6f - i, at(s), alpha = 1f - i * .24f)
+                    drawCircle(Art.white, 6f - i, at(s), alpha = 1f - i * .24f)
                 }
             }
         }
