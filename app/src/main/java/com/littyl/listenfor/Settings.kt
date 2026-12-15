@@ -412,7 +412,7 @@ fun SettingsScreen(
                             .getSystemService(StatusBarManager::class.java)
                             .requestAddTileService(
                                 ComponentName(context, ListenTile::class.java),
-                                "Listen For",
+                                "Vinu",
                                 PlatformIcon.createWithResource(context, R.drawable.mark),
                                 context.mainExecutor,
                             ) {}
@@ -493,7 +493,7 @@ fun Masks(back: () -> Unit) {
                     Glyph(R.drawable.mark, Color.White, 32)
                 }
                 Column {
-                    Label("Listen For", bold = true)
+                    Label("Vinu", bold = true)
                     Label("48 dp · Launcher size", 14, p.muted)
                 }
             }

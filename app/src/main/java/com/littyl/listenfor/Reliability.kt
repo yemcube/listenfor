@@ -36,7 +36,7 @@ internal enum class Pause(val title: String, val detail: String) {
 internal enum class StopCause(val title: String, val detail: String) {
     System("Listening stopped", "Android stopped it. Tap to start again."),
     Restarted("Listening is off", "Your phone restarted. Tap to resume listening."),
-    Updated("Listening is off", "Listen For was updated. Tap to resume listening."),
+    Updated("Listening is off", "Vinu was updated. Tap to resume listening."),
     Permission("Listening stopped", "Microphone access is off. Tap to allow it."),
     NotAllowed("Listening could not start", "Android blocked the microphone. Tap to try again."),
 }

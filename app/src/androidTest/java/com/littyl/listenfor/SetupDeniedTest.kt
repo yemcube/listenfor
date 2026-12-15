@@ -31,7 +31,7 @@ class SetupDeniedTest {
         launch().use {
             compose.tap("Allow microphone")
             refuse()
-            compose.await("Listen For can’t hear your door without it.", substring = true)
+            compose.await("Vinu can’t hear your door without it.", substring = true)
             compose.tap("Skip for now")
             compose.tap("Allow notifications")
             refuse()

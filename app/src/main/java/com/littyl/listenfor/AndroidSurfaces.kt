@@ -58,7 +58,7 @@ fun changeSession(context: Context, start: Boolean, selfTest: Boolean = false) {
         // A microphone service started without the permission cannot go foreground and crashes.
         if (!context.microphoneAllowed()) {
             engine.rooms.finish()
-            engine.listening.fail("Allow microphone access and start from Listen For.")
+            engine.listening.fail("Allow microphone access and start from Vinu.")
             engine.reliability.refresh()
             return
         }
@@ -71,10 +71,10 @@ fun changeSession(context: Context, start: Boolean, selfTest: Boolean = false) {
             )
         } catch (_: IllegalStateException) {
             engine.rooms.finish()
-            engine.listening.fail("Open Listen For to start the phone microphone.")
+            engine.listening.fail("Open Vinu to start the phone microphone.")
         } catch (_: SecurityException) {
             engine.rooms.finish()
-            engine.listening.fail("Allow microphone access and start from Listen For.")
+            engine.listening.fail("Allow microphone access and start from Vinu.")
         }
     } else {
         engine.reliability.userStopped()
@@ -319,7 +319,7 @@ class SessionService : Service() {
             Crashes.note(this, "service", "startForeground refused: $e")
             if (!ongoing.held) {
                 reliability.stoppedBySystem(StopCause.NotAllowed)
-                engine.listening.fail("Open Listen For to start the phone microphone.")
+                engine.listening.fail("Open Vinu to start the phone microphone.")
                 ongoing.release()
                 stopSelf(startId)
                 return START_NOT_STICKY
@@ -402,7 +402,7 @@ class ListenTile : TileService() {
                     .combine(engine.reliability.pause) { session, pause -> session to pause }
                     .collectLatest { (session, pause) ->
                         qsTile?.apply {
-                            label = "Listen For"
+                            label = "Vinu"
                             state = if (session == null) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
                             if (Build.VERSION.SDK_INT >= 29)
                                 subtitle =

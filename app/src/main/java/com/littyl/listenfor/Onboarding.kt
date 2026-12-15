@@ -284,7 +284,7 @@ private fun MicrophoneStep(app: ListenFor, next: () -> Unit, skip: () -> Unit) {
         Manifest.permission.RECORD_AUDIO,
         { Access.open(context, Access.appDetails(context)) },
         "Allow microphone",
-        "Listen For can’t hear your door without it. You can allow it later.",
+        "Vinu can’t hear your door without it. You can allow it later.",
         next,
         skip,
         { asked++ },
@@ -586,7 +586,7 @@ private fun GlowStep(app: ListenFor, next: () -> Unit, skip: () -> Unit) {
         if (on) StatusNote(true, "The light is on")
         else if (wanted)
             Label(
-                "Not allowed yet. Turn on “Display over other apps” for Listen For.",
+                "Not allowed yet. Turn on “Display over other apps” for Vinu.",
                 15,
                 p.accent,
                 mod = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -618,7 +618,7 @@ private fun FullScreenStep(next: () -> Unit, skip: () -> Unit) {
         StatusNote(
             granted,
             if (granted) "Full-screen alerts are allowed"
-            else "Turn on full-screen notifications for Listen For.",
+            else "Turn on full-screen notifications for Vinu.",
         )
     }
 }
@@ -644,7 +644,7 @@ private fun BatteryStep(next: () -> Unit, skip: () -> Unit) {
         ScreenOffScene(ready)
         Heading(
             "Keep listening, screen off.",
-            "Phones close background apps to save battery. This stops yours closing Listen For mid-film.",
+            "Phones close background apps to save battery. This stops yours closing Vinu mid-film.",
         )
         if (!ready) {
             Label("On ${guide.maker}", 14, p.accent, true, Modifier.entrance())
@@ -861,7 +861,7 @@ private fun DoneStep(app: ListenFor, actions: SetupActions) {
         }
         Heading(
             "You’re all set.",
-            if (session != null) "Listen For is listening now."
+            if (session != null) "Vinu is listening now."
             else "Start it before your next film.",
         )
         Column(Modifier.entrance(), verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -688,7 +688,7 @@ private fun Header(toggle: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Glyph(R.drawable.mark, p.accent, 32)
-        Label("Listen For", if (largeType) 24 else 32, serif = true, mod = Modifier.weight(1f))
+        Label("Vinu", if (largeType) 24 else 32, serif = true, mod = Modifier.weight(1f))
         Box(Modifier.size(48.dp).touch(click = toggle), contentAlignment = Alignment.Center) {
             Glyph(
                 if (p.dark) R.drawable.ic_sun else R.drawable.ic_moon,

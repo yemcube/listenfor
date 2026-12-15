@@ -300,7 +300,7 @@ internal class FieldEvidence(private val app: ListenFor) {
                         .filter { it.name.endsWith(".jsonl") && it.lastModified() >= since }
                         .associateWith { it.length() }
                 }
-            val file = newFieldArchive(app, "listen-for-diagnostics-")
+            val file = newFieldArchive(app, "vinu-diagnostics-")
             try {
                 ZipOutputStream(file.outputStream().buffered()).use { zip ->
                     fun entry(path: String, data: String) {
@@ -402,7 +402,7 @@ internal class FieldEvidence(private val app: ListenFor) {
                 }
             if (entries.isEmpty())
                 throw IOException("No field-test files yet. Mark a sound while listening.")
-            val file = newFieldArchive(app, "listen-for-${System.currentTimeMillis()}-")
+            val file = newFieldArchive(app, "vinu-${System.currentTimeMillis()}-")
             try {
                 ZipOutputStream(file.outputStream().buffered()).use { zip ->
                     val buffer = ByteArray(65536)

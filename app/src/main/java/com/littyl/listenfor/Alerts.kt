@@ -94,7 +94,7 @@ fun Film(
                     ) {
                         Glyph(R.drawable.mark, p.ink, 16)
                     }
-                    Label("Listen For · now", 13, ink, true)
+                    Label("Vinu · now", 13, ink, true)
                 }
                 Column(
                     Modifier.fillMaxWidth().touch(click = open).padding(start = 28.dp, top = 8.dp)

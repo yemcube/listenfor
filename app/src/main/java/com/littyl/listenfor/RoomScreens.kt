@@ -482,7 +482,7 @@ internal fun RoomReport(
                                 check(dir.deleteRecursively()) { "Could not delete this check." }
                                 File(
                                         File(app.cacheDir, "field-exports"),
-                                        "listenfor-" + dir.name + ".zip",
+                                        "vinu-" + dir.name + ".zip",
                                     )
                                     .delete()
                             }

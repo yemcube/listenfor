@@ -39,7 +39,7 @@ internal fun issueText(issue: HealthIssue, error: String = "", pause: Pause? = n
         HealthIssue.MicPermissionMissing ->
             IssueText(
                 "Microphone is off",
-                "Listen For can’t hear your door without it.",
+                "Vinu can’t hear your door without it.",
                 "Allow microphone",
                 R.drawable.ic_mic,
             )
