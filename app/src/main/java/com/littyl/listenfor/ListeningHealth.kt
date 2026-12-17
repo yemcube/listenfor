@@ -14,6 +14,8 @@ enum class HealthIssue(val blocking: Boolean) {
     NoDoorSoundTaught(false),
     StorageLow(false),
     GlowRevoked(false),
+    /** An offer, not a fault. Home only, for phones that finished the shorter setup. */
+    GlowOffer(false),
 }
 
 data class ListeningHealth(

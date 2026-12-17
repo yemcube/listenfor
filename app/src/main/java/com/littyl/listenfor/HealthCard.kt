@@ -81,8 +81,8 @@ internal fun issueText(issue: HealthIssue, error: String = "", pause: Pause? = n
             )
         HealthIssue.NoDoorSoundTaught ->
             IssueText(
-                "It doesn’t know your door yet",
-                "Teaching your own knock or bell means fewer misses.",
+                "Teach your door",
+                "Your own knock or bell means fewer misses.",
                 "Teach my door",
                 R.drawable.ic_knock,
             )
@@ -100,6 +100,13 @@ internal fun issueText(issue: HealthIssue, error: String = "", pause: Pause? = n
                 "Allow it again",
                 R.drawable.ic_sun,
             )
+        HealthIssue.GlowOffer ->
+            IssueText(
+                "See it over your film",
+                "A soft light shows over the film when someone’s at the door.",
+                "Turn on the light",
+                R.drawable.ic_sun,
+            )
     }
 
 /** What Android allows right now, for the reminders left by skipped setup steps. */
@@ -115,20 +122,23 @@ internal data class Allowed(
 /** Reported problems plus whatever the user skipped in setup and still hasn't done. */
 internal fun cardIssues(
     reported: List<HealthIssue>,
-    skipped: Set<SetupStep>,
+    skipped: Set<Later>,
     allowed: Allowed,
     strong: Boolean,
     snoozed: Set<HealthIssue> = emptySet(),
+    /** The light was never offered or chosen. Once it's turned on or off this stays false. */
+    glowOffer: Boolean = false,
 ): List<HealthIssue> {
     val reminders = buildList {
         // Without these nothing works, so they show however they came to be off.
         if (!allowed.mic) add(HealthIssue.MicPermissionMissing)
         if (!allowed.notifications) add(HealthIssue.NotificationsBlocked)
-        if (strong && SetupStep.FullScreen in skipped && !allowed.fullScreen)
+        if (strong && Later.FullScreen in skipped && !allowed.fullScreen)
             add(HealthIssue.FullScreenAlertsBlocked)
-        if (SetupStep.Battery in skipped && !allowed.battery) add(HealthIssue.BatteryRestricted)
-        if (SetupStep.Teach in skipped && !allowed.taught) add(HealthIssue.NoDoorSoundTaught)
+        if (Later.Battery in skipped && !allowed.battery) add(HealthIssue.BatteryRestricted)
+        if (Later.Teach in skipped && !allowed.taught) add(HealthIssue.NoDoorSoundTaught)
         if (!allowed.glow) add(HealthIssue.GlowRevoked)
+        if (glowOffer) add(HealthIssue.GlowOffer)
     }
     return (reported + reminders)
         .distinct()
@@ -158,7 +168,7 @@ internal fun rememberCardIssues(app: ListenFor, strong: Boolean): List<HealthIss
     return remember(health, names, strong, tick, taught) {
         cardIssues(
             health.issues,
-            app.preferences.skippedSteps(),
+            app.preferences.leftForLater(),
             Allowed(
                 Access.mic(context),
                 Access.alerts(context),
@@ -169,6 +179,10 @@ internal fun rememberCardIssues(app: ListenFor, strong: Boolean): List<HealthIss
             ),
             strong,
             snoozed(context),
+            glowOffered(
+                app.preferences.getBoolean(SETUP_V2, false),
+                app.preferences.contains(ORB),
+            ),
         )
     }
 }
@@ -227,6 +241,12 @@ internal fun AttentionCard(
             HealthIssue.NoDoorSoundTaught -> teach()
             HealthIssue.StorageLow -> Access.open(context, Access.storageSettings())
             HealthIssue.GlowRevoked -> Access.open(context, Access.overlaySettings(context))
+            HealthIssue.GlowOffer -> {
+                // Chosen now; the permission is Android's own page, and Settings says if it isn't given.
+                context.engine.preferences.edit().putBoolean(ORB, true).apply()
+                hidden = hidden + issue
+                if (!Access.overlay(context)) Access.open(context, Access.overlaySettings(context))
+            }
         }
     }
     val visible = issues.filterNot { it in hidden }
@@ -287,6 +307,11 @@ internal fun AttentionCard(
                                                 "snooze-${issue.name}",
                                                 System.currentTimeMillis(),
                                             )
+                                            // The light isn't a problem: declining it once is final.
+                                            .apply {
+                                                if (issue == HealthIssue.GlowOffer)
+                                                    putBoolean(ORB, false)
+                                            }
                                             .apply()
                                         hidden = hidden + issue
                                     }

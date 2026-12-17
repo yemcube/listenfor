@@ -3,12 +3,13 @@ package com.littyl.listenfor
 import android.Manifest
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-/** Setup with every permission already allowed. */
+/** Setup with the microphone and notifications already allowed, so no system dialog appears. */
 class SetupGrantedTest {
     @get:Rule val compose = createEmptyComposeRule()
 
@@ -24,43 +25,83 @@ class SetupGrantedTest {
             )
     }
 
+    @After
+    fun stop() {
+        stopListening()
+        // Leave the app finished, as the other test classes expect to find it: Home, not setup.
+        testApp.preferences
+            .edit()
+            .putBoolean("onboarded", true)
+            .remove(SETUP_STEP)
+            .remove(SETUP_V2)
+            .remove(SETUP_SKIPPED)
+            .commit()
+    }
+
+    private fun awaitListening() {
+        compose.waitUntil(15_000) { testApp.listening.session.value != null }
+        compose.await("Listening.")
+    }
+
+    /** First launch to listening, as the owner counts it: start, one answer, and Home is live. */
     @Test
-    fun walksEveryStepToHome() {
+    fun aNormalDoorIsThreeScreensToListening() {
         firstRun()
         launch().use {
-            compose.tap("Get started")
-            compose.await("How it works")
-            compose.tap("Next")
-            compose.await("Microphone is allowed")
-            compose.tap("Next")
-            compose.await("Notifications are allowed")
-            compose.tap("Next")
-            compose.await("Wear your headphones.")
-            compose.tap("Next")
-            compose.tap("Bed")
-            compose.tap("Next")
-            assertEquals("Bed", testApp.preferences.getString("spot", ""))
-            compose.tap("Use built-in knock for now")
-            compose.await("How should it tell you?")
-            compose.tap("Next")
-            compose.await("See it over your film.")
-            // Android grants this outside the app, so the test takes whichever way the phone allows.
-            val overlay = Access.overlay(instrumentation.targetContext)
-            if (overlay) {
-                compose.tap("Allow")
-                compose.await("The light is on")
-                compose.tap("Next")
-            } else compose.tap("Skip for now")
-            compose.await("Keep listening, screen off.")
-            assertEquals(!overlay, SetupStep.Glow in testApp.preferences.skippedSteps())
-            compose.tap("Skip for now")
-            compose.await("Try it now.")
-            compose.tap("Skip for now")
-            compose.await("You’re all set.")
-            compose.tap("Not now")
-            compose.await("Ready to listen.")
+            compose.await("Hear your door while you wear headphones.")
+            compose.await(OFFLINE_TITLE)
+            compose.tap("Start listening")
+            compose.await("Does your door sound like most doors?")
+            compose.await("Leave your phone where you sit.")
+            compose.tap("Yes, a normal knock or doorbell")
+            awaitListening()
+            compose.await("Vinu is listening.")
             assertTrue(testApp.preferences.getBoolean("onboarded", false))
-            assertTrue(SetupStep.Battery in testApp.preferences.skippedSteps())
+            assertTrue(testApp.preferences.getBoolean(SETUP_V2, false))
+            assertNull(testApp.preferences.getString(SETUP_STEP, null))
+            // A normal door leaves nothing for later.
+            assertFalse(Later.Teach in testApp.preferences.leftForLater())
+        }
+    }
+
+    @Test
+    fun notSureStartsTheSameAndLeavesTeachingForLater() {
+        firstRun()
+        launch().use {
+            compose.tap("Start listening")
+            compose.tap("Not sure")
+            awaitListening()
+            assertTrue(Later.Teach in testApp.preferences.leftForLater())
+            assertTrue(testApp.preferences.getBoolean("onboarded", false))
+        }
+    }
+
+    @Test
+    fun anUnusualDoorGoesToQuickTeachAndSkippingStillListens() {
+        firstRun()
+        launch().use {
+            compose.tap("Start listening")
+            compose.tap("No, it’s different")
+            compose.await("Name your sound.")
+            // Quick teach comes with the name filled in, and a way out.
+            compose.await("Skip, teach later")
+            compose.tap("Skip, teach later")
+            awaitListening()
+            assertTrue(Later.Teach in testApp.preferences.leftForLater())
+            assertTrue(testApp.preferences.getBoolean("onboarded", false))
+        }
+    }
+
+    @Test
+    fun backFromQuickTeachReturnsToTheQuestion() {
+        firstRun()
+        launch().use { activity ->
+            compose.tap("Start listening")
+            compose.tap("No, it’s different")
+            compose.await("Name your sound.")
+            activity.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            compose.await("Does your door sound like most doors?")
+            assertFalse(testApp.preferences.getBoolean("onboarded", false))
         }
     }
 
@@ -68,50 +109,85 @@ class SetupGrantedTest {
     fun resumesAfterTheActivityIsRecreated() {
         firstRun()
         launch().use { activity ->
-            compose.tap("Get started")
-            compose.tap("Next")
-            compose.await("Let your phone listen.")
+            compose.tap("Start listening")
+            compose.await("Does your door sound like most doors?")
             activity.recreate()
-            compose.await("Let your phone listen.")
-            assertEquals("Microphone", testApp.preferences.getString(SETUP_STEP, ""))
+            compose.await("Does your door sound like most doors?")
+            assertEquals("Door", testApp.preferences.getString(SETUP_STEP, ""))
         }
-        launch().use { compose.await("Let your phone listen.") }
+        launch().use { compose.await("Does your door sound like most doors?") }
     }
 
     @Test
-    fun backGoesToThePreviousStep() {
-        firstRun(SetupStep.Spot)
+    fun backGoesFromTheQuestionToTheWelcome() {
+        firstRun(SetupStep.Door)
         launch().use { activity ->
-            compose.await("Where do you watch?")
+            compose.await("Does your door sound like most doors?")
             activity.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-            compose.await("Wear your headphones.")
+            compose.await("Hear your door while you wear headphones.")
+            compose.tap("Start listening")
+            compose.await("Does your door sound like most doors?")
             compose.onNodeWithContentDescription("Back").performClick()
-            compose.await("Know when someone’s at the door.")
+            compose.await("Hear your door while you wear headphones.")
         }
     }
 
     @Test
-    fun skipSetupGoesHomeAndRemembersWhatWasSkipped() {
+    fun skipSetupGoesHomeNotListeningAndRemembersTeaching() {
         firstRun()
         launch().use {
             compose.tap("Skip setup")
             compose.await("Ready to listen.")
-            assertTrue(SetupStep.Teach in testApp.preferences.skippedSteps())
+            assertNull(testApp.listening.session.value)
+            assertTrue(Later.Teach in testApp.preferences.leftForLater())
+            assertTrue(testApp.preferences.getBoolean("onboarded", false))
+        }
+    }
+
+    /** Someone who already finished the longer setup goes straight to Home, with their things kept. */
+    @Test
+    fun aPhoneThatFinishedBeforeNeverSeesSetup() {
+        firstRun()
+        testApp.preferences
+            .edit()
+            .putBoolean("onboarded", true)
+            .putStringSet(SETUP_SKIPPED, setOf("Battery", "Glow", "Microphone"))
+            .remove(SETUP_STEP)
+            .commit()
+        launch().use {
+            compose.await("Ready to listen.")
+            compose.onNodeWithText("Hear your door while you wear headphones.").assertDoesNotExist()
+            compose.onNodeWithText("Does your door sound like most doors?").assertDoesNotExist()
+            // Nothing is offered that the longer setup never promised.
+            compose.onNodeWithText("Try it now").assertDoesNotExist()
+            assertFalse(testApp.preferences.getBoolean(SETUP_V2, false))
+            // What they left for later is still read.
+            assertTrue(Later.Battery in testApp.preferences.leftForLater())
+        }
+    }
+
+    /** Someone who stopped half way through the longer setup lands on the new question. */
+    @Test
+    fun aPhoneMidwayThroughTheLongerSetupLandsOnTheQuestion() {
+        firstRun(saved = "Spot")
+        launch().use {
+            compose.await("Does your door sound like most doors?")
+            compose.tap("Yes, a normal knock or doorbell")
+            awaitListening()
+            assertTrue(testApp.preferences.getBoolean("onboarded", false))
         }
     }
 
     @Test
-    fun strongAlertsAddTheFullScreenStep() {
-        firstRun(SetupStep.Alerts)
+    fun theTryItCardOnHomeOpensItAndGoesBack() {
+        firstRun()
         launch().use {
-            compose.tap("Strong alerts")
-            compose.tap("Next")
-            compose.await("See it over your film.")
-            // The test phone may already allow drawing over apps, with the light left off.
-            compose.tap("Skip for now")
-            if (android.os.Build.VERSION.SDK_INT >= 34)
-                compose.await("Show it over the lock screen.")
-            else compose.await("Keep listening, screen off.")
+            compose.tap("Skip setup")
+            compose.await("Ready to listen.")
+            compose.tap("Try it now")
+            compose.await("Try it now.")
+            compose.tap("Not now")
+            compose.await("Ready to listen.")
         }
     }
 
@@ -122,7 +198,7 @@ class SetupGrantedTest {
         launch().use { activity ->
             compose.tap("Settings")
             compose.tap("Getting started")
-            compose.await("Get started")
+            compose.await("Hear your door while you wear headphones.")
             activity.onActivity { it.onBackPressedDispatcher.onBackPressed() }
             compose.await("Settings.")
         }

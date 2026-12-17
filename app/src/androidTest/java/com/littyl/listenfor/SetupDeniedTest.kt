@@ -27,24 +27,25 @@ class SetupDeniedTest {
     @Test
     fun refusalsAreExplainedSkippableAndShownLaterOnHome() {
         assumeFalse("Needs a cleared app", Access.mic(testApp))
-        firstRun(SetupStep.Microphone)
+        firstRun()
         launch().use {
-            compose.tap("Allow microphone")
+            compose.await("Hear your door while you wear headphones.")
+            compose.tap("Start listening")
+            // The two system dialogs come one after the other, with nothing in between.
             refuse()
-            compose.await("Vinu can’t hear your door without it.", substring = true)
-            compose.tap("Skip for now")
-            compose.tap("Allow notifications")
             refuse()
-            compose.await("Without notifications", substring = true)
-            compose.tap("Skip for now")
-            compose.await("Wear your headphones.")
-        }
-        testApp.preferences.edit().putBoolean("onboarded", true).commit()
-        launch().use {
+            compose.await("Vinu can’t hear your door without the microphone.")
+            compose.await("Allow microphone")
+            compose.tap("Not now")
+            compose.await("Does your door sound like most doors?")
+            compose.tap("Yes, a normal knock or doorbell")
+            // Nothing to listen with, so it doesn't start; Home says what is missing.
             compose.await("Not ready yet.")
             compose.await("Needs attention")
             compose.await("Microphone is off")
             compose.await("Notifications are off")
+            assertNull(testApp.listening.session.value)
+            assertTrue(testApp.preferences.getBoolean("onboarded", false))
         }
     }
 }

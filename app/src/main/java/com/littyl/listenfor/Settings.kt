@@ -144,6 +144,27 @@ private fun DeleteRecordings() {
     }
 }
 
+/** Android asks for full-screen alerts separately. Strong alerts on Android 14 and up need it. */
+@Composable
+private fun LockScreenRow() {
+    val context = LocalContext.current
+    val allowed by rememberOnResume(Access::fullScreen)
+    Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+        Gap(8)
+        Label("Over the lock screen", bold = true)
+        Label(
+            if (allowed) "Allowed. A strong alert can open over the lock screen."
+            else "Not allowed. A strong alert is only a notification.",
+            14,
+            p.muted,
+        )
+    }
+    if (!allowed)
+        Action("Open settings", R.drawable.ic_settings, ButtonKind.Link, full = false) {
+            Access.open(context, Access.fullScreenSettings(context))
+        }
+}
+
 @Composable
 private fun GlowChoice() {
     val context = LocalContext.current
@@ -191,6 +212,7 @@ fun SettingsScreen(
     fieldTest: () -> Unit,
     fallback: () -> Unit,
     message: String,
+    tryIt: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val prefs = context.engine.preferences
@@ -233,12 +255,13 @@ fun SettingsScreen(
                 Choice("Strong", "Full screen, flash and long vibration", strong) { strength(true) }
             }
             Gap(8)
-            if (strong)
+            if (strong) {
                 Label(
                     "Android may show a notification first. Tap Open for the full alert.",
                     color = p.muted,
                 )
-            else
+                if (Build.VERSION.SDK_INT >= 34) LockScreenRow()
+            } else
                 Disclosure("Gentle playback", playback) {
                     listOf("Pause + chime", "Lower volume + chime", "Vibrate only").forEach {
                         Choice(it, "", it == playback) { play(it) }
@@ -246,6 +269,7 @@ fun SettingsScreen(
                 }
             Gap(8)
             Action("Preview an alert", R.drawable.ic_play, ButtonKind.Secondary, click = preview)
+            Action("Try it with a real knock", R.drawable.ic_knock, ButtonKind.Link, full = false, click = tryIt)
         }
         Column(Modifier.entrance()) {
             Group("Feel")

@@ -28,6 +28,7 @@ enum class Screen {
     History,
     Settings,
     Teach,
+    TryIt,
     Example,
     Done,
     Missed,
@@ -52,6 +53,7 @@ private val Screen.depth: Int
             Screen.Settings,
             Screen.Setup -> 1
             Screen.Teach,
+            Screen.TryIt,
             Screen.Missed,
             Screen.Masks,
             Screen.FieldTest,
@@ -148,20 +150,20 @@ fun App(opened: String, clearOpen: () -> Unit) {
     var screen by rememberSaveable {
         mutableStateOf(if (prefs.getBoolean("onboarded", false)) Screen.Home else Screen.Setup)
     }
+    // Someone who was part-way through the longer setup continues here, not from its start.
     var setupStep by rememberSaveable {
-        mutableStateOf(
-            resumeStep(
-                prefs.getString(SETUP_STEP, null),
-                setupSteps(prefs.getBoolean("strong", false), Build.VERSION.SDK_INT),
-            )
-        )
+        mutableStateOf(resumeStep(prefs.getString(SETUP_STEP, null), Access.mic(activity)))
     }
     // Replayed from Settings, as opposed to the first run.
     var replay by rememberSaveable { mutableStateOf(false) }
-    // Teaching or a door check was opened from setup, and returns to it.
+    // Quick teach was opened from setup, and finishes it.
     var fromSetup by rememberSaveable { mutableStateOf(false) }
     // Home has its own shortcut into room training, so Back from there returns to Home.
     var roomFromHome by rememberSaveable { mutableStateOf(false) }
+    // Where Try it was opened from, so Back returns there.
+    var tryFrom by rememberSaveable { mutableStateOf(Screen.Home) }
+    // Setup just finished with listening on: Home says so for a moment.
+    var justStarted by rememberSaveable { mutableStateOf(false) }
     var origin by rememberSaveable { mutableStateOf(Screen.Home) }
     var missedFrom by rememberSaveable { mutableStateOf(Screen.Home) }
     var roomFolder by rememberSaveable { mutableStateOf("") }
@@ -189,6 +191,7 @@ fun App(opened: String, clearOpen: () -> Unit) {
     val event by engine.presenter.active.collectAsStateWithLifecycle()
     fun go(next: Screen) {
         message = ""
+        if (next != Screen.Home) justStarted = false
         screen = next
     }
     fun step(next: SetupStep) {
@@ -197,10 +200,15 @@ fun App(opened: String, clearOpen: () -> Unit) {
     }
     fun finishSetup(start: Boolean) {
         // The step stays as it is, so the page doesn't change under the leaving animation.
-        prefs.edit().putBoolean("onboarded", true).remove(SETUP_STEP).apply()
+        prefs.edit().putBoolean("onboarded", true).putBoolean(SETUP_V2, true).remove(SETUP_STEP).apply()
         fromSetup = false
+        replay = false
         go(Screen.Home)
-        if (start && session == null) changeSession(activity, true)
+        // Without the microphone there is nothing to start; Home says what is missing.
+        if (start && Access.mic(activity)) {
+            if (session == null) changeSession(activity, true)
+            justStarted = true
+        }
     }
     fun strength(value: Boolean) {
         strong = value
@@ -210,14 +218,21 @@ fun App(opened: String, clearOpen: () -> Unit) {
         playback = value
         prefs.edit().putString("playback", value).apply()
     }
-    /** Leave a screen that setup opened. Teaching that finished moves setup on. */
+    /** Back out of Quick teach to the question. */
     fun backToSetup() {
         fromSetup = false
-        if (setupStep == SetupStep.Teach && doorTaught(engine)) {
-            prefs.markStep(SetupStep.Teach, false)
-            step(stepAfter(SetupStep.Teach, setupSteps(strong, Build.VERSION.SDK_INT)))
-        }
         go(Screen.Setup)
+    }
+    /** "Skip, teach later" on Quick teach: listening starts with the built-in sounds. */
+    fun skipTeaching() {
+        val discarded = draft
+        engine.scope.launch(kotlinx.coroutines.Dispatchers.IO) { engine.profiles.abandon(discarded) }
+        prefs.leave(Later.Teach, true)
+        finishSetup(true)
+    }
+    fun openTryIt() {
+        tryFrom = screen
+        go(Screen.TryIt)
     }
     fun startTeach(existing: String?) {
         if (session != null) changeSession(activity, false)
@@ -257,26 +272,26 @@ fun App(opened: String, clearOpen: () -> Unit) {
             Screen.Alert -> null
             Screen.Setup -> if (replay) Screen.Settings else null
             Screen.Teach -> origin
+            Screen.TryIt -> tryFrom
             Screen.Example -> if (example == 1) Screen.Teach else null
             Screen.Missed -> missedFrom
             Screen.SelfTest,
             Screen.RoomList -> Screen.FieldTest
             Screen.RoomSetup,
             Screen.RoomLive,
-            Screen.RoomReport ->
-                if (fromSetup) Screen.Setup
-                else if (roomFromHome) Screen.Home else Screen.RoomList
+            Screen.RoomReport -> if (roomFromHome) Screen.Home else Screen.RoomList
             Screen.Profile -> profileFrom
             Screen.Masks,
             Screen.FieldTest -> Screen.Settings
-            Screen.Done -> if (fromSetup) Screen.Setup else Screen.Home
+            Screen.Done -> Screen.Home
             else -> Screen.Home
         }
     fun back() {
         when (screen) {
             Screen.Home -> activity.finish()
             Screen.Setup -> go(Screen.Settings)
-            Screen.Done -> if (fromSetup) backToSetup() else go(Screen.Home)
+            Screen.Done -> if (fromSetup) finishSetup(true) else go(Screen.Home)
+            Screen.TryIt -> go(tryFrom)
             Screen.Teach -> {
                 val discarded = draft
                 engine.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
@@ -295,9 +310,7 @@ fun App(opened: String, clearOpen: () -> Unit) {
             Screen.RoomList -> go(Screen.FieldTest)
             Screen.RoomSetup,
             Screen.RoomLive,
-            Screen.RoomReport ->
-                if (fromSetup) backToSetup()
-                else go(if (roomFromHome) Screen.Home else Screen.RoomList)
+            Screen.RoomReport -> go(if (roomFromHome) Screen.Home else Screen.RoomList)
             Screen.Profile -> go(profileFrom)
             Screen.Masks,
             Screen.FieldTest -> go(Screen.Settings)
@@ -305,7 +318,7 @@ fun App(opened: String, clearOpen: () -> Unit) {
         }
     }
     // What the back arrow on the training screens says it leads to.
-    val roomBack = if (fromSetup) "Setup" else if (roomFromHome) "Home" else "Room checks"
+    val roomBack = if (roomFromHome) "Home" else "Room checks"
     // On the first run, back from the first setup step leaves the app and setup resumes next time.
     val handlesBack = screen != Screen.Home && !(screen == Screen.Setup && !replay)
     val mic =
@@ -346,6 +359,7 @@ fun App(opened: String, clearOpen: () -> Unit) {
             }
     }
     fun toggle(selfTest: Boolean = false) {
+        justStarted = false
         if (!selfTest && session != null) {
             changeSession(activity, false)
             return
@@ -435,6 +449,16 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                     },
                                     rememberCardIssues(engine, strong),
                                     engine.listening.events,
+                                    tryIt = ::openTryIt,
+                                    tryOffered =
+                                        remember(screen, session) {
+                                            tryItOffered(
+                                                prefs.getBoolean(SETUP_V2, false),
+                                                prefs.getBoolean(TRIED, false),
+                                            )
+                                        },
+                                    welcome = justStarted,
+                                    welcomed = { justStarted = false },
                                 )
                             }
                             Screen.Setup ->
@@ -442,7 +466,6 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                     engine,
                                     setupStep,
                                     replay,
-                                    SetupChoices(strong, playback),
                                     SetupActions(
                                         go = ::step,
                                         leave = ::back,
@@ -452,27 +475,11 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                             name = "My door"
                                             knock = true
                                         },
-                                        room = {
-                                            fromSetup = true
-                                            go(
-                                                if (engine.rooms.progress.value != null)
-                                                    Screen.RoomLive
-                                                else Screen.RoomSetup
-                                            )
-                                        },
-                                        listen = {
-                                            if (it != (engine.listening.session.value != null))
-                                                changeSession(activity, it)
-                                        },
                                         finish = ::finishSetup,
                                         skipAll = {
-                                            setupSteps(strong, Build.VERSION.SDK_INT).forEach {
-                                                prefs.markStep(it, true)
-                                            }
+                                            prefs.leave(Later.Teach, true)
                                             finishSetup(false)
                                         },
-                                        strength = ::strength,
-                                        playback = ::playWith,
                                     ),
                                 )
                             Screen.Settings ->
@@ -525,6 +532,7 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                             engine.simulateKnock()
                                         },
                                         message,
+                                        ::openTryIt,
                                     )
                                 }
                             Screen.FieldTest ->
@@ -553,7 +561,8 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                     { knock = it },
                                     message,
                                     ::back,
-                                    {
+                                    skip = if (fromSetup) ::skipTeaching else null,
+                                    next = {
                                         name = name.trim()
                                         example = 1
                                         if (
@@ -567,6 +576,12 @@ fun App(opened: String, clearOpen: () -> Unit) {
                                             mic.launch(Manifest.permission.RECORD_AUDIO)
                                         }
                                     },
+                                )
+                            Screen.TryIt ->
+                                TryIt(
+                                    engine,
+                                    if (tryFrom == Screen.Settings) "Settings" else "Home",
+                                    ::back,
                                 )
                             Screen.Example ->
                                 key(example) {

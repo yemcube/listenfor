@@ -26,6 +26,8 @@ fun NameSound(
     setKnock: (Boolean) -> Unit,
     message: String,
     back: () -> Unit,
+    /** Set while teaching is part of setup: carry on without it and teach later from Home. */
+    skip: (() -> Unit)? = null,
     next: () -> Unit,
 ) {
     var error by rememberSaveable { mutableStateOf("") }
@@ -48,6 +50,7 @@ fun NameSound(
                     }
                 if (error.isEmpty()) next()
             }
+            if (skip != null) Action("Skip, teach later", style = ButtonKind.Link, click = skip)
         }
     ) {
         Back("Teach a sound", back, "teach")
@@ -125,20 +128,27 @@ fun NameSound(
 fun SoundAdded(name: String, setup: Boolean, test: () -> Unit, done: () -> Unit) {
     var burst by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { if (burst == 0) burst = 1 }
+    val mic = Access.mic(androidx.compose.ui.platform.LocalContext.current)
     Page(
         footer = {
-            if (setup) Action("Back to setup", R.drawable.ic_arrow, click = done)
+            // In setup this is the last step: it ends on Home, listening when the mic is allowed.
+            if (setup && mic) Action("Start listening", R.drawable.ic_play, kind = Touch.ListenOn, click = done)
+            else if (setup) Action("Go to Home", R.drawable.ic_home, click = done)
             else Action("Back to Home", R.drawable.ic_home, click = done)
         }
     ) {
-        Back("Teach a sound", done)
+        if (!setup) Back("Teach a sound", done)
         Box(contentAlignment = Alignment.Center) {
             Door(Engraving.Idle, Modifier.fillMaxWidth().aspectRatio(400f / 199f).clip(corner))
             Burst(burst, Modifier.matchParentSize())
         }
         if (!setup)
             Action("Test it from your seat", R.drawable.ic_ear, ButtonKind.Secondary, click = test)
-        Title("Sound added.", "$name is saved and armed. Start listening on Home to hear alerts.")
+        Title(
+            "Sound added.",
+            if (setup) "$name is saved and armed. Vinu will listen for it."
+            else "$name is saved and armed. Start listening on Home to hear alerts.",
+        )
         Column {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 64.dp),

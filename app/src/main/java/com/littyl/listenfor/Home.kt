@@ -37,6 +37,12 @@ fun Home(
     profile: (String) -> Unit,
     issues: List<HealthIssue>,
     events: Flow<SoundEvent>,
+    tryIt: () -> Unit = {},
+    /** The phone finished the shorter setup and hasn't yet heard a knock in Try it. */
+    tryOffered: Boolean = false,
+    /** Setup just started listening, so say so for a moment. */
+    welcome: Boolean = false,
+    welcomed: () -> Unit = {},
 ) {
     val view = LocalView.current
     var knocks by remember { mutableIntStateOf(0) }
@@ -49,6 +55,12 @@ fun Home(
         androidx.compose.ui.platform.LocalContext.current.engine.doors.progress
             .collectAsStateWithLifecycle()
     val live = session != null
+    LaunchedEffect(welcome, live) {
+        if (welcome && live) {
+            delay(8000)
+            welcomed()
+        }
+    }
     val held by
         androidx.compose.ui.platform.LocalContext.current.engine.reliability.pause
             .collectAsStateWithLifecycle()
@@ -112,6 +124,7 @@ fun Home(
             under = { ListeningWave(live && !urgent && !waiting, level, knocks) },
         )
         if (urgent) attention()
+        if (welcome && live && !urgent) StatusNote(true, "Vinu is listening.")
         val listenButton =
             @Composable {
                 Action(
@@ -172,6 +185,7 @@ fun Home(
         if (message.isNotEmpty() && !said) Label(message, color = p.accent)
         LastHeard()
         if (!urgent) attention()
+        if (tryOffered) TileCard("Try it now", R.drawable.ic_knock, tryIt)
         TileCard("Hearing check", R.drawable.ic_ear, hearing)
         TileCard("Train at your seat", R.drawable.ic_mic, room)
         Column(Modifier.entrance()) {

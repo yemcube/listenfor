@@ -5,29 +5,68 @@ import org.junit.Test
 
 class ExperienceTest {
     @Test
-    fun fullScreenStepAppearsOnlyForStrongAlertsOnAndroid14() {
-        assertTrue(SetupStep.FullScreen in setupSteps(strong = true, sdk = 34))
-        assertFalse(SetupStep.FullScreen in setupSteps(strong = false, sdk = 37))
-        assertFalse(SetupStep.FullScreen in setupSteps(strong = true, sdk = 33))
-    }
-
-    @Test
-    fun stepsWalkForwardsAndBack() {
-        val steps = setupSteps(strong = false, sdk = 37)
-        assertEquals(SetupStep.Glow, stepAfter(SetupStep.Alerts, steps))
-        assertEquals(SetupStep.Glow, stepBefore(SetupStep.Battery, steps))
-        assertEquals(SetupStep.Done, stepAfter(SetupStep.Done, steps))
-        assertNull(stepBefore(SetupStep.Welcome, steps))
+    fun firstRunIsTwoScreens() {
+        assertEquals(listOf(SetupStep.Welcome, SetupStep.Door), SetupStep.entries.toList())
+        assertNull(stepBefore(SetupStep.Welcome))
+        assertEquals(SetupStep.Welcome, stepBefore(SetupStep.Door))
     }
 
     @Test
     fun setupResumesWhereItWasLeft() {
-        val plain = setupSteps(strong = false, sdk = 37)
-        assertEquals(SetupStep.Spot, resumeStep("Spot", plain))
-        assertEquals(SetupStep.Welcome, resumeStep(null, plain))
-        assertEquals(SetupStep.Welcome, resumeStep("Gone", plain))
-        // Strong alerts were turned off since the step was saved.
-        assertEquals(SetupStep.Glow, resumeStep("FullScreen", plain))
+        assertEquals(SetupStep.Door, resumeStep("Door", micAllowed = false))
+        assertEquals(SetupStep.Welcome, resumeStep("Welcome", micAllowed = true))
+        assertEquals(SetupStep.Welcome, resumeStep(null, micAllowed = true))
+        assertEquals(SetupStep.Welcome, resumeStep("Gone", micAllowed = true))
+    }
+
+    @Test
+    fun aPhoneMidwayThroughTheLongerSetupLandsOnTheQuestion() {
+        // Every step name the longer setup could have saved after its welcome pages.
+        for (old in
+            listOf("Microphone", "Notifications", "Headphones", "Spot", "Teach", "Alerts", "Glow",
+                "FullScreen", "Battery", "TryIt", "Done")) {
+            assertEquals(old, SetupStep.Door, resumeStep(old, micAllowed = true))
+            // Without the microphone the welcome comes first, because it asks for it.
+            assertEquals(old, SetupStep.Welcome, resumeStep(old, micAllowed = false))
+        }
+        assertEquals(SetupStep.Welcome, resumeStep("How", micAllowed = true))
+    }
+
+    @Test
+    fun whatTheLongerSetupLeftForLaterStillMeansTheSame() {
+        // These are the names it stored; renaming one would drop a reminder on an upgraded phone.
+        assertEquals(setOf("Teach", "FullScreen", "Battery"), Later.entries.map { it.name }.toSet())
+    }
+
+    @Test
+    fun tryItAndTheGlowAreOnlyOfferedAfterTheShorterSetup() {
+        assertTrue(tryItOffered(shortSetup = true, tried = false))
+        assertFalse(tryItOffered(shortSetup = true, tried = true))
+        assertFalse(tryItOffered(shortSetup = false, tried = false))
+        assertTrue(glowOffered(shortSetup = true, chosen = false))
+        assertFalse(glowOffered(shortSetup = true, chosen = true))
+        assertFalse(glowOffered(shortSetup = false, chosen = false))
+    }
+
+    @Test
+    fun theGlowIsAnOfferAtTheEndOfTheCardNeverAFault() {
+        assertFalse(HealthIssue.GlowOffer.blocking)
+        val shown =
+            cardIssues(emptyList(), emptySet(), Allowed(), strong = false, glowOffer = true)
+        assertEquals(listOf(HealthIssue.GlowOffer), shown)
+        // A real problem comes before it.
+        assertEquals(
+            listOf(HealthIssue.StorageLow, HealthIssue.GlowOffer),
+            cardIssues(
+                listOf(HealthIssue.StorageLow),
+                emptySet(),
+                Allowed(),
+                strong = false,
+                glowOffer = true,
+            ),
+        )
+        // Once chosen either way it isn't added.
+        assertEquals(emptyList<HealthIssue>(), cardIssues(emptyList(), emptySet(), Allowed(), false))
     }
 
     private val nothing =
@@ -41,7 +80,7 @@ class ExperienceTest {
 
     @Test
     fun skippedStepsBecomeRemindersWhileStillUndone() {
-        val skipped = setOf(SetupStep.Battery, SetupStep.Teach, SetupStep.Microphone)
+        val skipped = setOf(Later.Battery, Later.Teach)
         assertEquals(
             listOf(
                 HealthIssue.MicPermissionMissing,
@@ -71,7 +110,7 @@ class ExperienceTest {
             listOf(HealthIssue.StoppedBySystem, HealthIssue.StorageLow),
             cardIssues(
                 reported,
-                setOf(SetupStep.Battery),
+                setOf(Later.Battery),
                 nothing.copy(mic = true, notifications = true),
                 strong = false,
                 snoozed = setOf(HealthIssue.BatteryRestricted, HealthIssue.StoppedBySystem),
@@ -110,25 +149,6 @@ class ExperienceTest {
             assertTrue(guide.steps.first().contains("Open settings"))
         }
     }
-
-    @Test
-    fun theStepCountHoldsWithGentleAlerts() {
-        val steps = setupSteps(strong = false, sdk = 37)
-        val shown = steps.drop(1).map { progressOf(it, steps) }
-        assertEquals((1..11).toList(), shown.map { it.first })
-        assertEquals(setOf(11), shown.map { it.second }.toSet())
-    }
-
-    @Test
-    fun theStepCountHoldsWithStrongAlerts() {
-        val steps = setupSteps(strong = true, sdk = 37)
-        val shown = steps.drop(1).map { progressOf(it, steps) }
-        assertEquals((1..12).toList(), shown.map { it.first })
-        assertEquals(setOf(12), shown.map { it.second }.toSet())
-        assertEquals(9 to 12, progressOf(SetupStep.FullScreen, steps))
-        assertEquals(10 to 12, progressOf(SetupStep.Battery, steps))
-    }
-
 
     @Test
     fun twoSeparateKnocksFillTwoDots() {

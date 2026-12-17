@@ -18,17 +18,33 @@ internal fun shell(command: String): String =
         )
         .use { it.readBytes().decodeToString() }
 
-/** A first run, or a first run resumed at `step`. */
-internal fun firstRun(step: SetupStep? = null) {
+/**
+ * A first run, or a first run resumed at `step`. `saved` is any raw step name, for resuming from
+ * what the longer setup stored.
+ */
+internal fun firstRun(step: SetupStep? = null, saved: String? = step?.name) {
     testApp.preferences
         .edit()
         .putBoolean("onboarded", false)
         .remove(SETUP_SKIPPED)
+        .remove(SETUP_V2)
+        .remove(TRIED)
         .remove(ORB)
         .remove(ORB_GRANTED)
         .putBoolean("strong", false)
-        .apply { if (step == null) remove(SETUP_STEP) else putString(SETUP_STEP, step.name) }
+        .apply { if (saved == null) remove(SETUP_STEP) else putString(SETUP_STEP, saved) }
         .commit()
+}
+
+/**
+ * Stops a session a test started, so the next test begins with the microphone free. On the main
+ * thread, like the app's own Stop; from the test thread it left the service half stopped and the
+ * next test class hung.
+ */
+internal fun stopListening() {
+    instrumentation.runOnMainSync { changeSession(instrumentation.targetContext, false) }
+    val limit = android.os.SystemClock.uptimeMillis() + 10_000
+    while (SessionService.running && android.os.SystemClock.uptimeMillis() < limit) Thread.sleep(25)
 }
 
 internal fun launch(): ActivityScenario<MainActivity> =
