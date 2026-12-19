@@ -4,7 +4,7 @@ Hear the door. Keep the movie.
 
 Vinu is a free Android app that listens for a knock or your doorbell while you wear headphones. When it hears one, it pauses your movie, lowers the music under a chime, glows in a corner or takes over the screen, whichever you pick. It runs fully offline: the app has no internet access, and what it hears stays on your phone.
 
-- **Download:** get the latest APK from [Releases](https://github.com/harsha20599/listenfor/releases/latest) or from [yemcube.tech/vinu](https://yemcube.tech/vinu). Android 8 or newer. Google Play is coming soon.
+- **Download:** get the latest APK from [Releases](https://github.com/yemcube/listenfor/releases/latest) or from [yemcube.tech/vinu](https://yemcube.tech/vinu). Android 8 or newer. Google Play is coming soon.
 - **Help:** ask in the [Vinu help group on Telegram](https://yemcube.tech/vinu/telegram).
 
 ## What's in here
