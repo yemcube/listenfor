@@ -1,0 +1,51 @@
+merged release-style, hidden: 29.86 CPU s in 180.0 s = 597 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  busiest threads (CPU s over the window):
+      26.64  DefaultDispatch
+       1.76  Room_motion
+       1.17  HeapTaskDaemon
+       0.26  ittyl.listenfor
+       0.03  DefaultExecutor
+merged release-style, listening screen showing: 71.65 CPU s in 180.0 s = 1433 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  busiest threads (CPU s over the window):
+      30.08  RenderThread
+      28.37  DefaultDispatch
+       9.82  ittyl.listenfor
+       1.67  Room_motion
+       1.27  binder:4127_5
+       0.50  HeapTaskDaemon
+       0.02  DefaultExecutor
+0.6.0 release-style, hidden, same session: 47.57 CPU s in 180.0 s = 951 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  busiest threads (CPU s over the window):
+      35.47  DefaultDispatch
+      10.00  HeapTaskDaemon
+       1.79  Room_motion
+       0.24  ittyl.listenfor
+       0.09  ReferenceQueueD
+       0.03  DefaultExecutor
+       0.02  FinalizerDaemon
+merged release-style, hidden, second run: 28.99 CPU s in 180.0 s = 580 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  busiest threads (CPU s over the window):
+      25.96  DefaultDispatch
+       1.72  Room_motion
+       0.97  HeapTaskDaemon
+       0.29  ittyl.listenfor
+       0.03  DefaultExecutor
+0.6.0 release-style, listening screen showing: 126.59 CPU s in 180.0 s = 2531 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  busiest threads (CPU s over the window):
+      58.57  RenderThread
+      39.53  DefaultDispatch
+      11.25  ittyl.listenfor
+       5.17  hwuiTask0
+       5.15  hwuiTask1
+       4.39  HeapTaskDaemon
+       1.57  Room_motion
+       1.03  binder:5199_4
+0.6.0 release-style, hidden, same session, second run: 46.43 CPU s in 180.0 s = 928 CPU s per listening hour (service foreground: 1, audio 1.00x real time)
+  busiest threads (CPU s over the window):
+      34.82  DefaultDispatch
+       9.63  HeapTaskDaemon
+       1.64  Room_motion
+       0.25  ittyl.listenfor
+       0.09  ReferenceQueueD
+       0.03  DefaultExecutor
+       0.02  FinalizerDaemon

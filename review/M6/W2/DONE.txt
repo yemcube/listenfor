@@ -1,0 +1,2 @@
+W2 done 2026-12-10, third review round
+See STATUS.md. Listening screen is smooth again; its CPU is 1.85x hidden, over the 1.5x target.

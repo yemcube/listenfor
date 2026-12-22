@@ -4,6 +4,7 @@ import java.io.Closeable
 import listenfor.v51.DoorEvents
 import listenfor.v51.RoomThreshold
 import listenfor.v51.Tier
+import listenfor.v51.severity
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -88,6 +89,10 @@ internal class DoorListening(private val app: ListenFor, private val route: () -
             visit = DoorEvents(app.doors.window)
             peaks.clear()
         }
+        if (answers != app.listening.answers) {
+            answers = app.listening.answers
+            visit.answered()
+        }
         val cells = List(n / 160) { movement.removeFirstOrNull() }
         val old = samples
         samples += n
@@ -119,6 +124,8 @@ internal class DoorListening(private val app: ListenFor, private val route: () -
             if (oldBell != null) raw = oldBell.raw
             val idx = ((end - origin - 512) / 160 - first).toInt()
             val scores = FloatArray(names.size)
+            val singles = FloatArray(names.size)
+            val lone = BooleanArray(names.size)
             val hard = DoubleArray(names.size) { 1.0 }
             val soft = DoubleArray(names.size) { 1.0 }
             var winner = -1
@@ -127,6 +134,7 @@ internal class DoorListening(private val app: ListenFor, private val route: () -
                 val p = bank[name]
                 if (p != null) {
                     scores[i] = output[name]?.scores?.getOrNull(idx)?.toFloat() ?: 0f
+                    singles[i] = output[name]?.singles?.getOrNull(idx)?.toFloat() ?: 0f
                     val offset = offsets.getValue(name)
                     hard[i] =
                         ((before[name] ?: p.profile.threshold) + offset).coerceIn(
@@ -142,29 +150,49 @@ internal class DoorListening(private val app: ListenFor, private val route: () -
                 }
                 peaks[name] = maxOf(peaks[name] ?: 0f, scores[i])
                 if (name in app.profiles.disabled.value) continue
+                val pairs = p?.profile?.model == "wave-head"
                 val severity =
                     when {
                         name == "Doorbell" &&
                             oldBell?.heard?.any { it.name == name && it.fire } == true -> 2
                         p == null -> 0
-                        scores[i] >= hard[i] -> 2
-                        low && scores[i] >= soft[i] -> 1
-                        else -> 0
+                        else ->
+                            severity(
+                                scores[i].toDouble(),
+                                singles[i].toDouble(),
+                                soft[i],
+                                hard[i],
+                                pairs,
+                                low,
+                            )
                     }
+                // Only a lone impact ticks on a route that pairs.
+                lone[i] = pairs && severity == 1
+                // At equal strength a bell goes first, so that a knock visit cannot hide it.
+                val ringing = p?.profile?.kind == "tonal" || p == null && name == "Doorbell"
+                val rank = if (severity == 0) 0 else 2 * severity + if (ringing) 1 else 0
                 if (
-                    severity > strongest ||
-                        (severity > 0 && severity == strongest && p?.profile?.references != null)
+                    rank > strongest ||
+                        (rank > 0 && rank == strongest && p?.profile?.references != null)
                 ) {
                     winner = i
-                    strongest = severity
+                    strongest = rank
                 }
             }
-            val tier = if (winner >= 0) visit.cross(end, strongest == 2) else null
+            val tier = if (winner >= 0) visit.cross(end, strongest >= 4, bell = strongest % 2 == 1) else null
             if (tier != null || oldBell != null) {
                 val heard =
                     if (tier == null) emptyList()
                     else
-                        listOf(Detection(names[winner], scores[winner], true, tier == Tier.HeadsUp))
+                        listOf(
+                            Detection(
+                                names[winner],
+                                if (lone[winner]) singles[winner] else scores[winner],
+                                true,
+                                tier == Tier.HeadsUp,
+                                lone[winner],
+                            )
+                        )
                 emit(
                     Decision(
                         end,
@@ -184,6 +212,7 @@ internal class DoorListening(private val app: ListenFor, private val route: () -
     }
 
     private var bellLine = .9
+    private var answers = app.listening.answers
 
     override fun close() {
         saveRooms()

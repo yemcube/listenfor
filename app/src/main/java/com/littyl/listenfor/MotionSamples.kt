@@ -31,6 +31,7 @@ internal class MotionSamples(context: Context) : SensorEventListener, AutoClosea
     override fun onSensorChanged(event: SensorEvent) {
         val bin = (event.timestamp - epoch) / 10_000_000L
         if (bin < next) return
+        if (event.timestamp in Haptics.shakingFrom..Haptics.shakingUntil) return
         var sum = 0f
         for (i in 0..2) {
             var v = event.values[i]

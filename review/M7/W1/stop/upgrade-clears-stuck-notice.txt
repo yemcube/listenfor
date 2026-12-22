@@ -1,0 +1,6 @@
+old build, stop 1: service=False notifications=[]
+old build, stop 2: service=False notifications=[(101, 'Listening', 1797001724776, 'ONGOING_EVENT|ONLY_ALERT_ONCE')]
+stuck on the old build: True
+update to the fixed build: Success
+after the update, not opened: notifications []
+after opening the app: notifications []

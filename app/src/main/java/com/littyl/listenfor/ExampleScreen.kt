@@ -109,9 +109,9 @@ internal fun Example(
                     end = found.end.toFloat() / maxOf(1, size)
                     bars = found.bars
                     quality = found.quality
-                    view.performHapticFeedback(
-                        (if (quality == SampleQuality.Good) Touch.Confirm else Touch.Reject)
-                            .pattern()
+                    Haptics.play(
+                        view,
+                        if (quality == SampleQuality.Good) Haptic.Captured else Haptic.Error,
                     )
                     if (solo && quality == SampleQuality.Good) play()
                 } catch (e: CancellationException) {
@@ -139,8 +139,10 @@ internal fun Example(
                     if (number == 3) app.profiles.commit(draft, name, knock)
                 }
                 review.delete()
+                Haptics.play(view, if (number == 3) Haptic.Success else Haptic.Accepted)
                 save()
             } catch (e: IOException) {
+                Haptics.play(view, Haptic.Error)
                 error = "Could not save. Check the examples and free space, then try again."
             } finally {
                 saving = false
@@ -166,7 +168,6 @@ internal fun Example(
                         else if (alone) "Yes, use example" else "Use example",
                         R.drawable.ic_check,
                         enabled = !saving,
-                        kind = Touch.Confirm,
                         click = ::accept,
                     )
                     Action(
@@ -287,6 +288,7 @@ internal fun ProfileActions(app: ListenFor, name: String) {
     var action by rememberSaveable(name) { mutableStateOf("") }
     var text by rememberSaveable(name) { mutableStateOf(name) }
     var error by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
     Row {
         Action("Rename", style = ButtonKind.Link, full = false) {
             action = "Rename"
@@ -320,11 +322,17 @@ internal fun ProfileActions(app: ListenFor, name: String) {
             confirmButton = {
                 TextButton(
                     onClick = {
-                        try {
-                            app.profiles.manage(name, if (action == "Rename") text.trim() else null)
-                            action = ""
-                        } catch (e: IOException) {
-                            error = e.localizedMessage ?: "Could not save the change."
+                        val replacement = if (action == "Rename") text.trim() else null
+                        // Renaming and forgetting rewrite files, so not on the main thread.
+                        scope.launch {
+                            try {
+                                withContext(Dispatchers.IO) {
+                                    app.profiles.manage(name, replacement)
+                                }
+                                action = ""
+                            } catch (e: IOException) {
+                                error = e.localizedMessage ?: "Could not save the change."
+                            }
                         }
                     }
                 ) {

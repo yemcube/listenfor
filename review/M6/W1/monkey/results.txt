@@ -1,0 +1,6 @@
+debug seed=1 exit=0 events=50000 seconds=535 java_crashes=0 native_crashes=0 anrs=0 stalls=0 app_strictmode=0 leaks=0 reports=0 other_process_crashes=0
+debug seed=2 exit=0 events=50000 seconds=450 java_crashes=0 native_crashes=0 anrs=0 stalls=0 app_strictmode=0 leaks=0 reports=0 other_process_crashes=0
+debug seed=3 exit=0 events=50000 seconds=438 java_crashes=0 native_crashes=0 anrs=0 stalls=0 app_strictmode=0 leaks=0 reports=0 other_process_crashes=0
+bench seed=5 exit=0 events=50000 seconds=376 java_crashes=0 native_crashes=0 anrs=0 stalls=0 app_strictmode=0 leaks=0 reports=0 other_process_crashes=1
+      1     com.android.systemui:screenshot
+bench seed=6 exit=0 events=50000 seconds=381 java_crashes=0 native_crashes=0 anrs=0 stalls=0 app_strictmode=0 leaks=0 reports=0 other_process_crashes=0

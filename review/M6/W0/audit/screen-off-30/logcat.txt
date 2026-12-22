@@ -1,0 +1,17 @@
+--------- beginning of main
+         1796898377.526 11538 11566 I ListenForEvent: Knock sample=156352 elapsedMs=9837 decisionMs=9772 confidence=0.99879915
+         1796898377.572 11538 11538 I ListenForAlert: posted Knock tier=alert fullScreen=false focus=true uptime=1184553
+         1796898395.567 11538 11538 I ListenForAlert: abandoned transient focus
+         1796898677.246 11538 11566 I ListenForEvent: Knock sample=4952672 elapsedMs=309557 decisionMs=309542 confidence=0.9993226
+         1796898677.272 11538 11538 I ListenForAlert: posted Knock tier=alert fullScreen=false focus=true uptime=1484253
+         1796898695.273 11538 11538 I ListenForAlert: abandoned transient focus
+         1796898977.149 11538 11566 I ListenForEvent: Knock sample=9751072 elapsedMs=609461 decisionMs=609442 confidence=0.9987036
+         1796898977.171 11538 11538 I ListenForAlert: posted Knock tier=alert fullScreen=false focus=true uptime=1784151
+         1796898995.173 11538 11538 I ListenForAlert: abandoned transient focus
+         1796899277.294 11538 11566 I ListenForEvent: Knock sample=14552992 elapsedMs=909606 decisionMs=909562 confidence=0.9992096
+         1796899277.327 11538 11538 I ListenForAlert: posted Knock tier=alert fullScreen=false focus=true uptime=2084308
+         1796899295.326 11538 11538 I ListenForAlert: abandoned transient focus
+         1796899877.887 11538 11566 I ListenForEvent: Knock sample=56692512 elapsedMs=1510199 decisionMs=3543282 confidence=0.99713004
+         1796899877.924 11538 11538 I ListenForAlert: posted Knock tier=heads-up fullScreen=false focus=false uptime=2684905
+         1796900177.881 11538 11566 I ListenForEvent: Knock sample=77410752 elapsedMs=1810192 decisionMs=4838172 confidence=0.99725556
+         1796900177.915 11538 11538 I ListenForAlert: posted Knock tier=heads-up fullScreen=false focus=false uptime=2984896

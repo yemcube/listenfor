@@ -1,5 +1,8 @@
 package com.littyl.listenfor
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
 import android.app.StatusBarManager
 import android.content.ComponentName
 import android.content.Intent
@@ -14,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
@@ -85,6 +89,88 @@ private fun Disclosure(
     }
 }
 
+/** The glow over other apps: the owner's choice, and Android's permission for it. */
+/** Clips from answers, missed sounds and checks. Taught sounds are removed on their own page. */
+@Composable
+private fun DeleteRecordings() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var asking by remember { mutableStateOf(false) }
+    var done by remember { mutableStateOf(false) }
+    Action("Delete saved recordings", style = ButtonKind.Link, full = false) { asking = true }
+    if (done) Label("Deleted.", 14, p.muted)
+    if (asking) {
+        val listening = SessionService.running
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Label("Delete saved recordings?", 20, bold = true) },
+            text = {
+                Label(
+                    if (listening) "Stop listening first."
+                    else
+                        "This removes clips from answered alerts, missed sounds and checks, and " +
+                            "what was learned from them. Sounds you taught stay; remove those " +
+                            "from their own page."
+                )
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(
+                    enabled = !listening,
+                    onClick = {
+                        asking = false
+                        scope.launch {
+                            withContext(Dispatchers.IO) {
+                                val app = context.engine
+                                app.profiles.forgetClips()
+                                listOf("room-checks", "self-tests", "field-test").forEach {
+                                    java.io.File(app.filesDir, it).deleteRecursively()
+                                }
+                                java.io.File(app.cacheDir, "field-exports").deleteRecursively()
+                            }
+                            done = true
+                        }
+                    },
+                ) {
+                    androidx.compose.material3.Text("Delete")
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { asking = false }) {
+                    androidx.compose.material3.Text("Keep")
+                }
+            },
+            containerColor = p.bg,
+        )
+    }
+}
+
+@Composable
+private fun GlowChoice() {
+    val context = LocalContext.current
+    val prefs = context.engine.preferences
+    val allowed by rememberOnResume(Access::overlay)
+    var wanted by remember { mutableStateOf(prefs.getBoolean(ORB, false)) }
+    val on = wanted && allowed
+    Choice(
+        "Glow over other apps",
+        when {
+            on -> "On. A light in the corner of your film while listening."
+            wanted -> "Not allowed yet. Tap, then allow “Display over other apps”."
+            else -> "Off. A soft light in the corner when someone’s at the door."
+        },
+        on,
+        true,
+    ) {
+        wanted = !on
+        prefs.edit().putBoolean(ORB, wanted).apply()
+        if (wanted && !allowed) Access.open(context, Access.overlaySettings(context))
+    }
+    if (allowed)
+        Action("Show me", R.drawable.ic_play, ButtonKind.Link, full = false) {
+            context.engine.orb.preview()
+        }
+}
+
 @Composable
 fun SettingsScreen(
     strong: Boolean,
@@ -125,6 +211,7 @@ fun SettingsScreen(
                 heads = !heads
                 prefs.edit().putBoolean("heads-up", heads).apply()
             }
+            GlowChoice()
             Gap(16)
             Label("Alert strength", bold = true)
             Gap(8)
@@ -160,6 +247,17 @@ fun SettingsScreen(
             Gap(8)
             Action("Preview an alert", R.drawable.ic_play, ButtonKind.Secondary, click = preview)
         }
+        Column(Modifier.entrance()) {
+            Group("Feel")
+            Gap(8)
+            var haptics by remember { mutableStateOf(Haptics.enabled(context)) }
+            val view = LocalView.current
+            Choice("Haptics", "Gentle taps as you use the app.", haptics, true) {
+                haptics = !haptics
+                Haptics.setEnabled(context, haptics)
+                if (haptics) Haptics.play(view, Haptic.Success)
+            }
+        }
         Action(
             "Field test",
             R.drawable.ic_mic,
@@ -180,7 +278,7 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Glyph(soundIcon(name), p.muted)
+                    FactIcon(soundIcon(name), on)
                     Label(name, bold = true, mod = Modifier.weight(1f))
                     Box(
                         Modifier.size(48.dp, 32.dp)
@@ -225,20 +323,23 @@ fun SettingsScreen(
             Gap(16)
             Label("The microphone uses battery until you stop listening.", color = p.muted)
             Gap(8)
-            Disclosure("Background listening help") {
-                Label(
-                    "In Android Settings, open Apps, then Listen For. Under battery usage, allow background activity. The wording varies by phone.",
-                    color = p.muted,
-                )
+            val allowed by rememberOnResume(Access::battery)
+            Disclosure("Background listening help", if (allowed) "Allowed" else "Not set") {
+                val guide = remember { makerGuide(Build.MANUFACTURER) }
+                Label("On ${guide.maker}:", color = p.muted)
+                guide.steps.forEachIndexed { i, step -> Label("${i + 1}. $step", color = p.muted) }
+                Action("Open settings", R.drawable.ic_settings, ButtonKind.Link, full = false) {
+                    Access.open(context, Access.appDetails(context))
+                }
             }
         }
         Column(Modifier.entrance()) {
             Group("Privacy")
             Gap(16)
-            Label(
-                "Sound is checked on this phone. You choose when to share a recording or diagnostics. No account or internet needed.",
-                color = p.muted,
-            )
+            Label(OFFLINE_TITLE + ". " + OFFLINE_LINE, color = p.muted)
+            Gap(8)
+            Label(KEPT_LINE, color = p.muted)
+            DeleteRecordings()
             Gap(8)
             Label("Free and open source.", 14, p.muted)
             val version = "Version ${BuildConfig.VERSION_NAME}"
@@ -311,7 +412,7 @@ fun SettingsScreen(
                             .getSystemService(StatusBarManager::class.java)
                             .requestAddTileService(
                                 ComponentName(context, ListenTile::class.java),
-                                "Listen For",
+                                "Vinu",
                                 PlatformIcon.createWithResource(context, R.drawable.mark),
                                 context.mainExecutor,
                             ) {}
@@ -392,7 +493,7 @@ fun Masks(back: () -> Unit) {
                     Glyph(R.drawable.mark, Color.White, 32)
                 }
                 Column {
-                    Label("Listen For", bold = true)
+                    Label("Vinu", bold = true)
                     Label("48 dp · Launcher size", 14, p.muted)
                 }
             }

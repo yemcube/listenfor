@@ -1,0 +1,88 @@
+37	1 Home Stop button	+5s	PASS	
+37	1 Home Stop button	+65s	PASS	
+37	1 Home Stop button	home	PASS	
+37	2 notification Stop	+5s	PASS	
+37	2 notification Stop	+65s	PASS	
+37	2 notification Stop	home	PASS	
+37	3 Quick Settings tile	+5s	PASS	
+37	3 Quick Settings tile	+65s	PASS	
+37	3 Quick Settings tile	home	PASS	
+37	4a stop while the glow and alert show	glow was showing	PASS	overlay windows=2
+37	4a stop while the glow and alert show	+5s	PASS	
+37	4a stop while the glow and alert show	+65s	PASS	
+37	4a stop while the glow and alert show	home	PASS	
+37	4b False alert on the pill, then stop	glow was showing	PASS	overlay windows=2
+37	4b False alert on the pill, then stop	answer took the alert down	PASS	
+37	4b False alert on the pill, then stop	+5s	PASS	
+37	4b False alert on the pill, then stop	+65s	PASS	
+37	4b False alert on the pill, then stop	home	PASS	
+37	4c Done (same button as Resume), then stop	answer took the alert down	PASS	
+37	4c Done (same button as Resume), then stop	+5s	PASS	
+37	4c Done (same button as Resume), then stop	+65s	PASS	
+37	4c Done (same button as Resume), then stop	home	PASS	
+37	4d False alert in the shade, then stop	answer took the alert down	PASS	
+37	4d False alert in the shade, then stop	+5s	PASS	
+37	4d False alert in the shade, then stop	+65s	PASS	
+37	4d False alert in the shade, then stop	home	PASS	
+37	4e swiped away, then stop	answer took the alert down	PASS	
+37	4e swiped away, then stop	+5s	PASS	
+37	4e swiped away, then stop	+65s	PASS	
+37	4e swiped away, then stop	home	PASS	
+37	7a screen off, tile	+5s	PASS	
+37	7a screen off, tile	+65s	PASS	
+37	7a screen off, tile	home	PASS	
+37	7b after screen off, notification Stop	+5s	PASS	
+37	7b after screen off, notification Stop	+65s	PASS	
+37	7b after screen off, notification Stop	home	PASS	
+37	8 swiped from recents	still listening	PASS	listening=True task_gone=True
+37	8 swiped from recents, then notification Stop	+5s	PASS	
+37	8 swiped from recents, then notification Stop	+65s	PASS	
+37	8 swiped from recents, then notification Stop	home	PASS	
+37	5a stop during Hearing check	+5s	PASS	
+37	5a stop during Hearing check	+65s	PASS	
+37	5a stop during Hearing check	home	PASS	
+37	5d Try it, tile	+5s	PASS	
+37	5d Try it, tile	+65s	PASS	
+37	5e Try it, notification Stop	+5s	PASS	
+37	5e Try it, notification Stop	+65s	PASS	
+37	5b Room check, Stop and keep	+5s	PASS	
+37	5b Room check, Stop and keep	+65s	PASS	
+37	5b Room check, Stop and keep	home	PASS	
+37	5c Room check, notification Stop	+5s	PASS	
+37	5c Room check, notification Stop	+65s	PASS	
+37	5c Room check, notification Stop	home	PASS	
+37	10 start, stop, start	one notification, timer from 0	PASS	count=1 age=2.4s
+37	10 stop after a restart	+5s	PASS	
+37	10 stop after a restart	+65s	PASS	
+37	10 stop after a restart	home	PASS	
+37	9a 30 fast toggles, button	no crash	PASS	captures=30
+37	9a 30 fast toggles, button	+5s	PASS	
+37	9a 30 fast toggles, button	+65s	PASS	
+37	9a 30 fast toggles, button	home	PASS	
+37	11 mic revoked	no stale notification +5	PASS	notes=[(103, 'Listening stopped')] service=False
+37	11 mic revoked	no stale notification +60	PASS	notes=[(103, 'Listening stopped')] service=False
+37	11 mic revoked	problem notice	PASS	notes=[(103, 'Listening stopped')]
+37	11 mic revoked	home	PASS	
+37	9b 30 fast toggles, tile	no crash	PASS	captures=30
+37	9b 30 fast toggles, tile	toggles reached the app	PASS	captures=30 of 30
+37	9b 30 fast toggles, tile	+5s	PASS	
+37	9b 30 fast toggles, tile	+65s	PASS	
+37	9b 30 fast toggles, tile	home	PASS	
+37	6 self-test time limit	recording	PASS	['Recording self-test']
+37	6 self-test time limit	still recording after 19 min	PASS	
+37	6 self-test time limit	+5s	PASS	
+37	6 self-test time limit	+65s	PASS	
+37	6 self-test time limit	home	PASS	
+29	0 stop while paused (mic held by another app)	was paused	PASS	['Not hearing: mic in use']
+29	0 stop while paused (mic held by another app)	+5s	PASS	
+29	0 stop while paused (mic held by another app)	+65s	PASS	
+29	0 stop while paused (mic held by another app)	home	PASS	
+29	1 Home Stop button	+5s	PASS	
+29	1 Home Stop button	+65s	PASS	
+29	1 Home Stop button	home	PASS	
+29	3 Quick Settings tile	+5s	PASS	
+29	3 Quick Settings tile	+65s	PASS	
+29	3 Quick Settings tile	home	PASS	
+29	2 notification Stop	+5s	PASS	
+29	2 notification Stop	+65s	PASS	
+29	2 notification Stop	home	PASS	

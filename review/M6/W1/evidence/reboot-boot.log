@@ -1,0 +1,2 @@
+12-10 15:25:46.837  3031  3031 W ListenForHealth: session missing, noticed by boot rebooted=true
+12-10 15:25:46.841  3031  3031 W ListenForHealth: stopped without the owner: Restarted

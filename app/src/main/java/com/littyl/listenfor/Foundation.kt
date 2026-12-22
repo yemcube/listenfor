@@ -1,7 +1,10 @@
 package com.littyl.listenfor
 
+import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.os.Bundle
+import android.os.StrictMode
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -49,6 +52,9 @@ interface AlertPresenter {
     fun present(event: SoundEvent)
 
     fun dismiss()
+
+    /** The owner answered the alert, so its visit is over and the next sound alerts afresh. */
+    fun answer()
 }
 
 enum class SampleQuality {
@@ -152,11 +158,23 @@ class ListenFor : Application() {
         get() = listening
 
     val presenter by lazy { AndroidAlerts(this) }
+    internal val orb by lazy { Orb(this) }
     internal val recorder by lazy { PrivateRecorder(this) }
     val history: HistoryRepository by lazy { LocalHistory(this) }
     internal val doors by lazy { DoorProfiles(this) }
     internal val profiles by lazy { Profiles(this) }
     val preferences by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
+
+    /** True while setup's Try it is on screen. */
+    @Volatile internal var rehearsing = false
+
+    // SharedPreferences holds listeners weakly, so this reference keeps it alive.
+    private val strengthChanged =
+        android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == "strong") reliability.refresh()
+        }
+
+    internal val reliability by lazy { Reliability(this) }
 
     private val answering = Mutex()
 
@@ -183,18 +201,74 @@ class ListenFor : Application() {
     fun simulateKnock() =
         presenter.present(SoundEvent("Knock", 3, id = "preview-" + UUID.randomUUID()))
 
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        listening.trimMemory()
+    }
+
+    /**
+     * Small local files that the first frame needs. Reading them here, once, is deliberate, so that
+     * StrictMode reports every other use of the disk on the main thread.
+     */
+    private fun readStartupState() {
+        // Writes too: recovering a room check that a crash interrupted finishes its files.
+        val policy = StrictMode.allowThreadDiskWrites()
+        try {
+            preferences.all
+            reliability.wanted
+            rooms
+            field
+            selfTest
+        } finally {
+            StrictMode.setThreadPolicy(policy)
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
+        Crashes.install(this)
+        if (BuildConfig.DEBUG) strictMode()
+        readStartupState()
         channels(this)
+        reliability.channels()
+        reliability.observe()
+        AnrWatchdog(this).start()
+        registerActivityLifecycleCallbacks(
+            object : ActivityLifecycleCallbacks {
+                override fun onActivityStarted(activity: Activity) {
+                    if (activity is MainActivity) reliability.verify("app")
+                }
+
+                // The owner may be coming back from a system settings screen.
+                override fun onActivityResumed(activity: Activity) = reliability.refresh()
+
+                override fun onActivityCreated(activity: Activity, state: Bundle?) {}
+
+                override fun onActivityPaused(activity: Activity) {}
+
+                override fun onActivityStopped(activity: Activity) {}
+
+                override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) {}
+
+                override fun onActivityDestroyed(activity: Activity) {}
+            }
+        )
+        preferences.registerOnSharedPreferenceChangeListener(strengthChanged)
         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
             profiles.revision.collect {
                 runCatching { doors.refresh() }
                     .onFailure { android.util.Log.e("DoorProfiles", "Profile update failed", it) }
+                reliability.refresh()
             }
         }
         scope.launch {
             source.events.collect {
                 val session = listening.session.value ?: return@collect
+                // Setup's Try it: show what an alert is like without it counting as a visit.
+                if (rehearsing) {
+                    if (!it.update) presenter.rehearse(it)
+                    return@collect
+                }
                 if (!it.update) {
                     try {
                         history.insert(
@@ -210,12 +284,20 @@ class ListenFor : Application() {
                         )
                     } catch (_: java.io.IOException) {
                         listening.fail("Could not save alert history.")
+                        reliability.refresh()
                     }
                 }
                 if (listening.session.value == session) presenter.present(it)
             }
         }
     }
+}
+
+private fun strictMode() {
+    StrictMode.setThreadPolicy(
+        StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog().build()
+    )
+    StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().detectAll().penaltyLog().build())
 }
 
 val Context.engine

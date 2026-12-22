@@ -6,6 +6,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import listenfor.v51.DoorEvents
 import listenfor.v51.Tier
+import listenfor.v51.severity
 import org.json.*
 
 /** Re-score the recorded 16 kHz input on its original continuous capture clock. */
@@ -17,6 +18,7 @@ internal fun scoreSpot(app: ListenFor, dir: File, apply: Boolean): JSONObject {
     val bank = app.doors.current.filterKeys { app.profiles.soundId(it) in selected }
     val detector = listenfor.v51.Detector(bank.mapValues { it.value.profile }, app.doors.layers)
     val scores = bank.mapValues { mutableListOf<Double>() }
+    val singles = bank.mapValues { mutableListOf<Double>() }
     val sensor = File(dir, "sensors.csv").takeIf { it.isFile }?.bufferedReader()
     try {
         sensor?.readLine()
@@ -36,7 +38,10 @@ internal fun scoreSpot(app: ListenFor, dir: File, apply: Boolean): JSONObject {
                         DoubleArray(rows.size) { rows[it]?.getOrNull(1)?.toDoubleOrNull() ?: 0.0 },
                         BooleanArray(rows.size) { rows[it]?.getOrNull(2) == "1" },
                     )
-                for ((name, v) in out) scores.getValue(name).addAll(v.scores.toList())
+                for ((name, v) in out) {
+                    scores.getValue(name).addAll(v.scores.toList())
+                    singles.getValue(name).addAll(v.singles.toList())
+                }
             }
         }
     } finally {
@@ -76,16 +81,20 @@ internal fun scoreSpot(app: ListenFor, dir: File, apply: Boolean): JSONObject {
                 prompts[it].getString("kind") in setOf("silence", "confuser_near", "confuser_far")
             }
         fun replay(soft: Double, hard: Double): List<String> {
-            val visit = DoorEvents(app.doors.window)
+            val own = singles.getValue(name)
+            val pairs = p.profile.model == "wave-head"
+            // Each prompt is its own visit: they follow each other faster than real callers do.
+            val visits = spans.map { DoorEvents(app.doors.window) }
             val heard = MutableList(prompts.size) { "Quiet" }
             values.forEachIndexed { i, v ->
-                if (v >= soft) {
+                val level = severity(v, own[i], soft, hard, pairs, true)
+                if (level > 0) {
                     val end = 512L + i * 160L
-                    val tier = visit.cross(end, v >= hard)
-                    if (tier != null)
-                        for ((idx, r) in spans.withIndex()) if (end in r && heard[idx] != "Alert") {
+                    for ((idx, r) in spans.withIndex()) if (end in r) {
+                        val tier = visits[idx].cross(end, level == 2, p.profile.kind == "tonal")
+                        if (tier != null && heard[idx] != "Alert")
                             heard[idx] = if (tier == Tier.Alert) "Alert" else "Heads-up"
-                        }
+                    }
                 }
             }
             return heard

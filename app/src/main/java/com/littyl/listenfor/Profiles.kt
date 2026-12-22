@@ -8,6 +8,8 @@ import java.nio.ByteOrder
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
@@ -68,6 +70,12 @@ internal class Profiles(
     val revision = MutableStateFlow(0L)
     private val all = MutableStateFlow(detectableSounds + entries.map { it.name })
     val names = all.asStateFlow()
+
+    // One at a time and in order, so two quick taps on a switch land as the second one says.
+    private val writer = Dispatchers.IO.limitedParallelism(1)
+
+    /** Run a change that writes files away from the main thread. */
+    suspend fun <T> write(change: Profiles.() -> T): T = withContext(writer) { change() }
 
     private fun disabledNames() =
         (detectableSounds.filter { it in prefs.getStringSet("off", emptySet()).orEmpty() } +
@@ -374,6 +382,17 @@ internal class Profiles(
         val keep = (e.wrong + filename).takeLast(5)
         publish(entries.map { if (it == e) e.copy(wrong = keep) else it })
         (e.wrong - keep.toSet()).forEach { File(dir, it).delete() }
+    }
+
+    /** Delete every clip kept from answers, missed sounds and checks. Taught sounds stay. */
+    @Synchronized
+    fun forgetClips() {
+        positives.deleteRecursively()
+        File(context.filesDir, "negative-examples").deleteRecursively()
+        entries.forEach { e -> e.wrong.forEach { File(File(root, e.folder), it).delete() } }
+        if (entries.any { it.wrong.isNotEmpty() })
+            publish(entries.map { it.copy(wrong = emptyList()) })
+        revision.value++
     }
 
     @Synchronized

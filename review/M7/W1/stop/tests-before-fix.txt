@@ -1,0 +1,55 @@
+== stoptest-before.log
+
+com.littyl.listenfor.StopTest:
+Process crashed while executing stoppingBeforeTheServiceHasStartedDoesNotCrash(com.littyl.listenfor.StopTest):
+android.app.RemoteServiceException$ForegroundServiceDidNotStartInTimeException: Context.startForegroundService() did not then call Service.startForeground(): ServiceRecord{f46bb4 u0 com.littyl.listenfor/.SessionService c:com.littyl.listenfor}
+INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0
+== before-aStuckNotificationIsClearedWhenTheAppLooks.log
+
+com.littyl.listenfor.StopTest:
+Error in aStuckNotificationIsClearedWhenTheAppLooks(com.littyl.listenfor.StopTest):
+java.lang.AssertionError: verify expected:<[]> but was:<[101 Listening]>
+
+
+Time: 0.769
+There was 1 failure:
+1) aStuckNotificationIsClearedWhenTheAppLooks(com.littyl.listenfor.StopTest)
+java.lang.AssertionError: verify expected:<[]> but was:<[101 Listening]>
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+== before-noStopLeavesTheListeningNotification.log
+
+com.littyl.listenfor.StopTest:
+Error in noStopLeavesTheListeningNotification(com.littyl.listenfor.StopTest):
+java.lang.AssertionError: stop 1 expected:<[]> but was:<[101 Listening]>
+
+
+Time: 3.318
+There was 1 failure:
+1) noStopLeavesTheListeningNotification(com.littyl.listenfor.StopTest)
+java.lang.AssertionError: stop 1 expected:<[]> but was:<[101 Listening]>
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+== before-theNotificationsOwnStopLeavesNothing.log
+
+com.littyl.listenfor.StopTest:
+Error in theNotificationsOwnStopLeavesNothing(com.littyl.listenfor.StopTest):
+java.lang.AssertionError: notification stop 3 expected:<[]> but was:<[101 Listening]>
+
+
+Time: 4.761
+There was 1 failure:
+1) theNotificationsOwnStopLeavesNothing(com.littyl.listenfor.StopTest)
+java.lang.AssertionError: notification stop 3 expected:<[]> but was:<[101 Listening]>
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+

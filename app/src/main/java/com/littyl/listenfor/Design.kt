@@ -9,6 +9,7 @@ import androidx.compose.ui.*
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
@@ -59,6 +60,10 @@ val p: Paper
     @Composable get() = PaperTheme.current
 val largeType: Boolean
     @Composable get() = LocalDensity.current.fontScale >= 1.6f
+/** True on short screens (landscape, split screen), where headlines and pictures give way. */
+internal val compactHeight: Boolean
+    @Composable get() = LocalConfiguration.current.screenHeightDp < 560
+
 val Display = FontFamily(Font(R.font.instrument_serif))
 val Sans = FontFamily(Font(R.font.dm_sans))
 val corner = RoundedCornerShape(16.dp)
@@ -85,7 +90,7 @@ fun Label(
                 fontFamily = if (serif) Display else Sans,
                 fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
                 fontSize = type(size.toFloat()),
-                lineHeight = type(size * if (serif) 1.04f else 1.36f),
+                lineHeight = type(size * if (serif) 1.08f else 1.4f),
                 platformStyle = PlatformTextStyle(includeFontPadding = false),
                 lineHeightStyle =
                     LineHeightStyle(
@@ -105,14 +110,24 @@ fun Glyph(id: Int, tint: Color = p.fg, size: Int = 23, desc: String? = null) {
 }
 
 @Composable
-fun Title(s: String, subtitle: String = "", size: Int = 48, titleKey: String? = null) {
+fun Title(
+    s: String,
+    subtitle: String = "",
+    size: Int = 48,
+    titleKey: String? = null,
+    under: (@Composable () -> Unit)? = null,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Label(
-            s,
-            if (largeType && size > 48) 45 else size,
-            serif = true,
-            mod = Modifier.sharedTitle(titleKey).semantics { heading() },
-        )
+        // As wide as the headline, so what sits under it matches the words.
+        Column(if (under != null) Modifier.width(IntrinsicSize.Max) else Modifier) {
+            Label(
+                s,
+                if (compactHeight) minOf(size, 32) else if (largeType && size > 48) 45 else size,
+                serif = true,
+                mod = Modifier.sharedTitle(titleKey).semantics { heading() },
+            )
+            under?.invoke()
+        }
         if (subtitle.isNotEmpty()) Label(subtitle, color = p.muted)
     }
 }

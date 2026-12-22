@@ -1,0 +1,40 @@
+== listening, app in the background
+  pid=5806 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (You can lock the phone and put it face-down)
+  knock injected consumed=yes alerts_posted=1
+== process killed (kill -9)
+  pid=6075 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected consumed=yes alerts_posted=1
+== call ringing, then ended
+ during:
+  pid=6187 foreground_service=1 recording=no
+  notification android.title=String (Paused during a call)
+  notification android.text=String (Listening resumes when the call ends.)
+ after:
+  pid=6187 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected consumed=yes alerts_posted=1
+== screen off and deep Doze forced
+  pid=6433 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected consumed=yes alerts_posted=1
+== microphone permission revoked
+  pid=6775 foreground_service=0 recording=no
+  notification android.title=String (Listening stopped)
+  notification android.text=String (Microphone access is off. Tap to allow it.)
+  on screen: Listen For|Use dark theme|Not ready yet.|Fix this and you’re set.|Needs attention|Microphone is off|Listen For can’t hear your door without it.|Allow microphone|Listening stopped|
+== reboot
+  pid=4524 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected consumed=yes alerts_posted=1
+== crashes
+2026-12-10T21:47:51.996Z service recreated by Android
+2026-12-10T21:48:50.887Z capture Call CaptureException: A call or communication app is using audio.
+2026-12-10T21:50:23.460Z stopped Permission
+  crash reports: 0

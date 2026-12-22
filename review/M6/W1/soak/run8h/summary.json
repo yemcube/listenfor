@@ -1,0 +1,147 @@
+{
+  "pss_mb_per_hour_after_10_min": 0.51,
+  "void_trials": [],
+  "minutes": 480.01,
+  "targets": {
+    "injected": 48,
+    "alert": 48,
+    "heads_up": 0,
+    "missed": 0
+  },
+  "by_sound": {
+    "knock.wav": {
+      "injected": 24,
+      "alert": 24,
+      "heads_up": 0,
+      "missed": 0
+    },
+    "chime.wav": {
+      "injected": 24,
+      "alert": 24,
+      "heads_up": 0,
+      "missed": 0
+    }
+  },
+  "by_level_db": {
+    "0": {
+      "injected": 12,
+      "alert": 12,
+      "heads_up": 0,
+      "missed": 0
+    },
+    "-10": {
+      "injected": 12,
+      "alert": 12,
+      "heads_up": 0,
+      "missed": 0
+    },
+    "-20": {
+      "injected": 12,
+      "alert": 12,
+      "heads_up": 0,
+      "missed": 0
+    },
+    "-30": {
+      "injected": 12,
+      "alert": 12,
+      "heads_up": 0,
+      "missed": 0
+    }
+  },
+  "by_phase": {
+    "chrome video": {
+      "injected": 6,
+      "alert": 6,
+      "heads_up": 0,
+      "missed": 0
+    },
+    "doze 1": {
+      "injected": 3,
+      "alert": 3,
+      "heads_up": 0,
+      "missed": 0
+    },
+    "doze 2": {
+      "injected": 3,
+      "alert": 3,
+      "heads_up": 0,
+      "missed": 0
+    },
+    "screen off": {
+      "injected": 36,
+      "alert": 36,
+      "heads_up": 0,
+      "missed": 0
+    }
+  },
+  "latency_s": {
+    "median": 0.7949999999999999,
+    "p90": 1.22,
+    "max": 1.84
+  },
+  "confusers": {
+    "injected": 48,
+    "alerted": 0,
+    "which": []
+  },
+  "process_restarts": 0,
+  "audio_pace": {
+    "median": 1.0,
+    "listening_restarted_by_this_script": [
+      {
+        "minute": 0.55,
+        "audio_x": 4.47,
+        "phase": "screen off"
+      },
+      {
+        "minute": 62.01,
+        "audio_x": 1.78,
+        "phase": "screen off"
+      },
+      {
+        "minute": 72.01,
+        "audio_x": 2.51,
+        "phase": "screen off"
+      },
+      {
+        "minute": 192.02,
+        "audio_x": 2.55,
+        "phase": "chrome video"
+      },
+      {
+        "minute": 195.02,
+        "audio_x": 3.43,
+        "phase": "chrome video"
+      },
+      {
+        "minute": 207.02,
+        "audio_x": 3.49,
+        "phase": "chrome video"
+      },
+      {
+        "minute": 350.01,
+        "audio_x": 1.62,
+        "phase": "doze 2"
+      }
+    ]
+  },
+  "samples_not_foreground": 0,
+  "java_crashes": 0,
+  "native_crashes": 0,
+  "anrs": 0,
+  "mic_reopens": 7,
+  "pss_mb": {
+    "first": 98.3,
+    "last": 97.9,
+    "max": 118.8,
+    "median": 97.2
+  },
+  "cpu_s_per_hour": {
+    "chrome video": 707,
+    "doze 1": 597,
+    "doze 2": 599,
+    "screen off": 611
+  },
+  "cpu_s_per_hour_all": 621,
+  "crash_files": []
+}

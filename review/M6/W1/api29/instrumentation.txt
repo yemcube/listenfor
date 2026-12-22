@@ -1,0 +1,21 @@
+# all tests on API 29 (final build)
+
+com.littyl.listenfor.ConformanceTest:..
+com.littyl.listenfor.FieldDiagnosticsTest:.
+com.littyl.listenfor.HealthCardTest:.......
+com.littyl.listenfor.MicProbe:
+com.littyl.listenfor.MicProbe:
+com.littyl.listenfor.NotificationTest:.
+com.littyl.listenfor.PersonalProfileTest:..
+com.littyl.listenfor.RecoveryDeviceTest:.........
+com.littyl.listenfor.SeatCaptureDeviceTest:...
+com.littyl.listenfor.SelfTestRecordingTest:.
+com.littyl.listenfor.SetupGrantedTest:......
+com.littyl.listenfor.SpotCalibrationTest:.
+listenfor.v51.DoorParityTest:..
+
+Time: 54.983
+
+OK (36 tests)
+
+

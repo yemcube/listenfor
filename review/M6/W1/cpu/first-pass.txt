@@ -1,0 +1,36 @@
+DISCARDED: the emulator microphone ran faster than real time during these runs. Use results.txt.
+base debug: 54.69 CPU s in 180.1 s = 1093 CPU s per listening hour (service foreground: 1)
+  busiest threads (CPU s over the window):
+      40.32  DefaultDispatch
+      10.41  HeapTaskDaemon
+       2.73  Room_motion
+       0.98  ittyl.listenfor
+       0.13  Jit_thread_pool
+       0.12  ReferenceQueueD
+       0.08  DefaultExecutor
+       0.03  FinalizerDaemon
+base bench: 56.16 CPU s in 180.0 s = 1123 CPU s per listening hour (service foreground: 1)
+  busiest threads (CPU s over the window):
+      42.70  DefaultDispatch
+      11.14  HeapTaskDaemon
+       2.01  Room_motion
+       0.27  ittyl.listenfor
+       0.11  ReferenceQueueD
+       0.03  FinalizerDaemon
+       0.03  DefaultExecutor
+new debug: 41.84 CPU s in 180.0 s = 837 CPU s per listening hour (service foreground: 1)
+  busiest threads (CPU s over the window):
+      36.72  DefaultDispatch
+       3.31  Room_motion
+       1.18  ittyl.listenfor
+       0.44  HeapTaskDaemon
+       0.16  Jit_thread_pool
+       0.10  DefaultExecutor
+       0.03  Profile_Saver
+new bench: 28.69 CPU s in 180.0 s = 574 CPU s per listening hour (service foreground: 1)
+  busiest threads (CPU s over the window):
+      26.72  DefaultDispatch
+       1.51  Room_motion
+       0.26  HeapTaskDaemon
+       0.25  ittyl.listenfor
+       0.03  DefaultExecutor

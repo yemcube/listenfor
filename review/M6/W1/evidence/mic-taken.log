@@ -1,0 +1,4 @@
+12-10 15:21:45.095  4919  4986 I ListenForMic: input held=MicTaken
+12-10 15:22:07.225  4919  4986 I ListenForMic: input held=null
+12-10 15:22:14.795  4919  4986 I ListenForEvent: Knock sample=2002272 elapsedMs=125279 decisionMs=125142 confidence=0.9992062
+12-10 15:22:14.816  4919  4919 I ListenForAlert: posted Knock tier=alert fullScreen=false focus=true uptime=323633

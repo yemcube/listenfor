@@ -1,0 +1,97 @@
+minute,sound,gain_db,phase,tier,latency_s,log
+0.7,knock.wav,0,screen off,alert,0.6,posted Knock tier=alert fullScreen=false focus=true uptime=1735308
+2.27,confuser_clap.wav,-10,screen off,none,,
+4.48,chime.wav,0,screen off,alert,0.99,posted Doorbell tier=alert fullScreen=false focus=true uptime=1960898
+6.01,confuser_slam.wav,-10,screen off,none,,
+8.2,knock.wav,-10,screen off,alert,0.58,posted Knock tier=alert fullScreen=false focus=true uptime=2185285
+10.18,confuser_clink.wav,0,screen off,none,,
+11.98,chime.wav,-10,screen off,alert,1.04,posted Doorbell tier=alert fullScreen=false focus=true uptime=2410946
+13.79,confuser_slam.wav,-10,screen off,none,,
+15.7,knock.wav,-20,screen off,alert,0.59,posted Knock tier=alert fullScreen=false focus=true uptime=2635299
+17.63,confuser_clap.wav,-20,screen off,none,,
+19.48,chime.wav,-20,screen off,alert,1.16,posted Doorbell tier=alert fullScreen=false focus=true uptime=2861059
+21.3,confuser_typing.wav,0,screen off,none,,
+23.2,knock.wav,-30,screen off,alert,0.57,posted Knock tier=alert fullScreen=false focus=true uptime=3085280
+25.11,confuser_clap.wav,-10,screen off,none,,
+26.98,chime.wav,-30,screen off,alert,1.03,posted Doorbell tier=alert fullScreen=false focus=true uptime=3310950
+28.44,confuser_clap.wav,-20,screen off,none,,
+30.7,knock.wav,0,screen off,alert,0.57,posted Knock tier=alert fullScreen=false focus=true uptime=3535297
+32.58,confuser_slam.wav,-20,screen off,none,,
+34.48,chime.wav,0,doze 1,alert,0.83,posted Doorbell tier=alert fullScreen=false focus=true uptime=3760753
+36.09,confuser_slam.wav,-20,doze 1,none,,
+38.2,knock.wav,-10,doze 1,alert,0.61,posted Knock tier=alert fullScreen=false focus=true uptime=3985347
+39.71,confuser_clink.wav,-10,doze 1,none,,
+41.98,chime.wav,-10,doze 1,alert,1.02,posted Doorbell tier=alert fullScreen=false focus=true uptime=4210945
+44.17,confuser_speech.wav,0,doze 1,none,,
+45.7,knock.wav,-20,screen off,alert,0.56,posted Knock tier=alert fullScreen=false focus=true uptime=4435294
+47.48,confuser_typing.wav,0,screen off,none,,
+49.48,chime.wav,-20,screen off,alert,1.27,posted Doorbell tier=alert fullScreen=false focus=true uptime=4661203
+51.53,confuser_music.wav,0,screen off,none,,
+53.2,knock.wav,-30,screen off,alert,0.59,posted Knock tier=alert fullScreen=false focus=true uptime=4885347
+55.03,confuser_speech.wav,-20,screen off,none,,
+56.98,chime.wav,-30,screen off,alert,1.02,posted Doorbell tier=alert fullScreen=false focus=true uptime=5110950
+58.54,confuser_typing.wav,-20,screen off,none,,
+60.7,knock.wav,0,screen off,alert,0.61,posted Knock tier=alert fullScreen=false focus=true uptime=5335334
+62.81,confuser_clap.wav,-20,screen off,none,,
+64.48,chime.wav,0,screen off,alert,0.85,posted Doorbell tier=alert fullScreen=false focus=true uptime=5560754
+66.22,confuser_typing.wav,-20,screen off,none,,
+68.2,knock.wav,-10,chrome video,alert,0.74,posted Knock tier=alert fullScreen=false focus=true uptime=5785502
+70.05,confuser_slam.wav,-20,chrome video,none,,
+71.98,chime.wav,-10,chrome video,alert,1.04,posted Doorbell tier=alert fullScreen=false focus=true uptime=6010970
+74.09,confuser_typing.wav,0,chrome video,none,,
+75.7,knock.wav,-20,chrome video,alert,0.68,posted Knock tier=alert fullScreen=false focus=true uptime=6235410
+77.44,confuser_speech.wav,-10,chrome video,none,,
+79.48,chime.wav,-20,chrome video,alert,1.31,posted Doorbell tier=alert fullScreen=false focus=true uptime=6461238
+81.6,confuser_speech.wav,-10,chrome video,none,,
+83.2,knock.wav,-30,chrome video,alert,0.67,posted Knock tier=alert fullScreen=false focus=true uptime=6685402
+85.11,confuser_clap.wav,-10,chrome video,none,,
+86.98,chime.wav,-30,chrome video,alert,1.08,posted Doorbell tier=alert fullScreen=false focus=true uptime=6911004
+88.61,confuser_slam.wav,-10,chrome video,none,,
+90.7,knock.wav,0,screen off,alert,0.62,posted Knock tier=alert fullScreen=false focus=true uptime=7135307
+92.71,confuser_music.wav,-20,screen off,none,,
+94.48,chime.wav,0,screen off,alert,1.0,posted Doorbell tier=alert fullScreen=false focus=true uptime=7360904
+96.63,confuser_typing.wav,-20,screen off,none,,
+98.2,knock.wav,-10,screen off,alert,0.58,posted Knock tier=alert fullScreen=false focus=true uptime=7585285
+99.96,confuser_slam.wav,-20,screen off,none,,
+101.99,chime.wav,-10,screen off,alert,1.04,posted Doorbell tier=alert fullScreen=false focus=true uptime=7810955
+103.83,confuser_clink.wav,-20,screen off,none,,
+105.7,knock.wav,-20,screen off,alert,0.65,posted Knock tier=alert fullScreen=false focus=true uptime=8035394
+107.84,confuser_music.wav,-10,screen off,none,,
+109.48,chime.wav,-20,screen off,alert,1.28,posted Doorbell tier=alert fullScreen=false focus=true uptime=8261208
+111.48,confuser_slam.wav,0,screen off,none,,
+113.2,knock.wav,-30,screen off,alert,0.63,posted Knock tier=alert fullScreen=false focus=true uptime=8485350
+114.95,confuser_speech.wav,-20,screen off,none,,
+116.98,chime.wav,-30,screen off,alert,1.03,posted Doorbell tier=alert fullScreen=false focus=true uptime=8710948
+118.9,confuser_typing.wav,0,screen off,none,,
+120.7,knock.wav,0,screen off,alert,0.62,posted Knock tier=alert fullScreen=false focus=true uptime=8935332
+122.32,confuser_clink.wav,0,screen off,none,,
+124.48,chime.wav,0,doze 2,alert,0.99,posted Doorbell tier=alert fullScreen=false focus=true uptime=9160908
+126.54,confuser_speech.wav,-20,doze 2,none,,
+128.2,knock.wav,-10,doze 2,alert,0.65,posted Knock tier=alert fullScreen=false focus=true uptime=9385350
+129.89,confuser_speech.wav,-10,doze 2,none,,
+131.98,chime.wav,-10,doze 2,alert,1.05,posted Doorbell tier=alert fullScreen=false focus=true uptime=9610953
+134.18,confuser_speech.wav,-10,doze 2,none,,
+135.7,knock.wav,-20,screen off,alert,0.64,posted Knock tier=alert fullScreen=false focus=true uptime=9835333
+137.56,confuser_music.wav,-20,screen off,none,,
+139.48,chime.wav,-20,screen off,alert,1.33,posted Doorbell tier=alert fullScreen=false focus=true uptime=10061207
+141.38,confuser_typing.wav,0,screen off,none,,
+143.2,knock.wav,-30,screen off,alert,0.61,posted Knock tier=alert fullScreen=false focus=true uptime=10285285
+145.01,confuser_typing.wav,-20,screen off,none,,
+146.98,chime.wav,-30,screen off,alert,1.27,posted Doorbell tier=alert fullScreen=false focus=true uptime=10511156
+149.07,confuser_speech.wav,-20,screen off,none,,
+150.7,knock.wav,0,screen off,alert,0.63,posted Knock tier=alert fullScreen=false focus=true uptime=10735304
+152.32,confuser_clap.wav,-10,screen off,none,,
+154.48,chime.wav,0,screen off,alert,1.03,posted Doorbell tier=alert fullScreen=false focus=true uptime=10960902
+156.62,confuser_speech.wav,-20,screen off,none,,
+158.2,knock.wav,-10,screen off,alert,0.61,posted Knock tier=alert fullScreen=false focus=true uptime=11185284
+159.86,confuser_speech.wav,-10,screen off,none,,
+161.98,chime.wav,-10,screen off,alert,1.08,posted Doorbell tier=alert fullScreen=false focus=true uptime=11410949
+163.83,confuser_music.wav,-10,screen off,none,,
+165.7,knock.wav,-20,screen off,alert,0.64,posted Knock tier=alert fullScreen=false focus=true uptime=11635303
+167.47,confuser_speech.wav,-20,screen off,none,,
+169.48,chime.wav,-20,screen off,alert,1.03,posted Doorbell tier=alert fullScreen=false focus=true uptime=11860907
+171.43,confuser_speech.wav,-10,screen off,none,,
+173.2,knock.wav,-30,screen off,alert,0.62,posted Knock tier=alert fullScreen=false focus=true uptime=12085286
+175.01,confuser_clap.wav,0,screen off,none,,
+176.98,chime.wav,-30,screen off,alert,1.29,posted Doorbell tier=alert fullScreen=false focus=true uptime=12311159
+178.94,confuser_speech.wav,-20,screen off,none,,

@@ -34,8 +34,12 @@ private val SoundEvent.evidence: String
                 }
             else -> if (count == 1) name else "$name × $count"
         }
+/** What "no, that was wrong" is called, here, in History and on the notification. */
+internal fun rejectLabel(name: String, headsUp: Boolean) =
+    if (headsUp || name == "Knock") "Not a knock" else "False alert"
+
 private val SoundEvent.rejectLabel: String
-    get() = if (headsUp || name == "Knock") "Not a knock" else "False alert"
+    get() = rejectLabel(name, headsUp)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -90,7 +94,7 @@ fun Film(
                     ) {
                         Glyph(R.drawable.mark, p.ink, 16)
                     }
-                    Label("Listen For · now", 13, ink, true)
+                    Label("Vinu · now", 13, ink, true)
                 }
                 Column(
                     Modifier.fillMaxWidth().touch(click = open).padding(start = 28.dp, top = 8.dp)
@@ -148,6 +152,8 @@ fun Alert(
     answer: String,
     feedback: (String) -> Unit,
     resume: () -> Unit,
+    playing: Boolean = false,
+    interrupted: Boolean = false,
 ) {
     val pulse = remember(event.id) { Animatable(1f) }
     val reduce = Reduced.current
@@ -184,7 +190,12 @@ fun Alert(
                     ) {
                         feedback("No")
                     }
-                    Action("Resume", R.drawable.ic_play, ButtonKind.Link, click = resume)
+                    Action(
+                        closeLabel(interrupted),
+                        R.drawable.ic_play.takeIf { interrupted },
+                        ButtonKind.Link,
+                        click = resume,
+                    )
                 }
             },
         ) {
@@ -267,7 +278,8 @@ fun Alert(
                         else ->
                             if (event.stillHearing) "Still hearing it…"
                             else if (event.name == "Knock") "Knocking has stopped"
-                            else "The sound has stopped"
+                            else if (interrupted) "The sound has stopped"
+                            else "Heard: ${event.name}"
                     },
                     16,
                     p.accent,
@@ -275,12 +287,14 @@ fun Alert(
                 )
             }
             Label(
-                if (event.headsUp) "Quiet tick · Media keeps playing"
+                if (event.headsUp)
+                    if (playing) "Quiet tick · Media keeps playing" else "Quiet tick"
                 else if (strong) "Screen pulse · Long vibration"
                 else
-                    when (playback) {
-                        "Vibrate only" -> "Vibration only"
-                        "Lower volume + chime" -> "Volume lowered · Headphone chime"
+                    when {
+                        playback == "Vibrate only" -> "Vibration only"
+                        !interrupted -> "Headphone chime"
+                        playback == "Lower volume + chime" -> "Volume lowered · Headphone chime"
                         else -> "Movie paused · Headphone chime"
                     },
                 14,

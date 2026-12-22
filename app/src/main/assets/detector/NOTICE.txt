@@ -1,4 +1,4 @@
-Listen For v2 adapts PANNs MobileNetV1 by Qiuqiang Kong, Yin Cao, Turab Iqbal,
+Vinu v2 adapts PANNs MobileNetV1 by Qiuqiang Kong, Yin Cao, Turab Iqbal,
 Yuxuan Wang, Wenwu Wang and Mark D. Plumbley. Published weights are CC BY 4.0.
 https://zenodo.org/records/3987831
 https://creativecommons.org/licenses/by/4.0/

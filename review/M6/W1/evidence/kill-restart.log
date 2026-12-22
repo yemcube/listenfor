@@ -1,0 +1,5 @@
+12-10 15:23:57.400  5587  5587 W ListenForHealth: stopped without the owner: System
+12-10 15:24:12.946  5587  5604 I ListenForMic: start route=TYPE_BUILTIN_MIC id=8 mode=0 source=6 hz=48000
+12-10 15:24:24.629  5587  5604 I ListenForEvent: Knock sample=172032 elapsedMs=11673 decisionMs=10752 confidence=0.99880856
+12-10 15:24:24.690  5587  5587 I ListenForAlert: posted Knock tier=alert fullScreen=false focus=true uptime=453507
+12-10 15:24:42.683  5587  5587 I ListenForAlert: abandoned transient focus

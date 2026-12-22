@@ -62,11 +62,15 @@ internal class Resampler(private val rate: Int) {
     private var cursor = 0
     private var previous = 0.0
 
-    private fun lowPass(value: Short): Double {
-        if (filter.isEmpty()) return value.toDouble()
+    private fun keep(value: Short) {
+        if (filter.isEmpty()) return
         history[cursor] = value
         history[cursor + filter.size] = value
         if (++cursor == filter.size) cursor = 0
+    }
+
+    private fun lowPass(value: Short): Double {
+        if (filter.isEmpty()) return value.toDouble()
         var sample = 0.0
         for (i in filter.indices) sample += filter[i] * history[cursor + i]
         return sample
@@ -74,27 +78,54 @@ internal class Resampler(private val rate: Int) {
 
     private var inputIndex = 0L
     private var next = 0L
+    private var scratch = ShortArray(0)
+    private var shared = ShortArray(0)
 
     fun convert(input: ShortArray, count: Int): ShortArray {
         if (rate == RATE) return input.copyOf(count)
-        val output = ShortArray((count.toLong() * RATE / rate).toInt() + 2)
+        val written = resample(input, count)
+        return scratch.copyOf(written)
+    }
+
+    /** The returned buffer is overwritten by the next call. The capture loop's consumers copy. */
+    fun convertReusing(input: ShortArray, count: Int): ShortArray {
+        if (rate == RATE) {
+            if (shared.size != count) shared = ShortArray(count)
+            input.copyInto(shared, 0, 0, count)
+        } else {
+            val written = resample(input, count)
+            if (shared.size != written) shared = ShortArray(written)
+            scratch.copyInto(shared, 0, 0, written)
+        }
+        return shared
+    }
+
+    private fun resample(input: ShortArray, count: Int): Int {
+        val needed = (count.toLong() * RATE / rate).toInt() + 2
+        if (scratch.size < needed) scratch = ShortArray(needed)
+        val output = scratch
         var written = 0
         for (i in 0 until count) {
-            val sample = lowPass(input[i])
+            keep(input[i])
             val now = inputIndex * RATE
-            while (next <= now) {
-                val earlier = (now - next).toDouble() / RATE
-                output[written++] =
-                    (sample + earlier * (previous - sample))
-                        .roundToInt()
-                        .coerceIn(-32768, 32767)
-                        .toShort()
-                next += rate
+            // Filter only the inputs an output reads: this one, or the next with a share of this one.
+            // At 48 kHz every output falls exactly on an input, which skips two inputs in three.
+            if (next < now + RATE) {
+                val sample = lowPass(input[i])
+                while (next <= now) {
+                    val earlier = (now - next).toDouble() / RATE
+                    output[written++] =
+                        (sample + earlier * (previous - sample))
+                            .roundToInt()
+                            .coerceIn(-32768, 32767)
+                            .toShort()
+                    next += rate
+                }
+                previous = sample
             }
-            previous = sample
             inputIndex++
         }
-        return output.copyOf(written)
+        return written
     }
 }
 

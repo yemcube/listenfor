@@ -1,0 +1,97 @@
+== incoming phone call, rings 8 s then hangs up
+ before:
+  pid=8117 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  | OK
+  | ## Audio mode: 
+  | OK
+ after:
+  pid=8117 foreground_service=0 recording=no
+  log:   8117  8131 I ListenForMic: closed mode=1
+  log:   8117  8117 W ListenForMic: The phone microphone route or audio mode changed. Listening stopped.
+  log:    656   996 W NotificationService: Toast already killed. pkg=com.littyl.listenfor token=android.os.BinderProxy@2397f29
+  knock injected, consumed=no
+  alerts_posted=0
+== second recorder VOICE_COMMUNICATION 8 s
+ before:
+  pid=8366 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  | Note: /home/harsha/projects/ListenFor/tools/asus/otherrec/OtherRec.java uses or overrides a deprecated API.
+  | Note: Recompile with -Xlint:deprecation for details.
+  | source client=VOICE_COMMUNICATION pack:com.android.shell silenced:false other recorder done
+ after:
+  pid=8366 foreground_service=0 recording=no
+  log:   8366  8381 I ListenForMic: closed mode=0
+  log:   8366  8366 W ListenForMic: Microphone muted or in use by another app. Start again when it is available.
+  log:    656   999 W NotificationService: Toast already killed. pkg=com.littyl.listenfor token=android.os.BinderProxy@e26bc07
+  knock injected, consumed=no
+  alerts_posted=0
+== second recorder MIC (plain app) 8 s
+ before:
+  pid=8521 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  | source client=VOICE_RECOGNITION pack:com.littyl.listenfor silenced:false source client=MIC pack:com.android.shell silenced:true other recorder done
+ after:
+  pid=8521 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+== microphone permission revoked
+ before:
+  pid=8688 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+ after:
+  pid=none foreground_service=0 recording=no
+  knock injected, consumed=no
+  alerts_posted=0
+== notifications turned off (appop)
+ before:
+  pid=8829 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+ after:
+  pid=8829 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+== locale change fr-FR
+ before:
+  pid=8980 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+ after:
+  pid=8980 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+== time zone change
+ before:
+  pid=9153 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  | Europe/Paris
+ after:
+  pid=9153 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1
+== dark mode on
+ before:
+  pid=9362 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  | Night mode: yes
+ after:
+  pid=9362 foreground_service=1 recording=silenced:false
+  notification android.title=String (Listening)
+  notification android.text=String (Phone microphone)
+  knock injected, consumed=yes
+  alerts_posted=1

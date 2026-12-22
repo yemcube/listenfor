@@ -1,0 +1,5 @@
+W1 (reliability and engine) is done on branch claude/m6-reliability-e2280d, with master (W2) merged in.
+Read STATUS.md. Two things fall short of or beyond what was tested:
+- Background CPU is 37-41% below 0.6.0; the brief asked for 43%.
+- The new check for a fast microphone has never met the real fault: it did not occur in the 3-hour run with
+  script restarts off (the check fired 0 times). It is unit tested and was forced once with a lowered limit.

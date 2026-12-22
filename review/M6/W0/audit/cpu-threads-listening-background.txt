@@ -1,0 +1,6 @@
+cpu 39.9% of one core, audio 1.01x real time, over 31 s
+ 4517 u0_a236      20   0  16G 233M 132M R 37.9   5.9   0:16.53 DefaultDispatch com.littyl.listenfor
+ 4488 u0_a236      24   4  16G 233M 132M S 10.3   5.9   0:03.78 HeapTaskDaemon  com.littyl.listenfor
+ 4482 u0_a236      20   0  16G 233M 132M S  6.8   5.9   0:02.56 ittyl.listenfor com.littyl.listenfor
+ 4558 u0_a236      20   0  16G 233M 132M S  3.4   5.9   0:01.55 Room motion     com.littyl.listenfor
+ 4560 u0_a236      20   0  16G 233M 132M S  0.0   5.9   0:00.03 DefaultExecutor com.littyl.listenfor

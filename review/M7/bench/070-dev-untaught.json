@@ -1,0 +1,335 @@
+{
+  "knock": {
+    "visits": 780,
+    "heard": 0.019,
+    "alert": 0.019,
+    "first_burst_alert": 0.006,
+    "median_s_to_heard": 3.76,
+    "median_s_to_alert": 3.76,
+    "knock_called_doorbell": 0.013,
+    "count_exact": null,
+    "count_mean_error": null
+  },
+  "doorbell": {
+    "visits": 120,
+    "heard": 0.242,
+    "alert": 0.242,
+    "first_burst_alert": 0.242,
+    "median_s_to_heard": 0.68,
+    "median_s_to_alert": 0.68,
+    "knock_called_doorbell": 0.0,
+    "count_exact": null,
+    "count_mean_error": null
+  },
+  "by_pattern": {
+    "single": {
+      "visits": 60,
+      "heard": 0.0,
+      "alert": 0.0,
+      "first_burst_alert": 0.0,
+      "median_s_to_heard": null,
+      "median_s_to_alert": null,
+      "knock_called_doorbell": 0.0,
+      "count_exact": null,
+      "count_mean_error": null
+    },
+    "double": {
+      "visits": 60,
+      "heard": 0.0,
+      "alert": 0.0,
+      "first_burst_alert": 0.0,
+      "median_s_to_heard": null,
+      "median_s_to_alert": null,
+      "knock_called_doorbell": 0.0,
+      "count_exact": null,
+      "count_mean_error": null
+    },
+    "three": {
+      "visits": 60,
+      "heard": 0.0,
+      "alert": 0.0,
+      "first_burst_alert": 0.0,
+      "median_s_to_heard": null,
+      "median_s_to_alert": null,
+      "knock_called_doorbell": 0.0,
+      "count_exact": null,
+      "count_mean_error": null
+    },
+    "four": {
+      "visits": 60,
+      "heard": 0.017,
+      "alert": 0.017,
+      "first_burst_alert": 0.017,
+      "median_s_to_heard": 0.99,
+      "median_s_to_alert": 0.99,
+      "knock_called_doorbell": 0.0,
+      "count_exact": null,
+      "count_mean_error": null
+    },
+    "five": {
+      "visits": 60,
+      "heard": 0.0,
+      "alert": 0.0,
+      "first_burst_alert": 0.0,
+      "median_s_to_heard": null,
+      "median_s_to_alert": null,
+      "knock_called_doorbell": 0.0,
+      "count_exact": null,
+      "count_mean_error": null
+    },
+    "slow3": {
+      "visits": 60,
+      "heard": 0.017,
+      "alert": 0.017,
+      "first_burst_alert": 0.017,
+      "median_s_to_heard": 0.06,
+      "median_s_to_alert": 0.06,
+      "knock_called_doorbell": 0.0,
+      "count_exact": null,
+      "count_mean_error": null
+    },
+    "haircut": {
+      "visits": 60,
+      "heard": 0.017,
+      "alert": 0.017,
+      "first_burst_alert": 0.017,
+      "median_s_to_heard": 0.93,
+      "median_s_to_alert": 0.93,
+      "knock_called_doorbell": 0.0,
+      "count_exact": null,
+      "count_mean_error": null
+    },
+    "repeat5": {
+      "visits": 60,
+      "heard": 0.0,
+      "alert": 0.0,
+      "first_burst_alert": 0.0,
+      "median_s_to_heard": null,
+      "median_s_to_alert": null,
+      "knock_called_doorbell": 0.0,
+      "count_exact": null,
+      "count_mean_error": null
+    },
+    "repeat15": {
+      "visits": 60,
+      "heard": 0.0,
+      "alert": 0.0,
+      "first_burst_alert": 0.0,
+      "median_s_to_heard": null,
+      "median_s_to_alert": null,
+      "knock_called_doorbell": 0.0,
+      "count_exact": null,
+      "count_mean_error": null
+    },
+    "repeat40": {
+      "visits": 60,
+      "heard": 0.017,
+      "alert": 0.017,
+      "first_burst_alert": 0.017,
+      "median_s_to_heard": 0.41,
+      "median_s_to_alert": 0.41,
+      "knock_called_doorbell": 0.0,
+      "count_exact": null,
+      "count_mean_error": null
+    },
+    "soft3": {
+      "visits": 60,
+      "heard": 0.0,
+      "alert": 0.0,
+      "first_burst_alert": 0.0,
+      "median_s_to_heard": null,
+      "median_s_to_alert": null,
+      "knock_called_doorbell": 0.0,
+      "count_exact": null,
+      "count_mean_error": null
+    },
+    "softfirst": {
+      "visits": 60,
+      "heard": 0.0,
+      "alert": 0.0,
+      "first_burst_alert": 0.0,
+      "median_s_to_heard": null,
+      "median_s_to_alert": null,
+      "knock_called_doorbell": 0.0,
+      "count_exact": null,
+      "count_mean_error": null
+    },
+    "knock_bell": {
+      "visits": 60,
+      "heard": 0.183,
+      "alert": 0.183,
+      "first_burst_alert": 0.017,
+      "median_s_to_heard": 4.4,
+      "median_s_to_alert": 4.4,
+      "knock_called_doorbell": 0.167,
+      "count_exact": null,
+      "count_mean_error": null
+    },
+    "bell1": {
+      "visits": 60,
+      "heard": 0.217,
+      "alert": 0.217,
+      "first_burst_alert": 0.217,
+      "median_s_to_heard": 0.58,
+      "median_s_to_alert": 0.58,
+      "knock_called_doorbell": 0.0,
+      "count_exact": null,
+      "count_mean_error": null
+    },
+    "bell2": {
+      "visits": 60,
+      "heard": 0.267,
+      "alert": 0.267,
+      "first_burst_alert": 0.267,
+      "median_s_to_heard": 0.71,
+      "median_s_to_alert": 0.71,
+      "knock_called_doorbell": 0.0,
+      "count_exact": null,
+      "count_mean_error": null
+    }
+  },
+  "by_level": {
+    "near": {
+      "visits": 156,
+      "heard": 0.038,
+      "alert": 0.038,
+      "first_burst_alert": 0.019,
+      "median_s_to_heard": 2.27,
+      "median_s_to_alert": 2.27,
+      "knock_called_doorbell": 0.019,
+      "count_exact": null,
+      "count_mean_error": null
+    },
+    "hall": {
+      "visits": 156,
+      "heard": 0.013,
+      "alert": 0.013,
+      "first_burst_alert": 0.0,
+      "median_s_to_heard": 4.31,
+      "median_s_to_alert": 4.31,
+      "knock_called_doorbell": 0.013,
+      "count_exact": null,
+      "count_mean_error": null
+    },
+    "seat12": {
+      "visits": 156,
+      "heard": 0.013,
+      "alert": 0.013,
+      "first_burst_alert": 0.006,
+      "median_s_to_heard": 2.91,
+      "median_s_to_alert": 2.91,
+      "knock_called_doorbell": 0.006,
+      "count_exact": null,
+      "count_mean_error": null
+    },
+    "far20": {
+      "visits": 156,
+      "heard": 0.006,
+      "alert": 0.006,
+      "first_burst_alert": 0.0,
+      "median_s_to_heard": 4.4,
+      "median_s_to_alert": 4.4,
+      "knock_called_doorbell": 0.006,
+      "count_exact": null,
+      "count_mean_error": null
+    },
+    "far30": {
+      "visits": 156,
+      "heard": 0.026,
+      "alert": 0.026,
+      "first_burst_alert": 0.006,
+      "median_s_to_heard": 3.62,
+      "median_s_to_alert": 3.62,
+      "knock_called_doorbell": 0.019,
+      "count_exact": null,
+      "count_mean_error": null
+    }
+  },
+  "by_door": {
+    "wood_hollow": {
+      "visits": 260,
+      "heard": 0.015,
+      "alert": 0.015,
+      "first_burst_alert": 0.012,
+      "median_s_to_heard": 0.67,
+      "median_s_to_alert": 0.67,
+      "knock_called_doorbell": 0.004,
+      "count_exact": null,
+      "count_mean_error": null
+    },
+    "wood_solid": {
+      "visits": 260,
+      "heard": 0.019,
+      "alert": 0.019,
+      "first_burst_alert": 0.0,
+      "median_s_to_heard": 5.19,
+      "median_s_to_alert": 5.19,
+      "knock_called_doorbell": 0.019,
+      "count_exact": null,
+      "count_mean_error": null
+    },
+    "metal": {
+      "visits": 260,
+      "heard": 0.023,
+      "alert": 0.023,
+      "first_burst_alert": 0.008,
+      "median_s_to_heard": 3.68,
+      "median_s_to_alert": 3.68,
+      "knock_called_doorbell": 0.015,
+      "count_exact": null,
+      "count_mean_error": null
+    }
+  },
+  "household_hours": 3.0,
+  "false_heads_up_per_hour": 0.0,
+  "false_alert_per_hour": 0.67,
+  "false_by_kind": {
+    "knock": 0,
+    "doorbell": 2
+  },
+  "confuser_clips": 180,
+  "confuser_clips_with_any_event": 2,
+  "confuser_clips_with_alert": 2,
+  "events_before_first_impact": 1,
+  "real": [
+    {
+      "source": "372230",
+      "heard": false,
+      "alert": false,
+      "first_burst_alert": false,
+      "t_heard": null,
+      "t_alert": null,
+      "called_bell": false,
+      "bell_after": null,
+      "counted": null,
+      "true_count": 8,
+      "early": 0
+    },
+    {
+      "source": "372231",
+      "heard": false,
+      "alert": false,
+      "first_burst_alert": false,
+      "t_heard": null,
+      "t_alert": null,
+      "called_bell": false,
+      "bell_after": null,
+      "counted": null,
+      "true_count": 7,
+      "early": 0
+    },
+    {
+      "source": "372232",
+      "heard": false,
+      "alert": false,
+      "first_burst_alert": false,
+      "t_heard": null,
+      "t_alert": null,
+      "called_bell": false,
+      "bell_after": null,
+      "counted": null,
+      "true_count": 6,
+      "early": 0
+    }
+  ]
+}

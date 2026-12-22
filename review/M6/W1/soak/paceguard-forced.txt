@@ -1,0 +1,13 @@
+# Forced firing: a throwaway build with the pace limit set to 0.9x instead of 1.1x, so real-time audio trips it.
+12-11 06:56:43.531 W/ListenForHealth(14868): session missing, noticed by boot rebooted=false
+12-11 06:56:43.535 W/ListenForHealth(14868): stopped without the owner: System
+12-11 06:56:50.992 I/ListenForMic(14868): start route=TYPE_BUILTIN_MIC id=8 mode=0 source=6 hz=48000
+12-11 06:57:51.290 W/ListenForMic(14868): audio at 1.00x real time for a minute; reopening
+12-11 06:57:51.309 I/ListenForMic(14868): closed mode=0
+12-11 06:57:51.318 W/ListenForMic(14868): capture failed: Pace Microphone audio is arriving faster than real time.
+12-11 06:57:51.654 I/ListenForMic(14868): start route=TYPE_BUILTIN_MIC id=8 mode=0 source=6 hz=48000
+12-11 06:58:51.916 W/ListenForMic(14868): audio at 1.00x real time for a minute; reopening
+12-11 06:58:51.938 I/ListenForMic(14868): closed mode=0
+12-11 06:58:51.946 W/ListenForMic(14868): capture failed: Pace Microphone audio is arriving faster than real time.
+12-11 06:58:52.278 I/ListenForMic(14868): start route=TYPE_BUILTIN_MIC id=8 mode=0 source=6 hz=48000
+knock afterwards: alerts 1

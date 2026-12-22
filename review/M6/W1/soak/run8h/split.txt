@@ -1,0 +1,12 @@
+(a) fast audio the app recovered from by itself: 0
+(b) times the test script restarted listening: 7
+      {'minute': 0.55, 'audio_x': 4.47, 'phase': 'screen off'}
+      {'minute': 62.01, 'audio_x': 1.78, 'phase': 'screen off'}
+      {'minute': 72.01, 'audio_x': 2.51, 'phase': 'screen off'}
+      {'minute': 192.02, 'audio_x': 2.55, 'phase': 'chrome video'}
+      {'minute': 195.02, 'audio_x': 3.43, 'phase': 'chrome video'}
+      {'minute': 207.02, 'audio_x': 3.49, 'phase': 'chrome video'}
+      {'minute': 350.01, 'audio_x': 1.62, 'phase': 'doze 2'}
+    microphone reopenings in the app's log, by anyone: 7
+(c) knocks and bells with no script restart since the one before, at real-time audio: 42 of 48: {'alert': 42, 'heads-up': 0, 'none': 0, 'not-injected': 0}
+    minutes sampled off real time: 6 ['62.01:1.78', '72.01:2.51', '192.02:2.55', '195.02:3.43', '207.02:3.49', '350.01:1.62']

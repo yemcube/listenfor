@@ -1,0 +1,4 @@
+12-10 15:28:10.312  3031  3084 I ListenForMic: start route=TYPE_BUILTIN_MIC id=8 mode=0 source=6 hz=48000
+12-10 15:28:23.822  3031  3084 I ListenForEvent: Knock sample=210112 elapsedMs=13507 decisionMs=13132 confidence=0.9987501
+12-10 15:28:23.960  3031  3031 I ListenForAlert: posted Knock tier=alert fullScreen=false focus=true uptime=194673
+12-10 15:28:41.940  3031  3031 I ListenForAlert: abandoned transient focus

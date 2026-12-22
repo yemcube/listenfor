@@ -2,10 +2,13 @@ package com.littyl.listenfor
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import java.text.DateFormat
 import java.time.*
@@ -23,30 +26,63 @@ fun HistoryScreen(records: List<Entry>, message: String, missed: () -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     val app = androidx.compose.ui.platform.LocalContext.current.engine
     val scope = rememberCoroutineScope()
-    val alerts = records.filter { it.heldSeconds < 0 }
+    val alerts = remember(records) { records.filter { it.heldSeconds < 0 } }
+    val saved = remember(records) { records.filter { it.heldSeconds >= 0 } }
     val today = LocalDate.now()
-    val week = alerts.filter { !day(it.at).isBefore(today.minusDays(6)) }
-    Page {
-        Title("History.")
-        Panel {
-            Row(
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Label("${week.size}", 56, p.accent, serif = true)
-                Label("alerts this week", 22, serif = true)
-            }
-            Label(
-                "${week.count { it.answer=="Yes" }} marked right · ${week.count { it.answer=="No" }} marked wrong",
-                color = p.muted,
-            )
+    val week = remember(alerts, today) { alerts.filter { !day(it.at).isBefore(today.minusDays(6)) } }
+    // Only the rows on screen are composed, so a long history scrolls as well as a short one.
+    val days =
+        remember(alerts, expanded) {
+            (if (expanded) alerts else alerts.take(4)).groupBy { day(it.at) }
         }
-        Action("Missed a sound", R.drawable.ic_plus, ButtonKind.Secondary, click = missed)
-        if (message.isNotEmpty()) Label(message, color = p.accent)
-        Column(Modifier.entrance()) {
-            val rows = if (expanded) alerts else alerts.take(4)
-            for ((date, entries) in rows.groupBy { day(it.at) }) {
-                Gap(12)
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item("title") { Title("History.") }
+        if (alerts.isEmpty())
+            item("empty") {
+                Column(
+                    Modifier.entrance().fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    QuietScene()
+                    Label("All quiet so far.", 28, serif = true, center = true)
+                    Label(
+                        "Knocks and rings show up here, so you can say which ones were right.",
+                        color = p.muted,
+                        center = true,
+                    )
+                }
+            }
+        else
+            item("week") {
+                Panel {
+                    Row(
+                        verticalAlignment = Alignment.Bottom,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Label("${week.size}", 56, p.accent, serif = true)
+                        Label(
+                            if (week.size == 1) "alert this week" else "alerts this week",
+                            22,
+                            serif = true,
+                        )
+                    }
+                    Label(
+                        "${week.count { it.answer=="Yes" }} marked right · ${week.count { it.answer=="No" }} marked wrong",
+                        color = p.muted,
+                    )
+                }
+            }
+        item("missed") {
+            Action("Missed a sound", R.drawable.ic_plus, ButtonKind.Secondary, click = missed)
+        }
+        if (message.isNotEmpty()) item("message") { Label(message, color = p.accent) }
+        for ((date, entries) in days) {
+            item("day-$date", "day") {
                 Group(
                     when (date) {
                         today -> "Today"
@@ -54,18 +90,18 @@ fun HistoryScreen(records: List<Entry>, message: String, missed: () -> Unit) {
                         else -> date.format(DateTimeFormatter.ofPattern("EEEE, MMM d"))
                     }
                 )
-                entries.forEach { entry ->
+            }
+            items(entries, { it.id }, { "alert" }) { entry ->
+                Column(Modifier.animateItem()) {
                     Row(
-                        Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 8.dp),
+                        Modifier.fillMaxWidth()
+                            .heightIn(min = 64.dp)
+                            .padding(bottom = 8.dp)
+                            .semantics(mergeDescendants = true) {},
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Box(
-                            Modifier.size(40.dp).background(p.panel, corner),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Glyph(soundIcon(entry.name), p.accent)
-                        }
+                        FactIcon(soundIcon(entry.name))
                         Column(Modifier.weight(1f)) {
                             Label(entry.name, bold = true)
                             Label(
@@ -85,14 +121,22 @@ fun HistoryScreen(records: List<Entry>, message: String, missed: () -> Unit) {
                             p.muted,
                             17,
                         )
-                        Label(entry.answer, 14, p.muted)
+                        Label(
+                            if (entry.answer == "Unanswered") "No reply yet" else entry.answer,
+                            14,
+                            p.muted,
+                        )
                     }
                     if (entry.answer == "Unanswered")
                         Row {
                             for ((label, value) in
-                                listOf("Yes, it was" to "Yes", "Not a knock" to "No")) Action(
+                                listOf(
+                                    "Yes, it was" to "Yes",
+                                    rejectLabel(entry.name, entry.headsUp) to "No",
+                                )) Action(
                                 label,
                                 style = ButtonKind.Link,
+                                kind = if (value == "Yes") Touch.Confirm else Touch.Reject,
                                 full = false,
                             ) {
                                 scope.launch { app.feedback(entry.id, value) }
@@ -101,7 +145,9 @@ fun HistoryScreen(records: List<Entry>, message: String, missed: () -> Unit) {
                     Line()
                 }
             }
-            if (alerts.size > 4)
+        }
+        if (alerts.size > 4)
+            item("more") {
                 Action(
                     if (expanded) "Show fewer" else "Show all alerts",
                     style = ButtonKind.Link,
@@ -109,21 +155,19 @@ fun HistoryScreen(records: List<Entry>, message: String, missed: () -> Unit) {
                 ) {
                     expanded = !expanded
                 }
-        }
-        val saved = records.filter { it.heldSeconds >= 0 }
-        if (saved.isNotEmpty())
-            Column {
-                Group("Saved missed sounds")
-                saved.forEach {
-                    Row(
-                        Modifier.fillMaxWidth().padding(vertical = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Glyph(soundIcon(it.name))
-                        Label(it.name, bold = true, mod = Modifier.weight(1f))
-                        Label("${it.heldSeconds} s", 14, p.muted)
-                    }
+            }
+        if (saved.isNotEmpty()) {
+            item("saved") { Group("Saved missed sounds") }
+            items(saved, { "saved-" + it.id }, { "saved" }) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Glyph(soundIcon(it.name))
+                    Label(it.name, bold = true, mod = Modifier.weight(1f))
+                    Label("${it.heldSeconds} s", 14, p.muted)
                 }
             }
+        }
     }
 }

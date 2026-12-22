@@ -1,0 +1,16 @@
+minute,event
+0,screen off
+0.82,screen off
+62.26,screen off
+72.25,screen off
+90.0,doze 1
+120.0,screen off
+180.0,chrome video
+192.26,chrome video
+195.26,chrome video
+207.26,chrome video
+240.01,screen off
+330.0,doze 2
+350.25,doze 2
+360.0,screen off
+480.0,screen off

@@ -22,13 +22,13 @@ internal object Landmarks {
     private val broad = intArrayOf(2, 5, 9, 16, 28, 48, 80, 128, 224)
     private val octaves = intArrayOf(4, 16, 32, 64, 128, 224)
 
-    fun frames(x: DoubleArray): List<Frame> {
-        val re = DoubleArray(512)
-        val im = DoubleArray(512)
-        val p = DoubleArray(257)
-        val result = mutableListOf<Frame>()
-        var start = 0
-        while (start + 512 <= x.size) {
+    /** Frame buffers. Each frame depends only on its own 512 samples. */
+    class Framer {
+        private val re = DoubleArray(512)
+        private val im = DoubleArray(512)
+        private val p = DoubleArray(257)
+
+        fun frame(x: DoubleArray, start: Int): Frame {
             TrainingFeatures.spectrum(x, start, re, im, p)
             val bands = DoubleArray(8) { j -> (broad[j] until broad[j + 1]).sumOf { p[it] } }
             val sum = bands.sum().coerceAtLeast(1e-18)
@@ -62,17 +62,24 @@ internal object Landmarks {
                     it > 0 && abs(it - base * round(it.toDouble() / base)) <= max(3.0, .012 * it)
                 } >= 3
             val energy = (start until start + 512).sumOf { x[it] * x[it] }
-            result.add(
-                Frame(
-                    sqrt(energy / 512),
-                    strongest,
-                    p[strongest] / sum,
-                    bands,
-                    primary,
-                    alt,
-                    harmonic,
-                )
+            return Frame(
+                sqrt(energy / 512),
+                strongest,
+                p[strongest] / sum,
+                bands,
+                primary,
+                alt,
+                harmonic,
             )
+        }
+    }
+
+    fun frames(x: DoubleArray): List<Frame> {
+        val framer = Framer()
+        val result = mutableListOf<Frame>()
+        var start = 0
+        while (start + 512 <= x.size) {
+            result.add(framer.frame(x, start))
             start += 320
         }
         return result
